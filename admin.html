@@ -147,8 +147,22 @@ th {
   color: #08734f;
 }
 
+.equipo h4 {
+  background: #dcefe3;
+  color: #075d40;
+  padding: 9px 12px;
+  border-radius: 8px;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.equipo ul {
+  padding-left: 23px;
+}
+
 .equipo li {
-  margin-bottom: 9px;
+  margin-bottom: 10px;
+  line-height: 1.5;
 }
 
 .resumen {
@@ -156,6 +170,12 @@ th {
   border-radius: 10px;
   padding: 15px;
   margin-bottom: 15px;
+}
+
+.formacion {
+  font-size: 13px;
+  color: #45665a;
+  margin-top: 8px;
 }
 
 @media(max-width: 650px) {
@@ -309,7 +329,13 @@ th {
     <p class="muted">
       14 jugadores: dos equipos de 7.
       <br>
+      Formación preferente: 3 defensas,
+      3 medios y 1 delantero.
+      <br><br>
       16 jugadores: dos equipos de 8.
+      <br>
+      Formación preferente: 3 defensas,
+      3 medios y 2 delanteros/extremos.
     </p>
 
     <div class="acciones">
@@ -365,15 +391,22 @@ let accessToken = "";
 let jugadores = [];
 let equiposActuales = null;
 
-// IDENTIFICAR PORTEROS
+// NORMALIZAR TEXTO
 
-function esPortero(jugador) {
+function normalizar(texto) {
 
-  const posicion = String(jugador.posicion ?? "")
+  return String(texto ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .trim()
     .toLowerCase();
+}
+
+// IDENTIFICAR PORTEROS
+
+function esPortero(jugador) {
+
+  const posicion = normalizar(jugador.posicion);
 
   return [
     "portero",
@@ -384,6 +417,73 @@ function esPortero(jugador) {
     "pt",
     "gk"
   ].includes(posicion);
+}
+
+// CLASIFICAR POSICIONES
+
+function grupoPosicion(jugador) {
+
+  const p = normalizar(jugador.posicion);
+
+  if (
+    p.includes("defensa") ||
+    p.includes("lateral") ||
+    p.includes("central") ||
+    ["df", "def", "d"].includes(p)
+  ) {
+    return "defensas";
+  }
+
+  if (
+    p.includes("medio") ||
+    p.includes("centrocamp") ||
+    p.includes("mediocamp") ||
+    p.includes("pivote") ||
+    ["mc", "mcd", "mco", "md", "mi"].includes(p)
+  ) {
+    return "medios";
+  }
+
+  if (
+    p.includes("delantero") ||
+    p.includes("extremo") ||
+    p.includes("atacante") ||
+    p.includes("punta") ||
+    ["dc", "dl", "ed", "ei", "ext"].includes(p)
+  ) {
+    return "delanteros";
+  }
+
+  return "otros";
+}
+
+// ORDENAR JUGADORES POR POSICIÓN
+
+function ordenarPorPosicion(lista) {
+
+  const orden = {
+    defensas: 0,
+    medios: 1,
+    delanteros: 2,
+    otros: 3
+  };
+
+  return [...lista].sort((a, b) => {
+
+    const diferencia =
+      orden[grupoPosicion(a)] -
+      orden[grupoPosicion(b)];
+
+    if (diferencia !== 0) {
+      return diferencia;
+    }
+
+    return String(a.nombre ?? "")
+      .localeCompare(
+        String(b.nombre ?? ""),
+        "es"
+      );
+  });
 }
 
 // MENSAJES
@@ -462,6 +562,9 @@ async function consultarResultados() {
 
   mostrarResultados();
   mostrarSeleccion();
+
+  equiposActuales = null;
+  $("resultadoEquipos").replaceChildren();
 }
 
 // ACCESO ADMINISTRADOR
@@ -514,9 +617,13 @@ $("formLogin").addEventListener(
 
 function numero(valor) {
 
-  return valor == null
-    ? "-"
-    : Number(valor).toFixed(2);
+  if (valor == null) return "-";
+
+  const n = Number(valor);
+
+  return Number.isFinite(n)
+    ? n.toFixed(2)
+    : "-";
 }
 
 // MOSTRAR RESULTADOS
@@ -567,7 +674,9 @@ function mostrarSeleccion() {
   lista.replaceChildren();
 
   const jugadoresCampo =
-    jugadores.filter(j => !esPortero(j));
+    ordenarPorPosicion(
+      jugadores.filter(j => !esPortero(j))
+    );
 
   for (const jugador of jugadoresCampo) {
 
@@ -632,6 +741,8 @@ function actualizarContador() {
   equiposActuales = null;
 
   $("resultadoEquipos").replaceChildren();
+
+  mensaje("estadoEquipos", "");
 }
 
 // SELECCIONAR TODOS
@@ -678,31 +789,75 @@ function fuerza(equipo) {
   );
 }
 
+// CONTAR POSICIONES
+
+function contarPosiciones(equipo) {
+
+  const resultado = {
+    defensas: 0,
+    medios: 0,
+    delanteros: 0,
+    otros: 0
+  };
+
+  for (const jugador of equipo) {
+
+    const grupo = grupoPosicion(jugador);
+
+    resultado[grupo]++;
+  }
+
+  return resultado;
+}
+
+// FORMACIÓN PREFERENTE
+
+function formacionIdeal(cantidad) {
+
+  if (cantidad === 7) {
+    return {
+      defensas: 3,
+      medios: 3,
+      delanteros: 1
+    };
+  }
+
+  return {
+    defensas: 3,
+    medios: 3,
+    delanteros: 2
+  };
+}
+
 // DIFERENCIA DE POSICIONES
 
 function diferenciaPosiciones(a, b) {
 
-  const posiciones = new Set([
-    ...a.map(j => j.posicion ?? "Sin posición"),
-    ...b.map(j => j.posicion ?? "Sin posición")
-  ]);
+  const ca = contarPosiciones(a);
+  const cb = contarPosiciones(b);
 
-  let diferencia = 0;
+  return (
+    Math.abs(ca.defensas - cb.defensas) +
+    Math.abs(ca.medios - cb.medios) +
+    Math.abs(ca.delanteros - cb.delanteros) +
+    Math.abs(ca.otros - cb.otros)
+  );
+}
 
-  for (const posicion of posiciones) {
+// PENALIZACIÓN POR FORMACIÓN
 
-    const cantidadA = a.filter(
-      j => (j.posicion ?? "Sin posición") === posicion
-    ).length;
+function penalizacionFormacion(equipo) {
 
-    const cantidadB = b.filter(
-      j => (j.posicion ?? "Sin posición") === posicion
-    ).length;
+  const ideal = formacionIdeal(equipo.length);
 
-    diferencia += Math.abs(cantidadA - cantidadB);
-  }
+  const actual = contarPosiciones(equipo);
 
-  return diferencia;
+  return (
+    Math.abs(actual.defensas - ideal.defensas) +
+    Math.abs(actual.medios - ideal.medios) +
+    Math.abs(actual.delanteros - ideal.delanteros) +
+    actual.otros
+  );
 }
 
 // COSTE DE EQUILIBRIO
@@ -713,9 +868,22 @@ function coste(a, b) {
 
   const mediaB = fuerza(b) / b.length;
 
+  const diferenciaNivel =
+    Math.abs(mediaA - mediaB) * 10;
+
+  const diferenciaPosicional =
+    diferenciaPosiciones(a, b) * 2;
+
+  const penalizacion =
+    (
+      penalizacionFormacion(a) +
+      penalizacionFormacion(b)
+    ) * 4;
+
   return (
-    Math.abs(mediaA - mediaB) * 10 +
-    diferenciaPosiciones(a, b) * 2
+    diferenciaNivel +
+    diferenciaPosicional +
+    penalizacion
   );
 }
 
@@ -808,6 +976,13 @@ function mostrarEquipos(equipos) {
 
   contenedor.replaceChildren();
 
+  const grupos = [
+    ["defensas", "🛡️ DEFENSAS"],
+    ["medios", "⚙️ MEDIOS"],
+    ["delanteros", "⚽ DELANTEROS / EXTREMOS"],
+    ["otros", "OTRAS POSICIONES"]
+  ];
+
   for (const [nombre, lista] of [
     ["Equipo A", equipos.a],
     ["Equipo B", equipos.b]
@@ -828,21 +1003,53 @@ function mostrarEquipos(equipos) {
       "Puntuación media: " +
       (fuerza(lista) / lista.length).toFixed(2);
 
-    const ul = document.createElement("ol");
+    const posiciones = contarPosiciones(lista);
 
-    for (const jugador of lista) {
+    const formacion = document.createElement("p");
 
-      const li = document.createElement("li");
+    formacion.className = "formacion";
 
-      li.textContent =
-        jugador.nombre + " · " +
-        (jugador.posicion ?? "-") +
-        " · " + numero(jugador.puntuacion_global);
+    formacion.textContent =
+      "Distribución: " +
+      posiciones.defensas + " defensas · " +
+      posiciones.medios + " medios · " +
+      posiciones.delanteros + " delanteros/extremos";
 
-      ul.appendChild(li);
+    caja.append(titulo, media, formacion);
+
+    const ordenados = ordenarPorPosicion(lista);
+
+    for (const [grupo, etiqueta] of grupos) {
+
+      const jugadoresGrupo = ordenados.filter(
+        j => grupoPosicion(j) === grupo
+      );
+
+      if (jugadoresGrupo.length === 0) {
+        continue;
+      }
+
+      const subtitulo = document.createElement("h4");
+
+      subtitulo.textContent = etiqueta;
+
+      const ul = document.createElement("ul");
+
+      for (const jugador of jugadoresGrupo) {
+
+        const li = document.createElement("li");
+
+        li.textContent =
+          jugador.nombre + " · " +
+          (jugador.posicion ?? "-") +
+          " · " +
+          numero(jugador.puntuacion_global);
+
+        ul.appendChild(li);
+      }
+
+      caja.append(subtitulo, ul);
     }
-
-    caja.append(titulo, media, ul);
 
     contenedor.appendChild(caja);
   }
@@ -881,6 +1088,42 @@ $("generar").addEventListener("click", generar);
 
 $("regenerar").addEventListener("click", generar);
 
+// PREPARAR TEXTO PARA COPIAR
+
+function textoEquipo(nombre, lista) {
+
+  const grupos = [
+    ["defensas", "DEFENSAS"],
+    ["medios", "MEDIOS"],
+    ["delanteros", "DELANTEROS / EXTREMOS"],
+    ["otros", "OTRAS POSICIONES"]
+  ];
+
+  const lineas = [nombre];
+
+  const ordenados = ordenarPorPosicion(lista);
+
+  for (const [grupo, titulo] of grupos) {
+
+    const jugadoresGrupo = ordenados.filter(
+      j => grupoPosicion(j) === grupo
+    );
+
+    if (jugadoresGrupo.length === 0) {
+      continue;
+    }
+
+    lineas.push("");
+    lineas.push(titulo);
+
+    for (const jugador of jugadoresGrupo) {
+      lineas.push("- " + jugador.nombre);
+    }
+  }
+
+  return lineas.join("\n");
+}
+
 // COPIAR EQUIPOS
 
 $("copiar").addEventListener("click", async () => {
@@ -897,11 +1140,11 @@ $("copiar").addEventListener("click", async () => {
   }
 
   const texto = [
-    "EQUIPO A",
-    ...equiposActuales.a.map(j => j.nombre),
+    textoEquipo("EQUIPO A", equiposActuales.a),
     "",
-    "EQUIPO B",
-    ...equiposActuales.b.map(j => j.nombre)
+    "--------------------",
+    "",
+    textoEquipo("EQUIPO B", equiposActuales.b)
   ].join("\n");
 
   try {
