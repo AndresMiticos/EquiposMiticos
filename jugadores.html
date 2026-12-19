@@ -2,6 +2,7 @@
 <html lang="es">
 
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -33,7 +34,7 @@ header h1 {
 }
 
 main {
-  max-width: 900px;
+  max-width: 1050px;
   margin: auto;
   padding: 18px;
 }
@@ -135,12 +136,102 @@ button:disabled {
   color: #08734f;
 }
 
+/* =====================================
+   HEXAGONO Y POSICIONES
+===================================== */
+
+.zonaJugador {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+  align-items: center;
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.zonaHexagono {
+  min-width: 0;
+}
+
 .grafico {
   width: 100%;
   max-width: 540px;
   margin: 10px auto;
   display: block;
 }
+
+/* =====================================
+   PANEL DE POSICIONES
+===================================== */
+
+.panelPosiciones {
+  background: #f4f8f5;
+  border: 1px solid #d6e9dc;
+  border-radius: 14px;
+  padding: 20px;
+  text-align: left;
+}
+
+.panelPosiciones h3 {
+  margin-top: 0;
+  text-align: center;
+  color: #08734f;
+}
+
+.grupoPosiciones {
+  margin-bottom: 18px;
+}
+
+.grupoPosiciones:last-child {
+  margin-bottom: 0;
+}
+
+.tituloGrupo {
+  font-size: 13px;
+  font-weight: bold;
+  color: #53675c;
+  margin-bottom: 8px;
+}
+
+.listaPosiciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.logoPosicion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 35px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  color: white;
+}
+
+/* DEFENSAS */
+
+.defensa {
+  background: #2878c8;
+}
+
+/* CENTROCAMPISTAS */
+
+.medio {
+  background: #279447;
+}
+
+/* DELANTEROS */
+
+.delantero {
+  background: #c52b38;
+}
+
+/* =====================================
+   ESTADISTICAS
+===================================== */
 
 .estadisticas {
   display: grid;
@@ -167,7 +258,11 @@ button:disabled {
   margin-top: 5px;
 }
 
-@media(max-width: 600px) {
+/* =====================================
+   MOVIL
+===================================== */
+
+@media(max-width: 700px) {
 
   header h1 {
     font-size: 23px;
@@ -175,6 +270,14 @@ button:disabled {
 
   .nombreJugador {
     font-size: 24px;
+  }
+
+  .zonaJugador {
+    grid-template-columns: 1fr;
+  }
+
+  .panelPosiciones {
+    width: 100%;
   }
 
   .estadisticas {
@@ -192,13 +295,17 @@ button:disabled {
 }
 
 </style>
+
 </head>
 
 <body>
 
 <header>
-  <h1>⚽ Equipos Míticos Pachangueros</h1>
-  <p>Fichas de jugadores</p>
+
+<h1>⚽ Equipos Míticos Pachangueros</h1>
+
+<p>Fichas de jugadores</p>
+
 </header>
 
 <main>
@@ -207,119 +314,140 @@ button:disabled {
 
 <section id="login" class="card">
 
-  <h2>🔐 Acceso a las fichas</h2>
+<h2>🔐 Acceso a las fichas</h2>
 
-  <p class="muted">
-    Introduce tus credenciales de administrador.
-  </p>
+<p class="muted">
+Introduce tus credenciales de administrador.
+</p>
 
-  <form id="formLogin">
+<form id="formLogin">
 
-    <input
-      id="email"
-      type="email"
-      placeholder="Correo electrónico"
-      autocomplete="username"
-      required
-    >
+<input
+  id="email"
+  type="email"
+  placeholder="Correo electrónico"
+  autocomplete="username"
+  required
+>
 
-    <input
-      id="password"
-      type="password"
-      placeholder="Contraseña"
-      autocomplete="current-password"
-      required
-    >
+<input
+  id="password"
+  type="password"
+  placeholder="Contraseña"
+  autocomplete="current-password"
+  required
+>
 
-    <button type="submit" id="entrar">
-      Entrar
-    </button>
+<button type="submit" id="entrar">
+Entrar
+</button>
 
-  </form>
+</form>
 
-  <p id="estadoLogin" role="status" aria-live="polite"></p>
+<p id="estadoLogin" role="status"></p>
 
 </section>
 
 
-<!-- PANEL DE JUGADORES -->
+<!-- PANEL -->
 
 <div id="panel" class="oculto">
 
 <section class="card">
 
-  <h2>⚽ Seleccionar jugador</h2>
+<h2>⚽ Seleccionar jugador</h2>
 
-  <select id="selectorJugador"></select>
+<select id="selectorJugador"></select>
 
-  <div class="acciones">
+<div class="acciones">
 
-    <button id="actualizar" type="button">
-      Actualizar resultados
-    </button>
+<button id="actualizar" type="button">
+Actualizar resultados
+</button>
 
-    <button
-      id="salir"
-      class="secundario"
-      type="button"
-    >
-      Cerrar sesión
-    </button>
+<button
+  id="salir"
+  class="secundario"
+  type="button"
+>
+Cerrar sesión
+</button>
 
-  </div>
+</div>
 
-  <p id="estadoResultados" role="status" aria-live="polite"></p>
+<p id="estadoResultados" role="status"></p>
 
 </section>
 
 
-<!-- FICHA INDIVIDUAL -->
+<!-- FICHA -->
 
-<section class="card ficha" id="fichaJugador">
+<section class="card ficha">
 
-  <h2 id="nombreJugador" class="nombreJugador"></h2>
+<h2 id="nombreJugador" class="nombreJugador"></h2>
 
-  <div
-    id="posicionJugador"
-    class="posicionJugador"
-  ></div>
+<div
+  id="posicionJugador"
+  class="posicionJugador"
+></div>
 
-  <div class="resumen">
+<div class="resumen">
 
-    <div>
-      Puntuación global
-      <strong id="globalJugador">-</strong>
-    </div>
+<div>
+Puntuación global
+<strong id="globalJugador">-</strong>
+</div>
 
-    <div>
-      Valoraciones
-      <strong id="votosJugador">0</strong>
-    </div>
+<div>
+Valoraciones
+<strong id="votosJugador">0</strong>
+</div>
 
-  </div>
+</div>
 
-  <!-- HEXÁGONO -->
 
-  <svg
-    id="hexagono"
-    class="grafico"
-    viewBox="0 0 520 490"
-    role="img"
-    aria-label="Gráfico hexagonal de características"
-  ></svg>
+<!-- HEXAGONO Y POSICIONES -->
 
-  <!-- PUNTUACIONES -->
+<div class="zonaJugador">
 
-  <div
-    id="estadisticas"
-    class="estadisticas"
-  ></div>
+<div class="zonaHexagono">
 
-  <p class="muted">
-    Puntuaciones medias obtenidas de las votaciones.
-    <br>
-    Escala de 1 a 10.
-  </p>
+<svg
+  id="hexagono"
+  class="grafico"
+  viewBox="0 0 520 490"
+  role="img"
+  aria-label="Gráfico hexagonal de características"
+></svg>
+
+</div>
+
+
+<!-- NUEVO PANEL -->
+
+<div class="panelPosiciones">
+
+<h3>⚽ Posiciones de juego</h3>
+
+<div id="posicionesJugador"></div>
+
+</div>
+
+</div>
+
+
+<!-- ESTADISTICAS -->
+
+<div
+  id="estadisticas"
+  class="estadisticas"
+></div>
+
+<p class="muted">
+Puntuaciones medias obtenidas de las votaciones.
+<br>
+Escala de 1 a 10.
+</p>
 
 </section>
 
@@ -333,7 +461,7 @@ button:disabled {
 "use strict";
 
 // ======================================
-// CONFIGURACIÓN SUPABASE
+// CONFIGURACION SUPABASE
 // ======================================
 
 const URL_SUPABASE =
@@ -348,20 +476,242 @@ const FUNCION =
 const $ = id => document.getElementById(id);
 
 let accessToken = "";
+
 let jugadores = [];
 
 
 // ======================================
-// CARACTERÍSTICAS DEL HEXÁGONO
-//
-// ORDEN EN SENTIDO HORARIO:
-//
-// ARRIBA: ATQ
-// ARRIBA DERECHA: TEC
-// ABAJO DERECHA: INT
-// ABAJO: DF
-// ABAJO IZQUIERDA: RES
-// ARRIBA IZQUIERDA: VCD
+// POSICIONES DE LOS 25 JUGADORES
+// ======================================
+
+const POSICIONES_JUGADORES = {
+
+  "MORALES": [
+    "CT", "CA", "LIB"
+  ],
+
+  "ANDRES": [
+    "CCD", "CC", "MP", "EX", "SD"
+  ],
+
+  "ADRI": [
+    "CT", "CCD", "CC", "DC"
+  ],
+
+  "BORJA": [
+    "DC", "SD"
+  ],
+
+  "CHARLY": [
+    "CCD", "CC"
+  ],
+
+  "CHRISTIAN": [
+    "CCD", "CC", "MP", "EX", "SD"
+  ],
+
+  "CHUS": [
+    "CA"
+  ],
+
+  "COSTY": [
+    "CT", "CA", "LA", "VOL", "EX"
+  ],
+
+  "CUCHI": [
+    "DC", "SD", "EX"
+  ],
+
+  "DIMAS": [
+    "CCD", "CC", "MP"
+  ],
+
+  "EDU": [
+    "CT", "CCD"
+  ],
+
+  "FER": [
+    "CT", "CA", "DC"
+  ],
+
+  "GRIGORAS": [
+    "CT", "CA"
+  ],
+
+  "HECTOR": [
+    "CC", "MP", "SD"
+  ],
+
+  "HUGO (MEDIO)": [
+    "CCD", "CC", "MP", "EX", "SD"
+  ],
+
+  "KILLER": [
+    "DC", "SD"
+  ],
+
+  "JUANMA": [
+    "CT", "CA"
+  ],
+
+  "LUISMI": [
+    "EX", "VOL", "LA", "SD", "DC"
+  ],
+
+  "MIKI": [
+    "DC", "SD"
+  ],
+
+  "VALEIRO": [
+    "CC", "SD", "EX"
+  ],
+
+  "VITI": [
+    "CT", "CA"
+  ],
+
+  "WILL": [
+    "CA", "VOL", "EX"
+  ],
+
+  "JOSUCU": [
+    "CT", "CA", "VOL", "EX"
+  ],
+
+  "IVAN": [
+    "CC", "VOL", "EX"
+  ],
+
+  "JUANJO": [
+    "DC", "SD"
+  ]
+
+};
+
+
+// ======================================
+// CLASIFICACION DE POSICIONES
+// ======================================
+
+const GRUPOS_POSICIONES = [
+
+  {
+    nombre: "Defensas",
+    clase: "defensa",
+    posiciones: ["LIB", "CT", "CA"]
+  },
+
+  {
+    nombre: "Centrocampistas",
+    clase: "medio",
+    posiciones: ["CCD", "CC", "MP", "VOL", "LA"]
+  },
+
+  {
+    nombre: "Delanteros",
+    clase: "delantero",
+    posiciones: ["EX", "SD", "DC"]
+  }
+
+];
+
+
+// ======================================
+// NORMALIZAR NOMBRES
+// ======================================
+
+function normalizarNombre(nombre) {
+
+  return String(nombre || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toUpperCase();
+
+}
+
+
+// ======================================
+// MOSTRAR POSICIONES
+// ======================================
+
+function mostrarPosiciones(jugador) {
+
+  const contenedor = $("posicionesJugador");
+
+  contenedor.replaceChildren();
+
+  const nombre = normalizarNombre(jugador.nombre);
+
+  const posiciones =
+    POSICIONES_JUGADORES[nombre] || [];
+
+  if (posiciones.length === 0) {
+
+    const aviso = document.createElement("p");
+
+    aviso.className = "muted";
+
+    aviso.textContent =
+      "Posiciones no configuradas.";
+
+    contenedor.appendChild(aviso);
+
+    return;
+
+  }
+
+  for (const grupo of GRUPOS_POSICIONES) {
+
+    const disponibles = posiciones.filter(
+      p => grupo.posiciones.includes(p)
+    );
+
+    if (disponibles.length === 0) {
+      continue;
+    }
+
+    const bloque = document.createElement("div");
+
+    bloque.className = "grupoPosiciones";
+
+    const titulo = document.createElement("div");
+
+    titulo.className = "tituloGrupo";
+
+    titulo.textContent = grupo.nombre;
+
+    bloque.appendChild(titulo);
+
+    const lista = document.createElement("div");
+
+    lista.className = "listaPosiciones";
+
+    for (const posicion of disponibles) {
+
+      const logo = document.createElement("span");
+
+      logo.className =
+        "logoPosicion " + grupo.clase;
+
+      logo.textContent = posicion;
+
+      lista.appendChild(logo);
+
+    }
+
+    bloque.appendChild(lista);
+
+    contenedor.appendChild(bloque);
+
+  }
+
+}
+
+
+// ======================================
+// SEIS CARACTERISTICAS DEL HEXAGONO
 // ======================================
 
 const CARACTERISTICAS = [
@@ -406,7 +756,7 @@ const CARACTERISTICAS = [
 
 
 // ======================================
-// VALORES NUMÉRICOS
+// VALORES NUMERICOS
 // ======================================
 
 function valorReal(valor) {
@@ -435,7 +785,7 @@ function valorReal(valor) {
 
 
 // ======================================
-// FORMATO DE PUNTUACIONES
+// FORMATO DE NUMEROS
 // ======================================
 
 function numero(valor) {
@@ -450,7 +800,7 @@ function numero(valor) {
 
 
 // ======================================
-// INICIAR SESIÓN
+// INICIAR SESION
 // ======================================
 
 async function iniciarSesion(email, password) {
@@ -479,7 +829,6 @@ async function iniciarSesion(email, password) {
     throw new Error(
       datos.error_description ||
       datos.msg ||
-      datos.error ||
       "No se pudo iniciar sesión"
     );
 
@@ -524,9 +873,11 @@ async function consultarResultados() {
   }
 
   if (!Array.isArray(datos.jugadores)) {
+
     throw new Error(
-      "La respuesta de Supabase no contiene una lista de jugadores válida."
+      "La respuesta no contiene una lista de jugadores"
     );
+
   }
 
   jugadores = datos.jugadores;
@@ -543,47 +894,63 @@ async function consultarResultados() {
 function mostrarSelector() {
 
   const selector = $("selectorJugador");
+
   const anterior = selector.value;
 
   selector.replaceChildren();
 
   jugadores.sort((a, b) =>
-    String(a.nombre ?? "").localeCompare(
-      String(b.nombre ?? ""), "es"
+    String(a.nombre || "").localeCompare(
+      String(b.nombre || ""),
+      "es"
     )
   );
 
-  jugadores.forEach(jugador => {
+  for (let i = 0; i < jugadores.length; i++) {
+
+    const jugador = jugadores[i];
 
     const opcion = document.createElement("option");
 
-    opcion.value = String(jugador.id);
-    opcion.textContent = jugador.nombre ?? "Jugador";
+    opcion.value = String(jugador.id ?? i);
+
+    opcion.textContent = jugador.nombre;
 
     selector.appendChild(opcion);
 
-  });
-
-  if (jugadores.some(j => String(j.id) === anterior)) {
-    selector.value = anterior;
   }
 
-  if (jugadores.length > 0) {
-
-    $("fichaJugador").classList.remove("oculto");
-
-    mostrarJugador();
-
-    $("estadoResultados").textContent = "";
-
-  } else {
-
-    $("fichaJugador").classList.add("oculto");
+  if (jugadores.length === 0) {
 
     $("estadoResultados").textContent =
       "No hay jugadores disponibles.";
 
+    $("nombreJugador").textContent = "";
+
+    $("posicionJugador").textContent = "";
+
+    $("globalJugador").textContent = "-";
+
+    $("votosJugador").textContent = "0";
+
+    $("hexagono").replaceChildren();
+
+    $("estadisticas").replaceChildren();
+
+    $("posicionesJugador").replaceChildren();
+
+    return;
+
   }
+
+  const existe = Array.from(selector.options)
+    .some(opcion => opcion.value === anterior);
+
+  if (existe) {
+    selector.value = anterior;
+  }
+
+  mostrarJugador();
 
 }
 
@@ -592,18 +959,22 @@ function mostrarSelector() {
 // CREAR ELEMENTOS SVG
 // ======================================
 
-function crearSVG(tipo, atributos = {}) {
+const SVG_NS = "http://www.w3.org/2000/svg";
 
-  const elemento = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    tipo
-  );
+function crearSVG(tipo, atributos, texto) {
 
-  Object.entries(atributos).forEach(([clave, valor]) => {
+  const elemento =
+    document.createElementNS(SVG_NS, tipo);
 
-    elemento.setAttribute(clave, valor);
+  for (const [clave, valor] of Object.entries(atributos)) {
 
-  });
+    elemento.setAttribute(clave, String(valor));
+
+  }
+
+  if (texto !== undefined) {
+    elemento.textContent = texto;
+  }
 
   return elemento;
 
@@ -611,44 +982,32 @@ function crearSVG(tipo, atributos = {}) {
 
 
 // ======================================
-// COORDENADAS DEL HEXÁGONO
+// COORDENADAS DEL HEXAGONO
 // ======================================
 
-function puntoHexagono(indice, radio) {
+function puntoHexagono(indice, valor) {
 
   const angulo =
     (-90 + indice * 60) * Math.PI / 180;
 
+  const centroX = 260;
+
+  const centroY = 245;
+
+  const radio = 175;
+
+  const distancia = radio * valor / 10;
+
   return {
-
-    x: 260 + Math.cos(angulo) * radio,
-
-    y: 235 + Math.sin(angulo) * radio
-
+    x: centroX + Math.cos(angulo) * distancia,
+    y: centroY + Math.sin(angulo) * distancia
   };
 
 }
 
 
 // ======================================
-// PUNTOS DEL POLÍGONO
-// ======================================
-
-function puntosPoligono(radios) {
-
-  return radios.map((radio, indice) => {
-
-    const punto = puntoHexagono(indice, radio);
-
-    return punto.x + "," + punto.y;
-
-  }).join(" ");
-
-}
-
-
-// ======================================
-// DIBUJAR HEXÁGONO
+// DIBUJAR HEXAGONO
 // ======================================
 
 function dibujarHexagono(jugador) {
@@ -657,198 +1016,146 @@ function dibujarHexagono(jugador) {
 
   svg.replaceChildren();
 
+  // Rejilla de niveles
 
-  // ====================================
-  // HEXÁGONOS DE REFERENCIA
-  // ====================================
+  for (const nivel of [2, 4, 6, 8, 10]) {
 
-  for (let nivel = 2; nivel <= 10; nivel += 2) {
+    const puntos = CARACTERISTICAS.map(
+      (_, indice) => {
 
-    const poligono = crearSVG("polygon", {
+        const p = puntoHexagono(indice, nivel);
 
-      points: puntosPoligono(
-        Array(6).fill(nivel * 16)
-      ),
+        return p.x + "," + p.y;
 
-      fill: "none",
+      }
+    ).join(" ");
 
-      stroke: "#c9d8d0",
-
-      "stroke-width": "2"
-
-    });
-
-    svg.appendChild(poligono);
+    svg.appendChild(
+      crearSVG("polygon", {
+        points: puntos,
+        fill: "none",
+        stroke: "#d2e2d7",
+        "stroke-width": 1.5
+      })
+    );
 
   }
 
-
-  // ====================================
-  // EJES
-  // ====================================
+  // Ejes
 
   for (let i = 0; i < 6; i++) {
 
-    const punto = puntoHexagono(i, 160);
+    const p = puntoHexagono(i, 10);
 
-    svg.appendChild(crearSVG("line", {
-
-      x1: 260,
-      y1: 235,
-
-      x2: punto.x,
-      y2: punto.y,
-
-      stroke: "#d9e5de",
-
-      "stroke-width": "1"
-
-    }));
-
-  }
-
-
-  // ====================================
-  // VALORES DEL JUGADOR
-  // ====================================
-
-  const valores = CARACTERISTICAS.map(c =>
-    valorReal(jugador[c.campo])
-  );
-
-
-  // ====================================
-  // POLÍGONO DEL JUGADOR
-  // ====================================
-
-  if (valores.every(v => v !== null)) {
-
-    svg.appendChild(crearSVG("polygon", {
-
-      points: puntosPoligono(
-        valores.map(v => v * 16)
-      ),
-
-      fill: "#f47f81",
-
-      "fill-opacity": "0.35",
-
-      stroke: "#e35d66",
-
-      "stroke-width": "4",
-
-      "stroke-linejoin": "round"
-
-    }));
-
-  } else {
-
-    // Si faltan puntuaciones,
-    // solo dibujamos segmentos conocidos.
-
-    for (let i = 0; i < 6; i++) {
-
-      const siguiente = (i + 1) % 6;
-
-      if (
-        valores[i] === null ||
-        valores[siguiente] === null
-      ) {
-        continue;
-      }
-
-      const a = puntoHexagono(
-        i,
-        valores[i] * 16
-      );
-
-      const b = puntoHexagono(
-        siguiente,
-        valores[siguiente] * 16
-      );
-
-      svg.appendChild(crearSVG("line", {
-
-        x1: a.x,
-        y1: a.y,
-
-        x2: b.x,
-        y2: b.y,
-
-        stroke: "#e35d66",
-
-        "stroke-width": "4"
-
-      }));
-
-    }
-
-  }
-
-
-  // ====================================
-  // PUNTOS DE LAS CARACTERÍSTICAS
-  // ====================================
-
-  valores.forEach((valor, indice) => {
-
-    if (valor === null) {
-      return;
-    }
-
-    const punto = puntoHexagono(
-      indice,
-      valor * 16
+    svg.appendChild(
+      crearSVG("line", {
+        x1: 260,
+        y1: 245,
+        x2: p.x,
+        y2: p.y,
+        stroke: "#d2e2d7",
+        "stroke-width": 1.5
+      })
     );
 
-    svg.appendChild(crearSVG("circle", {
+  }
 
-      cx: punto.x,
-      cy: punto.y,
+  // Valores reales
 
-      r: 5,
+  const valores = CARACTERISTICAS.map(
+    c => valorReal(jugador[c.campo])
+  );
 
-      fill: "#e35d66",
+  const puntosValidos = valores.every(
+    v => v !== null
+  );
 
-      stroke: "#ffffff",
+  if (puntosValidos) {
 
-      "stroke-width": "2"
+    const puntos = valores.map(
+      (valor, indice) => {
 
-    }));
+        const p = puntoHexagono(indice, valor);
 
-  });
+        return p.x + "," + p.y;
 
+      }
+    ).join(" ");
 
-  // ====================================
-  // ETIQUETAS
-  // ====================================
+    svg.appendChild(
+      crearSVG("polygon", {
+        points: puntos,
+        fill: "#0b9866",
+        "fill-opacity": 0.30,
+        stroke: "#08734f",
+        "stroke-width": 4,
+        "stroke-linejoin": "round"
+      })
+    );
 
-  CARACTERISTICAS.forEach((caracteristica, i) => {
+    valores.forEach((valor, indice) => {
 
-    const punto = puntoHexagono(i, 202);
+      const p = puntoHexagono(indice, valor);
 
-    const texto = crearSVG("text", {
-
-      x: punto.x,
-      y: punto.y,
-
-      "text-anchor": "middle",
-
-      "dominant-baseline": "middle",
-
-      "font-family": "Arial",
-
-      "font-size": "19",
-
-      "font-weight": "bold",
-
-      fill: "#234a38"
+      svg.appendChild(
+        crearSVG("circle", {
+          cx: p.x,
+          cy: p.y,
+          r: 5,
+          fill: "#08734f"
+        })
+      );
 
     });
 
-    texto.textContent = caracteristica.sigla;
+  } else {
 
-    svg.appendChild(texto);
+    // No inventar puntuaciones ausentes.
+    // Dibujar únicamente los puntos disponibles.
+
+    valores.forEach((valor, indice) => {
+
+      if (valor === null) {
+        return;
+      }
+
+      const p = puntoHexagono(indice, valor);
+
+      svg.appendChild(
+        crearSVG("circle", {
+          cx: p.x,
+          cy: p.y,
+          r: 5,
+          fill: "#08734f"
+        })
+      );
+
+    });
+
+  }
+
+  // Etiquetas exteriores
+
+  CARACTERISTICAS.forEach((c, indice) => {
+
+    const p = puntoHexagono(indice, 11.6);
+
+    svg.appendChild(
+      crearSVG(
+        "text",
+        {
+          x: p.x,
+          y: p.y,
+          "text-anchor": "middle",
+          "dominant-baseline": "middle",
+          "font-family": "Arial",
+          "font-size": 19,
+          "font-weight": "bold",
+          fill: "#18382c"
+        },
+        c.sigla
+      )
+    );
 
   });
 
@@ -856,102 +1163,94 @@ function dibujarHexagono(jugador) {
 
 
 // ======================================
-// MOSTRAR FICHA DEL JUGADOR
+// MOSTRAR ESTADISTICAS
+// ======================================
+
+function mostrarEstadisticas(jugador) {
+
+  const contenedor = $("estadisticas");
+
+  contenedor.replaceChildren();
+
+  for (const c of CARACTERISTICAS) {
+
+    const bloque = document.createElement("div");
+
+    bloque.className = "estadistica";
+
+    const valor = document.createElement("strong");
+
+    valor.textContent = numero(jugador[c.campo]);
+
+    const nombre = document.createElement("span");
+
+    nombre.textContent = c.nombre;
+
+    bloque.appendChild(valor);
+
+    bloque.appendChild(nombre);
+
+    contenedor.appendChild(bloque);
+
+  }
+
+}
+
+
+// ======================================
+// MOSTRAR JUGADOR
 // ======================================
 
 function mostrarJugador() {
 
-  const id = $("selectorJugador").value;
+  const selector = $("selectorJugador");
 
   const jugador = jugadores.find(
-    j => String(j.id) === id
+    (j, i) =>
+      String(j.id ?? i) === selector.value
   );
 
   if (!jugador) {
     return;
   }
 
-
-  // NOMBRE
-
   $("nombreJugador").textContent =
-    jugador.nombre ?? "Jugador";
+    jugador.nombre || "Jugador";
 
+  const posicion = String(
+    jugador.posicion || ""
+  ).trim();
 
-  // POSICIÓN
+  $("posicionJugador").textContent = posicion;
 
-  $("posicionJugador").textContent =
-    jugador.posicion ?? "Sin posición";
-
-
-  // PUNTUACIÓN GLOBAL
+  $("posicionJugador").classList.toggle(
+    "oculto",
+    !posicion
+  );
 
   $("globalJugador").textContent =
     numero(jugador.puntuacion_global);
 
-
-  // NÚMERO DE VALORACIONES
+  const votos = Number(
+    jugador.numero_valoraciones ?? 0
+  );
 
   $("votosJugador").textContent =
-    jugador.numero_valoraciones ?? 0;
-
-
-  // HEXÁGONO
+    Number.isFinite(votos) && votos >= 0
+      ? String(votos)
+      : "0";
 
   dibujarHexagono(jugador);
 
+  mostrarEstadisticas(jugador);
 
-  // ESTADÍSTICAS INDIVIDUALES
-
-  const contenedor = $("estadisticas");
-
-  contenedor.replaceChildren();
-
-  CARACTERISTICAS.forEach(caracteristica => {
-
-    const caja = document.createElement("div");
-
-    caja.className = "estadistica";
-
-
-    const puntuacion = document.createElement("strong");
-
-    puntuacion.textContent =
-      numero(jugador[caracteristica.campo]);
-
-
-    const nombre = document.createElement("span");
-
-    nombre.textContent =
-      caracteristica.sigla +
-      " - " +
-      caracteristica.nombre;
-
-
-    caja.append(
-      puntuacion,
-      nombre
-    );
-
-    contenedor.appendChild(caja);
-
-  });
+  mostrarPosiciones(jugador);
 
 }
 
 
 // ======================================
-// CAMBIAR JUGADOR
-// ======================================
-
-$("selectorJugador").addEventListener(
-  "change",
-  mostrarJugador
-);
-
-
-// ======================================
-// FORMULARIO LOGIN
+// FORMULARIO DE LOGIN
 // ======================================
 
 $("formLogin").addEventListener(
@@ -960,24 +1259,28 @@ $("formLogin").addEventListener(
 
     event.preventDefault();
 
+    const email = $("email").value.trim();
+
+    const password = $("password").value;
+
     const boton = $("entrar");
 
     boton.disabled = true;
 
-    $("estadoLogin").classList.remove("error");
-
     $("estadoLogin").textContent =
-      "Conectando con Supabase...";
+      "Iniciando sesión...";
+
+    $("estadoLogin").className = "";
 
     try {
 
       accessToken = await iniciarSesion(
-        $("email").value.trim(),
-        $("password").value
+        email,
+        password
       );
 
       $("estadoLogin").textContent =
-        "Acceso correcto. Cargando jugadores...";
+        "Consultando resultados...";
 
       await consultarResultados();
 
@@ -987,16 +1290,17 @@ $("formLogin").addEventListener(
 
       $("password").value = "";
 
+      $("estadoResultados").textContent =
+        "Resultados actualizados correctamente.";
+
     } catch (error) {
 
-      accessToken = "";
-
       $("estadoLogin").textContent =
-        "Error: " + error.message;
+        error.message || "Error de acceso";
 
-      $("estadoLogin").classList.add("error");
+      $("estadoLogin").className = "error";
 
-      console.error("Error de acceso:", error);
+      accessToken = "";
 
     } finally {
 
@@ -1005,6 +1309,16 @@ $("formLogin").addEventListener(
     }
 
   }
+);
+
+
+// ======================================
+// CAMBIAR JUGADOR
+// ======================================
+
+$("selectorJugador").addEventListener(
+  "change",
+  mostrarJugador
 );
 
 
@@ -1020,10 +1334,10 @@ $("actualizar").addEventListener(
 
     boton.disabled = true;
 
-    $("estadoResultados").classList.remove("error");
-
     $("estadoResultados").textContent =
       "Actualizando resultados...";
+
+    $("estadoResultados").className = "";
 
     try {
 
@@ -1035,11 +1349,9 @@ $("actualizar").addEventListener(
     } catch (error) {
 
       $("estadoResultados").textContent =
-        "Error: " + error.message;
+        error.message || "Error al actualizar";
 
-      $("estadoResultados").classList.add("error");
-
-      console.error(error);
+      $("estadoResultados").className = "error";
 
     } finally {
 
@@ -1052,7 +1364,7 @@ $("actualizar").addEventListener(
 
 
 // ======================================
-// CERRAR SESIÓN
+// CERRAR SESION
 // ======================================
 
 $("salir").addEventListener(
@@ -1067,9 +1379,19 @@ $("salir").addEventListener(
 
     $("login").classList.remove("oculto");
 
+    $("formLogin").reset();
+
     $("estadoLogin").textContent = "";
 
     $("estadoResultados").textContent = "";
+
+    $("selectorJugador").replaceChildren();
+
+    $("hexagono").replaceChildren();
+
+    $("estadisticas").replaceChildren();
+
+    $("posicionesJugador").replaceChildren();
 
   }
 );
