@@ -454,8 +454,9 @@ th {
     7 contra 7 (3-3-1)
     y 8 contra 8 (3-3-2).
     <br><br>
-    Se equilibran las siete características
-    y, después, la puntuación global.
+    Primero se equilibran las posiciones.
+    Después, los invitados, las ocho características
+    y la puntuación global.
     <br><br>
     Los jugadores aparecen ordenados por posición
     y los invitados al final.
@@ -514,17 +515,18 @@ let jugadores = [];
 let equiposActuales = null;
 
 // ======================================
-// CARACTERÍSTICAS
+// OCHO CARACTERÍSTICAS DEFINITIVAS
 // ======================================
 
 const CARACTERISTICAS = [
-  ["tecnica", "Técnica"],
-  ["velocidad", "Velocidad"],
-  ["resistencia", "Resistencia"],
-  ["defensa", "Defensa"],
   ["ataque", "Ataque"],
-  ["vision", "Visión"],
-  ["intensidad", "Intensidad"]
+  ["defensa", "Defensa"],
+  ["tecnica", "Técnica"],
+  ["pase_vision", "Pase/visión de juego"],
+  ["colocacion_inteligencia", "Colocación/inteligencia"],
+  ["resistencia", "Resistencia física"],
+  ["velocidad", "Velocidad"],
+  ["intensidad", "Empaque/Intensidad"]
 ];
 
 // ======================================
@@ -1189,7 +1191,7 @@ function formacionIdeal(cantidad) {
 }
 
 // ======================================
-// NUEVO COSTE DE EQUILIBRIO
+// COSTE DE EQUILIBRIO
 // ======================================
 
 function coste(equipoA, equipoB) {
@@ -1230,7 +1232,7 @@ function coste(equipoA, equipoB) {
   const diferenciaInvitados =
     Math.abs(a.invitados - b.invitados);
 
-  // PRIORIDAD 2: SIETE CARACTERÍSTICAS
+  // PRIORIDAD 2: OCHO CARACTERÍSTICAS
 
   let diferenciaCaracteristicas = 0;
   let comparables = 0;
@@ -1319,7 +1321,7 @@ function mezclar(lista) {
 }
 
 // ======================================
-// NUEVO ALGORITMO DE EQUIPOS
+// ALGORITMO DE EQUIPOS
 // ======================================
 
 function crearEquipos(lista) {
@@ -1328,7 +1330,7 @@ function crearEquipos(lista) {
   let mejor = null;
   let mejorCoste = null;
 
-  // Generamos diferentes combinaciones
+  // GENERAR DIFERENTES COMBINACIONES
 
   for (let intento = 0; intento < 180; intento++) {
     const mezcla = mezclar(lista);
@@ -1338,7 +1340,7 @@ function crearEquipos(lista) {
 
     let actual = coste(a, b);
 
-    // Mejoramos mediante intercambios
+    // MEJORAR MEDIANTE INTERCAMBIOS
 
     for (let paso = 0; paso < 35; paso++) {
       let mejora = false;
