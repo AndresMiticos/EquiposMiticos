@@ -2,10 +2,973 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>eQUIPO - Administración</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f7f4;
+  color: #18382c;
+}
+
+header {
+  background: #08734f;
+  color: white;
+  padding: 24px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 32px;
+}
+
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 18px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #d6e9dc;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.oculto {
+  display: none;
+}
+
+input[type="email"],
+input[type="password"] {
+  padding: 12px;
+  border: 1px solid #b9d1c3;
+  border-radius: 8px;
+  width: 100%;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+button {
+  background: #087c56;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secundario {
+  background: #45665a;
+}
+
+.error {
+  color: #b42318;
+}
+
+.muted {
+  color: #66786d;
+  line-height: 1.5;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.tabla {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 10px;
+  border-bottom: 1px solid #e0e9e2;
+  text-align: left;
+}
+
+th {
+  background: #e8f4ed;
+}
+
+.filaJugador {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px;
+  border-bottom: 1px solid #e5eee7;
+}
+
+.filaJugador input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.filaJugador span {
+  flex: 1;
+}
+
+.equipos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.equipo {
+  background: #f0f8f3;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.equipo h3 {
+  margin-top: 0;
+  color: #08734f;
+}
+
+.equipo li {
+  margin-bottom: 9px;
+}
+
+.resumen {
+  background: #e8f4ed;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+@media(max-width: 650px) {
+  .equipos {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
 </head>
+
 <body>
-<h1>⚽ eQUIPO - Administración</h1>
-<p>Panel de administración en preparación.</p>
+
+<header>
+  <h1>⚽ eQUIPO</h1>
+  <p>Panel de administración</p>
+</header>
+
+<main>
+
+<section id="login" class="card">
+
+  <h2>🔐 Acceso administrador</h2>
+
+  <form id="formLogin">
+
+    <input
+      id="email"
+      type="email"
+      placeholder="Correo electrónico"
+      autocomplete="username"
+      required
+    >
+
+    <input
+      id="password"
+      type="password"
+      placeholder="Contraseña"
+      autocomplete="current-password"
+      required
+    >
+
+    <button type="submit">
+      Entrar
+    </button>
+
+  </form>
+
+  <p id="estadoLogin" role="status"></p>
+
+</section>
+
+<div id="panel" class="oculto">
+
+  <section class="card">
+
+    <h2>📊 Resumen de votaciones</h2>
+
+    <div class="resumen">
+      <p id="totalJugadores"></p>
+      <p id="totalSesiones"></p>
+    </div>
+
+    <div class="acciones">
+
+      <button id="actualizar" type="button">
+        Actualizar resultados
+      </button>
+
+      <button
+        id="salir"
+        class="secundario"
+        type="button"
+      >
+        Cerrar sesión
+      </button>
+
+    </div>
+
+  </section>
+
+  <section class="card">
+
+    <h2>📈 Puntuaciones medias</h2>
+
+    <p class="muted">
+      Resultados obtenidos de las votaciones
+      guardadas en Supabase.
+    </p>
+
+    <div class="tabla">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Jugador</th>
+            <th>Posición</th>
+            <th>Global</th>
+            <th>Votos</th>
+          </tr>
+        </thead>
+
+        <tbody id="tablaResultados"></tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <section class="card">
+
+    <h2>✅ Jugadores disponibles</h2>
+
+    <p class="muted">
+      Selecciona exactamente 14 o 16 jugadores
+      de campo.
+    </p>
+
+    <p class="muted">
+      Los porteros no participan en la selección
+      ni en la generación de equipos.
+    </p>
+
+    <div class="acciones">
+
+      <button id="todos" type="button">
+        Seleccionar todos
+      </button>
+
+      <button
+        id="ninguno"
+        class="secundario"
+        type="button"
+      >
+        Deseleccionar todos
+      </button>
+
+    </div>
+
+    <div id="listaJugadores"></div>
+
+    <h3 id="contador"></h3>
+
+  </section>
+
+  <section class="card">
+
+    <h2>⚽ Generador de equipos</h2>
+
+    <p class="muted">
+      14 jugadores: dos equipos de 7.
+      <br>
+      16 jugadores: dos equipos de 8.
+    </p>
+
+    <div class="acciones">
+
+      <button id="generar" type="button">
+        Generar equipos
+      </button>
+
+      <button id="regenerar" type="button">
+        Generar otra combinación
+      </button>
+
+      <button
+        id="copiar"
+        class="secundario"
+        type="button"
+      >
+        Copiar equipos
+      </button>
+
+    </div>
+
+    <p id="estadoEquipos" role="status"></p>
+
+    <div
+      id="resultadoEquipos"
+      class="equipos"
+    ></div>
+
+  </section>
+
+</div>
+
+</main>
+
+<script>
+"use strict";
+
+// CONFIGURACIÓN SUPABASE
+
+const URL_SUPABASE =
+  "https://cjldyqsxplvedvtggwmc.supabase.co";
+
+const KEY =
+  "sb_publishable_El-pz7EO6sgmzC1myqVldg_NJePT19G";
+
+const FUNCION =
+  URL_SUPABASE + "/functions/v1/admin-resultados";
+
+const $ = id => document.getElementById(id);
+
+let accessToken = "";
+let jugadores = [];
+let equiposActuales = null;
+
+// IDENTIFICAR PORTEROS
+
+function esPortero(jugador) {
+
+  const posicion = String(jugador.posicion ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+
+  return [
+    "portero",
+    "porteria",
+    "arquero",
+    "guardameta",
+    "por",
+    "pt",
+    "gk"
+  ].includes(posicion);
+}
+
+// MENSAJES
+
+function mensaje(id, texto, error = false) {
+
+  $(id).textContent = texto;
+
+  $(id).classList.toggle("error", error);
+}
+
+// INICIAR SESIÓN
+
+async function iniciarSesion(email, password) {
+
+  const respuesta = await fetch(
+    URL_SUPABASE + "/auth/v1/token?grant_type=password",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": KEY
+      },
+      body: JSON.stringify({
+        email,
+        password
+      })
+    }
+  );
+
+  const datos = await respuesta.json();
+
+  if (!respuesta.ok || !datos.access_token) {
+    throw new Error(
+      datos.error_description ||
+      datos.msg ||
+      "No se pudo iniciar sesión"
+    );
+  }
+
+  return datos.access_token;
+}
+
+// CONSULTAR RESULTADOS
+
+async function consultarResultados() {
+
+  const respuesta = await fetch(FUNCION, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": KEY,
+      "Authorization": "Bearer " + accessToken
+    },
+    body: JSON.stringify({
+      accion: "resultados"
+    })
+  });
+
+  const datos = await respuesta.json();
+
+  if (!respuesta.ok || datos.error) {
+    throw new Error(
+      datos.error || "Error al consultar resultados"
+    );
+  }
+
+  jugadores = datos.jugadores || [];
+
+  $("totalJugadores").textContent =
+    "Jugadores registrados: " + jugadores.length;
+
+  $("totalSesiones").textContent =
+    "Sesiones de votación creadas: " +
+    (datos.total_sesiones ?? 0);
+
+  mostrarResultados();
+  mostrarSeleccion();
+}
+
+// ACCESO ADMINISTRADOR
+
+$("formLogin").addEventListener(
+  "submit",
+  async e => {
+
+    e.preventDefault();
+
+    const boton = e.target.querySelector("button");
+
+    boton.disabled = true;
+
+    mensaje("estadoLogin", "Conectando...");
+
+    try {
+
+      accessToken = await iniciarSesion(
+        $("email").value.trim(),
+        $("password").value
+      );
+
+      await consultarResultados();
+
+      $("login").classList.add("oculto");
+
+      $("panel").classList.remove("oculto");
+
+      $("password").value = "";
+
+    } catch (error) {
+
+      accessToken = "";
+
+      mensaje(
+        "estadoLogin",
+        error.message,
+        true
+      );
+
+    } finally {
+
+      boton.disabled = false;
+    }
+  }
+);
+
+// FORMATO PUNTUACIONES
+
+function numero(valor) {
+
+  return valor == null
+    ? "-"
+    : Number(valor).toFixed(2);
+}
+
+// MOSTRAR RESULTADOS
+
+function mostrarResultados() {
+
+  const tabla = $("tablaResultados");
+
+  tabla.replaceChildren();
+
+  for (const jugador of jugadores) {
+
+    const fila = document.createElement("tr");
+
+    const valores = [
+      jugador.nombre,
+      jugador.posicion ?? "-",
+      numero(jugador.puntuacion_global),
+      jugador.numero_valoraciones ?? 0
+    ];
+
+    for (const valor of valores) {
+
+      const celda = document.createElement("td");
+
+      celda.textContent = valor;
+
+      fila.appendChild(celda);
+    }
+
+    tabla.appendChild(fila);
+  }
+}
+
+// MOSTRAR JUGADORES DE CAMPO
+
+function mostrarSeleccion() {
+
+  const lista = $("listaJugadores");
+
+  const anteriores = new Set(
+    [...lista.querySelectorAll("input:checked")]
+      .map(x => String(x.value))
+  );
+
+  const primeraCarga = lista.children.length === 0;
+
+  lista.replaceChildren();
+
+  const jugadoresCampo =
+    jugadores.filter(j => !esPortero(j));
+
+  for (const jugador of jugadoresCampo) {
+
+    const etiqueta = document.createElement("label");
+
+    etiqueta.className = "filaJugador";
+
+    const check = document.createElement("input");
+
+    check.type = "checkbox";
+
+    check.value = jugador.id;
+
+    check.checked = primeraCarga
+      ? false
+      : anteriores.has(String(jugador.id));
+
+    check.addEventListener(
+      "change",
+      actualizarContador
+    );
+
+    const nombre = document.createElement("span");
+
+    nombre.textContent =
+      jugador.nombre + " (" +
+      (jugador.posicion ?? "Sin posición") + ")";
+
+    etiqueta.append(check, nombre);
+
+    lista.appendChild(etiqueta);
+  }
+
+  actualizarContador();
+}
+
+// JUGADORES SELECCIONADOS
+
+function seleccionados() {
+
+  const ids = new Set(
+    [...document.querySelectorAll(
+      "#listaJugadores input:checked"
+    )].map(x => String(x.value))
+  );
+
+  return jugadores.filter(j =>
+    !esPortero(j) &&
+    ids.has(String(j.id))
+  );
+}
+
+// CONTADOR
+
+function actualizarContador() {
+
+  const total = seleccionados().length;
+
+  $("contador").textContent =
+    "Jugadores seleccionados: " + total;
+
+  equiposActuales = null;
+
+  $("resultadoEquipos").replaceChildren();
+}
+
+// SELECCIONAR TODOS
+
+$("todos").addEventListener("click", () => {
+
+  document.querySelectorAll(
+    "#listaJugadores input"
+  ).forEach(x => x.checked = true);
+
+  actualizarContador();
+});
+
+// DESELECCIONAR TODOS
+
+$("ninguno").addEventListener("click", () => {
+
+  document.querySelectorAll(
+    "#listaJugadores input"
+  ).forEach(x => x.checked = false);
+
+  actualizarContador();
+});
+
+// PUNTUACIÓN DEL JUGADOR
+
+function puntuacion(jugador) {
+
+  const global = Number(jugador.puntuacion_global);
+
+  return jugador.puntuacion_global == null ||
+    !Number.isFinite(global)
+      ? 5
+      : global;
+}
+
+// FUERZA DEL EQUIPO
+
+function fuerza(equipo) {
+
+  return equipo.reduce(
+    (suma, j) => suma + puntuacion(j),
+    0
+  );
+}
+
+// DIFERENCIA DE POSICIONES
+
+function diferenciaPosiciones(a, b) {
+
+  const posiciones = new Set([
+    ...a.map(j => j.posicion ?? "Sin posición"),
+    ...b.map(j => j.posicion ?? "Sin posición")
+  ]);
+
+  let diferencia = 0;
+
+  for (const posicion of posiciones) {
+
+    const cantidadA = a.filter(
+      j => (j.posicion ?? "Sin posición") === posicion
+    ).length;
+
+    const cantidadB = b.filter(
+      j => (j.posicion ?? "Sin posición") === posicion
+    ).length;
+
+    diferencia += Math.abs(cantidadA - cantidadB);
+  }
+
+  return diferencia;
+}
+
+// COSTE DE EQUILIBRIO
+
+function coste(a, b) {
+
+  const mediaA = fuerza(a) / a.length;
+
+  const mediaB = fuerza(b) / b.length;
+
+  return (
+    Math.abs(mediaA - mediaB) * 10 +
+    diferenciaPosiciones(a, b) * 2
+  );
+}
+
+// MEZCLAR JUGADORES
+
+function mezclar(lista) {
+
+  const copia = [...lista];
+
+  for (let i = copia.length - 1; i > 0; i--) {
+
+    const j = Math.floor(
+      Math.random() * (i + 1)
+    );
+
+    [copia[i], copia[j]] =
+      [copia[j], copia[i]];
+  }
+
+  return copia;
+}
+
+// ALGORITMO DE EQUIPOS
+
+function crearEquipos(lista) {
+
+  const cantidadA = lista.length / 2;
+
+  let mejor = null;
+
+  let mejorCoste = Infinity;
+
+  for (let intento = 0; intento < 150; intento++) {
+
+    const mezcla = mezclar(lista);
+
+    const a = mezcla.slice(0, cantidadA);
+
+    const b = mezcla.slice(cantidadA);
+
+    let actual = coste(a, b);
+
+    for (let paso = 0; paso < 60; paso++) {
+
+      let mejora = false;
+
+      for (let i = 0; i < a.length; i++) {
+
+        for (let j = 0; j < b.length; j++) {
+
+          [a[i], b[j]] = [b[j], a[i]];
+
+          const nuevo = coste(a, b);
+
+          if (nuevo < actual - 0.000001) {
+
+            actual = nuevo;
+
+            mejora = true;
+
+          } else {
+
+            [a[i], b[j]] = [b[j], a[i]];
+          }
+        }
+      }
+
+      if (!mejora) break;
+    }
+
+    if (actual < mejorCoste) {
+
+      mejorCoste = actual;
+
+      mejor = {
+        a: [...a],
+        b: [...b]
+      };
+    }
+  }
+
+  return mejor;
+}
+
+// MOSTRAR EQUIPOS
+
+function mostrarEquipos(equipos) {
+
+  const contenedor = $("resultadoEquipos");
+
+  contenedor.replaceChildren();
+
+  for (const [nombre, lista] of [
+    ["Equipo A", equipos.a],
+    ["Equipo B", equipos.b]
+  ]) {
+
+    const caja = document.createElement("div");
+
+    caja.className = "equipo";
+
+    const titulo = document.createElement("h3");
+
+    titulo.textContent =
+      nombre + " (" + lista.length + " jugadores)";
+
+    const media = document.createElement("p");
+
+    media.textContent =
+      "Puntuación media: " +
+      (fuerza(lista) / lista.length).toFixed(2);
+
+    const ul = document.createElement("ol");
+
+    for (const jugador of lista) {
+
+      const li = document.createElement("li");
+
+      li.textContent =
+        jugador.nombre + " · " +
+        (jugador.posicion ?? "-") +
+        " · " + numero(jugador.puntuacion_global);
+
+      ul.appendChild(li);
+    }
+
+    caja.append(titulo, media, ul);
+
+    contenedor.appendChild(caja);
+  }
+}
+
+// GENERAR EQUIPOS
+
+function generar() {
+
+  const lista = seleccionados();
+
+  if (lista.length !== 14 && lista.length !== 16) {
+
+    mensaje(
+      "estadoEquipos",
+      "Debes seleccionar exactamente 14 o 16 jugadores.",
+      true
+    );
+
+    return;
+  }
+
+  equiposActuales = crearEquipos(lista);
+
+  mostrarEquipos(equiposActuales);
+
+  mensaje(
+    "estadoEquipos",
+    "Equipos generados correctamente."
+  );
+}
+
+// BOTONES GENERAR
+
+$("generar").addEventListener("click", generar);
+
+$("regenerar").addEventListener("click", generar);
+
+// COPIAR EQUIPOS
+
+$("copiar").addEventListener("click", async () => {
+
+  if (!equiposActuales) {
+
+    mensaje(
+      "estadoEquipos",
+      "Primero debes generar los equipos.",
+      true
+    );
+
+    return;
+  }
+
+  const texto = [
+    "EQUIPO A",
+    ...equiposActuales.a.map(j => j.nombre),
+    "",
+    "EQUIPO B",
+    ...equiposActuales.b.map(j => j.nombre)
+  ].join("\n");
+
+  try {
+
+    await navigator.clipboard.writeText(texto);
+
+    mensaje(
+      "estadoEquipos",
+      "Equipos copiados correctamente."
+    );
+
+  } catch {
+
+    mensaje(
+      "estadoEquipos",
+      "No se pudieron copiar automáticamente.",
+      true
+    );
+  }
+});
+
+// ACTUALIZAR RESULTADOS
+
+$("actualizar").addEventListener(
+  "click",
+  async () => {
+
+    try {
+
+      await consultarResultados();
+
+      mensaje(
+        "estadoEquipos",
+        "Resultados actualizados."
+      );
+
+    } catch (error) {
+
+      mensaje(
+        "estadoEquipos",
+        error.message,
+        true
+      );
+    }
+  }
+);
+
+// CERRAR SESIÓN
+
+$("salir").addEventListener("click", () => {
+
+  accessToken = "";
+
+  jugadores = [];
+
+  equiposActuales = null;
+
+  $("panel").classList.add("oculto");
+
+  $("login").classList.remove("oculto");
+
+  $("resultadoEquipos").replaceChildren();
+
+  mensaje("estadoLogin", "");
+});
+
+</script>
+
 </body>
 </html>
