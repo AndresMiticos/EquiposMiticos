@@ -55,13 +55,13 @@ h2 {
   line-height: 1.5;
 }
 
-.notice {
-  background: #fff3d6;
-  color: #654b0d;
-  padding: 12px;
-  border-radius: 9px;
-  font-size: 13px;
-  margin-bottom: 15px;
+.avisoImportante {
+  display: block;
+  margin-top: 15px;
+  color: #b42318;
+  font-weight: bold;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .bar {
@@ -199,21 +199,25 @@ h2 {
 
 <main>
 
-
-
 <div class="card">
 
-  <h2>Valora a los jugadores</h2>
+  <h2>Valora a tus compañeros</h2>
 
   <p class="muted">
-  Puntúa del 1 al 10 las características de cada jugador y dale a GUARDAR Y SIGUIENTE, abajo del todo.
-  
 
-  <br><br>
+    Puntúa del 1 al 10 las características de cada jugador.
 
-  <strong style="color: #b42318; font-size: 15px;">
-    SI NO CONOCES A UN JUGADOR, NO LE VALORES Y PASA AL SIGUIENTE
-  </strong>
+    Puedes dejar características sin valorar o borrar
+    una nota que hayas puesto anteriormente.
+
+    Tus puntuaciones se guardarán y podrás continuar
+    otro día desde este navegador.
+
+    <strong class="avisoImportante">
+      SI NO CONOCES A UN JUGADOR, NO LE VALORES
+      Y PASA AL SIGUIENTE
+    </strong>
+
   </p>
 
   <div class="bar">
@@ -287,23 +291,6 @@ const TOKEN_KEY =
    CARACTERÍSTICAS
 ===================================== */
 
-/*
-  ORDEN DEFINITIVO:
-
-  1. Ataque
-  2. Defensa
-  3. Técnica
-  4. Pase/visión de juego
-  5. Colocación/inteligencia
-  6. Resistencia física
-  7. Velocidad
-  8. Empaque/Intensidad
-
-  IMPORTANTE:
-  Las claves deben coincidir con las
-  utilizadas en Supabase y rapid-function.
-*/
-
 const campos = [
 
   ["ataque", "Ataque"],
@@ -341,6 +328,20 @@ let guardando = false;
 
 const elemento = id =>
   document.getElementById(id);
+
+
+/* =====================================
+   DESPLAZAMIENTO AUTOMÁTICO
+===================================== */
+
+function subirPantalla() {
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
 
 
 /* =====================================
@@ -744,8 +745,7 @@ async function guardarVotacion() {
       Si hay puntuación, guardar 1-10.
       Si no hay puntuación, guardar null.
 
-      De esta forma, Borrar nota
-      elimina la valoración anterior.
+      Borrar nota elimina la nota anterior.
     */
 
     puntuaciones[campo] = seleccionado
@@ -830,10 +830,16 @@ elemento("siguiente").addEventListener(
 
       mostrarJugador();
 
+      /* SUBIR AUTOMÁTICAMENTE */
+
+      subirPantalla();
+
     } else {
 
       elemento("estado").textContent =
         "¡Has terminado! Tus votos están guardados.";
+
+      subirPantalla();
 
     }
 
@@ -859,6 +865,10 @@ elemento("anterior").addEventListener(
     indice = Math.max(0, indice - 1);
 
     mostrarJugador();
+
+    /* SUBIR AUTOMÁTICAMENTE */
+
+    subirPantalla();
 
   }
 
