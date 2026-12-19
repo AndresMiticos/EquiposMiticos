@@ -179,7 +179,7 @@ th {
   margin-top: 8px;
 }
 
-/* NUEVA COMPARATIVA */
+/* COMPARATIVA DE EQUIPOS */
 
 .comparativa {
   background: #e8f4ed;
@@ -189,8 +189,8 @@ th {
 }
 
 .comparativa h3 {
-  color: #08734f;
   margin-top: 0;
+  color: #08734f;
 }
 
 .comparativa .tabla {
@@ -210,6 +210,11 @@ th {
 
 .mejor {
   color: #08734f;
+  font-weight: bold;
+}
+
+.filaGlobal {
+  background: #dcefe3;
   font-weight: bold;
 }
 
@@ -418,7 +423,9 @@ th {
 <script>
 "use strict";
 
+// ======================================
 // CONFIGURACIÓN SUPABASE
+// ======================================
 
 const URL_SUPABASE =
   "https://cjldyqsxplvedvtggwmc.supabase.co";
@@ -435,7 +442,23 @@ let accessToken = "";
 let jugadores = [];
 let equiposActuales = null;
 
+// ======================================
+// SIETE CARACTERÍSTICAS REALES
+// ======================================
+
+const CARACTERISTICAS = [
+  ["tecnica", "Técnica"],
+  ["velocidad", "Velocidad"],
+  ["resistencia", "Resistencia"],
+  ["defensa", "Defensa"],
+  ["ataque", "Ataque"],
+  ["vision", "Visión"],
+  ["intensidad", "Intensidad"]
+];
+
+// ======================================
 // NORMALIZAR TEXTO
+// ======================================
 
 function normalizar(texto) {
 
@@ -446,7 +469,9 @@ function normalizar(texto) {
     .toLowerCase();
 }
 
+// ======================================
 // IDENTIFICAR PORTEROS
+// ======================================
 
 function esPortero(jugador) {
 
@@ -463,7 +488,9 @@ function esPortero(jugador) {
   ].includes(posicion);
 }
 
+// ======================================
 // CLASIFICAR POSICIONES
+// ======================================
 
 function grupoPosicion(jugador) {
 
@@ -501,7 +528,9 @@ function grupoPosicion(jugador) {
   return "otros";
 }
 
-// ORDENAR JUGADORES POR POSICIÓN
+// ======================================
+// ORDENAR POR POSICIÓN
+// ======================================
 
 function ordenarPorPosicion(lista) {
 
@@ -530,7 +559,9 @@ function ordenarPorPosicion(lista) {
   });
 }
 
+// ======================================
 // MENSAJES
+// ======================================
 
 function mensaje(id, texto, error = false) {
 
@@ -539,7 +570,9 @@ function mensaje(id, texto, error = false) {
   $(id).classList.toggle("error", error);
 }
 
+// ======================================
 // INICIAR SESIÓN
+// ======================================
 
 async function iniciarSesion(email, password) {
 
@@ -571,7 +604,9 @@ async function iniciarSesion(email, password) {
   return datos.access_token;
 }
 
-// LIMPIAR EQUIPOS Y COMPARATIVA
+// ======================================
+// LIMPIAR EQUIPOS
+// ======================================
 
 function limpiarEquipos() {
 
@@ -584,7 +619,9 @@ function limpiarEquipos() {
   $("comparativaEquipos").classList.add("oculto");
 }
 
+// ======================================
 // CONSULTAR RESULTADOS
+// ======================================
 
 async function consultarResultados() {
 
@@ -626,7 +663,9 @@ async function consultarResultados() {
   limpiarEquipos();
 }
 
+// ======================================
 // ACCESO ADMINISTRADOR
+// ======================================
 
 $("formLogin").addEventListener(
   "submit",
@@ -672,11 +711,15 @@ $("formLogin").addEventListener(
   }
 );
 
+// ======================================
 // FORMATO PUNTUACIONES
+// ======================================
 
 function numero(valor) {
 
-  if (valor == null) return "-";
+  if (valor == null || valor === "") {
+    return "-";
+  }
 
   const n = Number(valor);
 
@@ -685,7 +728,9 @@ function numero(valor) {
     : "-";
 }
 
+// ======================================
 // MOSTRAR RESULTADOS
+// ======================================
 
 function mostrarResultados() {
 
@@ -717,7 +762,9 @@ function mostrarResultados() {
   }
 }
 
+// ======================================
 // MOSTRAR JUGADORES DE CAMPO
+// ======================================
 
 function mostrarSeleccion() {
 
@@ -772,7 +819,9 @@ function mostrarSeleccion() {
   actualizarContador();
 }
 
+// ======================================
 // JUGADORES SELECCIONADOS
+// ======================================
 
 function seleccionados() {
 
@@ -788,7 +837,9 @@ function seleccionados() {
   );
 }
 
+// ======================================
 // CONTADOR
+// ======================================
 
 function actualizarContador() {
 
@@ -802,7 +853,9 @@ function actualizarContador() {
   mensaje("estadoEquipos", "");
 }
 
+// ======================================
 // SELECCIONAR TODOS
+// ======================================
 
 $("todos").addEventListener("click", () => {
 
@@ -813,7 +866,9 @@ $("todos").addEventListener("click", () => {
   actualizarContador();
 });
 
+// ======================================
 // DESELECCIONAR TODOS
+// ======================================
 
 $("ninguno").addEventListener("click", () => {
 
@@ -824,7 +879,9 @@ $("ninguno").addEventListener("click", () => {
   actualizarContador();
 });
 
+// ======================================
 // PUNTUACIÓN DEL JUGADOR
+// ======================================
 
 function puntuacion(jugador) {
 
@@ -836,7 +893,9 @@ function puntuacion(jugador) {
       : global;
 }
 
+// ======================================
 // FUERZA DEL EQUIPO
+// ======================================
 
 function fuerza(equipo) {
 
@@ -846,7 +905,9 @@ function fuerza(equipo) {
   );
 }
 
+// ======================================
 // CONTAR POSICIONES
+// ======================================
 
 function contarPosiciones(equipo) {
 
@@ -867,7 +928,9 @@ function contarPosiciones(equipo) {
   return resultado;
 }
 
+// ======================================
 // FORMACIÓN PREFERENTE
+// ======================================
 
 function formacionIdeal(cantidad) {
 
@@ -886,7 +949,9 @@ function formacionIdeal(cantidad) {
   };
 }
 
+// ======================================
 // DIFERENCIA DE POSICIONES
+// ======================================
 
 function diferenciaPosiciones(a, b) {
 
@@ -901,7 +966,9 @@ function diferenciaPosiciones(a, b) {
   );
 }
 
+// ======================================
 // PENALIZACIÓN POR FORMACIÓN
+// ======================================
 
 function penalizacionFormacion(equipo) {
 
@@ -917,7 +984,9 @@ function penalizacionFormacion(equipo) {
   );
 }
 
+// ======================================
 // COSTE DE EQUILIBRIO
+// ======================================
 
 function coste(a, b) {
 
@@ -944,7 +1013,9 @@ function coste(a, b) {
   );
 }
 
+// ======================================
 // MEZCLAR JUGADORES
+// ======================================
 
 function mezclar(lista) {
 
@@ -963,7 +1034,9 @@ function mezclar(lista) {
   return copia;
 }
 
+// ======================================
 // ALGORITMO DE EQUIPOS
+// ======================================
 
 function crearEquipos(lista) {
 
@@ -1025,7 +1098,9 @@ function crearEquipos(lista) {
   return mejor;
 }
 
+// ======================================
 // GRUPOS DE POSICIONES
+// ======================================
 
 const GRUPOS = [
   ["defensas", "🛡️ DEFENSAS"],
@@ -1034,7 +1109,9 @@ const GRUPOS = [
   ["otros", "OTRAS POSICIONES"]
 ];
 
+// ======================================
 // MOSTRAR EQUIPOS
+// ======================================
 
 function mostrarEquipos(equipos) {
 
@@ -1115,231 +1192,69 @@ function mostrarEquipos(equipos) {
 }
 
 // ======================================
-// NUEVA COMPARATIVA DE CARACTERÍSTICAS
+// CALCULAR MEDIA DE CARACTERÍSTICA
 // ======================================
 
-// Campos que NO son características
+function mediaCaracteristica(equipo, campo) {
 
-const EXCLUIDOS = new Set([
-  "id",
-  "nombre",
-  "posicion",
-  "puntuacion_global",
-  "numero_valoraciones",
-  "created_at",
-  "updated_at",
-  "jugador_id",
-  "sesion_id",
-  "total_sesiones"
-]);
+  const valores = equipo.map(jugador => {
 
-// Nombres habituales de características
+    const valor = jugador[campo];
 
-const HABILIDADES = [
-  "tecnica",
-  "ataque",
-  "defensa",
-  "velocidad",
-  "resistencia",
-  "fisico",
-  "pase",
-  "pases",
-  "tiro",
-  "disparo",
-  "regate",
-  "vision",
-  "tactica",
-  "control",
-  "fuerza",
-  "porteria",
-  "actitud",
-  "equipo",
-  "juego",
-  "habilidad",
-  "precision",
-  "agilidad",
-  "intensidad"
-];
-
-// LOCALIZAR LOS DATOS DE CARACTERÍSTICAS
-
-function fuentesCaracteristicas(jugador) {
-
-  return [
-    jugador.caracteristicas,
-    jugador.puntuaciones,
-    jugador.medias,
-    jugador
-  ].filter(
-    x => x &&
-    typeof x === "object" &&
-    !Array.isArray(x)
-  );
-}
-
-// COMPROBAR NOMBRE DEL CAMPO
-
-function esCampoCaracteristica(clave, anidado) {
-
-  if (EXCLUIDOS.has(clave)) {
-    return false;
-  }
-
-  const nombre = normalizar(clave)
-    .replace(/[^a-z0-9]/g, "");
-
-  return anidado ||
-    HABILIDADES.some(h => nombre.includes(h));
-}
-
-// OBTENER LISTA DE CARACTERÍSTICAS
-
-function obtenerCaracteristicas() {
-
-  const campos = new Set();
-
-  for (const jugador of jugadores) {
-
-    const fuentes = [
-      jugador.caracteristicas,
-      jugador.puntuaciones,
-      jugador.medias
-    ].filter(
-      x => x &&
-      typeof x === "object" &&
-      !Array.isArray(x)
-    );
-
-    for (const fuente of fuentes) {
-
-      for (const [clave, valor] of Object.entries(fuente)) {
-
-        if (!esCampoCaracteristica(clave, true)) {
-          continue;
-        }
-
-        if (valor === null || valor === "") {
-          continue;
-        }
-
-        const n = Number(valor);
-
-        if (
-          Number.isFinite(n) &&
-          n >= 1 &&
-          n <= 10
-        ) {
-          campos.add(clave);
-        }
-      }
-    }
-
-    for (const [clave, valor] of Object.entries(jugador)) {
-
-      if (!esCampoCaracteristica(clave, false)) {
-        continue;
-      }
-
-      if (valor === null || valor === "") {
-        continue;
-      }
-
-      const n = Number(valor);
-
-      if (
-        Number.isFinite(n) &&
-        n >= 1 &&
-        n <= 10
-      ) {
-        campos.add(clave);
-      }
-    }
-  }
-
-  return [...campos].sort(
-    (a, b) => a.localeCompare(b, "es")
-  );
-}
-
-// VALOR INDIVIDUAL DE UNA CARACTERÍSTICA
-
-function valorCaracteristica(jugador, campo) {
-
-  const fuentes = fuentesCaracteristicas(jugador);
-
-  for (const fuente of fuentes) {
-
-    const valor = fuente[campo];
-
-    if (
-      valor === null ||
-      valor === undefined ||
-      valor === ""
-    ) {
-      continue;
+    if (valor === null || valor === undefined || valor === "") {
+      return null;
     }
 
     const n = Number(valor);
 
-    if (
-      Number.isFinite(n) &&
-      n >= 1 &&
-      n <= 10
-    ) {
-      return n;
-    }
-  }
+    return Number.isFinite(n) ? n : null;
+  });
 
-  return null;
-}
-
-// CALCULAR MEDIA DE UNA CARACTERÍSTICA
-
-function mediaCaracteristica(equipo, campo) {
-
-  const valores = equipo.map(
-    jugador => valorCaracteristica(jugador, campo)
-  );
-
-  // No inventamos puntuaciones cuando faltan datos.
+  // No sustituimos valores ausentes por cero.
 
   if (valores.some(v => v === null)) {
     return null;
   }
 
   const suma = valores.reduce(
-    (a, b) => a + b,
+    (total, valor) => total + valor,
     0
   );
 
   return suma / valores.length;
 }
 
-// NOMBRE LEGIBLE DE LA CARACTERÍSTICA
-
-function nombreCaracteristica(campo) {
-
-  return campo
-    .replace(/^(media_|puntuacion_)/, "")
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, letra => letra.toUpperCase());
-}
-
-// PREPARAR DATOS DE COMPARACIÓN
+// ======================================
+// DATOS DE LA COMPARATIVA
+// ======================================
 
 function datosComparativa(equipos) {
 
-  return obtenerCaracteristicas().map(campo => {
+  const resultado = [];
 
-    return {
-      nombre: nombreCaracteristica(campo),
+  for (const [campo, nombre] of CARACTERISTICAS) {
+
+    resultado.push({
+      campo,
+      nombre,
       a: mediaCaracteristica(equipos.a, campo),
       b: mediaCaracteristica(equipos.b, campo)
-    };
+    });
+  }
+
+  resultado.push({
+    campo: "puntuacion_global",
+    nombre: "GLOBAL",
+    a: fuerza(equipos.a) / equipos.a.length,
+    b: fuerza(equipos.b) / equipos.b.length
   });
+
+  return resultado;
 }
 
-// MOSTRAR TABLA COMPARATIVA
+// ======================================
+// MOSTRAR COMPARATIVA
+// ======================================
 
 function mostrarComparativa(equipos) {
 
@@ -1358,24 +1273,6 @@ function mostrarComparativa(equipos) {
 
   const datos = datosComparativa(equipos);
 
-  if (datos.length === 0) {
-
-    const aviso = document.createElement("p");
-
-    aviso.className = "aviso";
-
-    aviso.textContent =
-      "La respuesta de admin-resultados no incluye " +
-      "características individuales reconocibles. " +
-      "Es necesario que Supabase devuelva las siete " +
-      "características de cada jugador para calcular " +
-      "las medias reales de los equipos.";
-
-    contenedor.appendChild(aviso);
-
-    return;
-  }
-
   const divTabla = document.createElement("div");
 
   divTabla.className = "tabla";
@@ -1386,14 +1283,12 @@ function mostrarComparativa(equipos) {
 
   const filaCabecera = document.createElement("tr");
 
-  const titulos = [
+  for (const texto of [
     "Característica",
     "Equipo A",
     "Equipo B",
     "Diferencia"
-  ];
-
-  for (const texto of titulos) {
+  ]) {
 
     const th = document.createElement("th");
 
@@ -1411,6 +1306,10 @@ function mostrarComparativa(equipos) {
   for (const dato of datos) {
 
     const fila = document.createElement("tr");
+
+    if (dato.campo === "puntuacion_global") {
+      fila.className = "filaGlobal";
+    }
 
     const mediaA = dato.a;
     const mediaB = dato.b;
@@ -1441,14 +1340,14 @@ function mostrarComparativa(equipos) {
           indice === 1 &&
           mediaA > mediaB
         ) {
-          celda.className = "mejor";
+          celda.classList.add("mejor");
         }
 
         if (
           indice === 2 &&
           mediaB > mediaA
         ) {
-          celda.className = "mejor";
+          celda.classList.add("mejor");
         }
       }
 
@@ -1469,10 +1368,10 @@ function mostrarComparativa(equipos) {
   nota.className = "muted";
 
   nota.textContent =
-    "Cada puntuación representa la media de los " +
-    "jugadores del equipo en esa característica. " +
+    "Las puntuaciones representan las medias " +
+    "de los jugadores de cada equipo. " +
     "Los valores superiores aparecen destacados. " +
-    "Un guion indica que faltan datos.";
+    "Un guion indica que falta información.";
 
   contenedor.appendChild(nota);
 }
@@ -1500,8 +1399,6 @@ function generar() {
 
   mostrarEquipos(equiposActuales);
 
-  // NUEVA COMPARATIVA
-
   mostrarComparativa(equiposActuales);
 
   mensaje(
@@ -1510,13 +1407,17 @@ function generar() {
   );
 }
 
+// ======================================
 // BOTONES GENERAR
+// ======================================
 
 $("generar").addEventListener("click", generar);
 
 $("regenerar").addEventListener("click", generar);
 
-// PREPARAR TEXTO PARA COPIAR
+// ======================================
+// TEXTO DE EQUIPOS
+// ======================================
 
 function textoEquipo(nombre, lista) {
 
@@ -1545,7 +1446,6 @@ function textoEquipo(nombre, lista) {
     lineas.push(titulo);
 
     for (const jugador of jugadoresGrupo) {
-
       lineas.push("- " + jugador.nombre);
     }
   }
@@ -1553,7 +1453,9 @@ function textoEquipo(nombre, lista) {
   return lineas.join("\n");
 }
 
-// COPIAR EQUIPOS Y COMPARATIVA
+// ======================================
+// COPIAR EQUIPOS Y PUNTUACIONES
+// ======================================
 
 $("copiar").addEventListener("click", async () => {
 
@@ -1603,7 +1505,7 @@ $("copiar").addEventListener("click", async () => {
 
     mensaje(
       "estadoEquipos",
-      "Equipos y comparativa copiados correctamente."
+      "Equipos y puntuaciones copiados correctamente."
     );
 
   } catch {
@@ -1616,7 +1518,9 @@ $("copiar").addEventListener("click", async () => {
   }
 });
 
+// ======================================
 // ACTUALIZAR RESULTADOS
+// ======================================
 
 $("actualizar").addEventListener(
   "click",
@@ -1642,7 +1546,9 @@ $("actualizar").addEventListener(
   }
 );
 
+// ======================================
 // CERRAR SESIÓN
+// ======================================
 
 $("salir").addEventListener("click", () => {
 
