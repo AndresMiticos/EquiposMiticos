@@ -7,7 +7,6 @@
 <title>Equipos Míticos Pachangueros - Administración</title>
 
 <style>
-
 * {
   box-sizing: border-box;
 }
@@ -119,10 +118,6 @@ th {
   background: #e8f4ed;
 }
 
-/* =====================================
-   JUGADORES DISPONIBLES
-===================================== */
-
 .filaJugador {
   display: flex;
   align-items: center;
@@ -141,10 +136,6 @@ th {
 .filaJugador span {
   flex: 1;
 }
-
-/* =====================================
-   JUGADORES INVITADOS
-===================================== */
 
 .zonaInvitados {
   background: #f0f8f3;
@@ -178,10 +169,6 @@ th {
   background: white;
 }
 
-/* =====================================
-   EQUIPOS
-===================================== */
-
 .equipos {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -191,24 +178,16 @@ th {
 .equipo {
   border-radius: 12px;
   padding: 16px;
-  background: #ffffff;
+  background: white;
 }
 
-/* EQUIPO ROJO */
-
 .equipoRojo {
-  background: #ffffff;
   border: 2px solid #d62828;
 }
 
-/* EQUIPO BLANCO */
-
 .equipoBlanco {
-  background: #ffffff;
   border: 2px solid #aab8b0;
 }
-
-/* CABECERAS SIN CÍRCULOS */
 
 .cabeceraEquipo {
   display: flex;
@@ -220,25 +199,16 @@ th {
   margin: 0;
   font-size: 20px;
   font-weight: bold;
-  background: #ffffff;
-  padding: 0;
+  background: white;
 }
-
-/* TÍTULO ROJO */
 
 .equipoRojo h3 {
   color: #dc2626;
 }
 
-/* TÍTULO NEGRO */
-
 .equipoBlanco h3 {
   color: #000000;
 }
-
-/* =====================================
-   LISTADOS DE JUGADORES
-===================================== */
 
 .equipo ol {
   padding-left: 28px;
@@ -251,20 +221,12 @@ th {
   line-height: 1.5;
 }
 
-/* =====================================
-   RESUMEN
-===================================== */
-
 .resumen {
   background: #e8f4ed;
   border-radius: 10px;
   padding: 15px;
   margin-bottom: 15px;
 }
-
-/* =====================================
-   COMPARATIVA GENERAL
-===================================== */
 
 .comparativa {
   background: #e8f4ed;
@@ -293,23 +255,17 @@ th {
   text-align: center;
 }
 
-/* CABECERA EQUIPO ROJO */
-
 .cabeceraRojo {
-  background: #ffffff;
+  background: white;
   color: #dc2626;
   font-weight: bold;
 }
 
-/* CABECERA EQUIPO BLANCO */
-
 .cabeceraBlanco {
-  background: #ffffff;
+  background: white;
   color: #000000;
   font-weight: bold;
 }
-
-/* CÍRCULOS DE LA COMPARATIVA */
 
 .circuloEquipo {
   display: inline-block;
@@ -326,11 +282,9 @@ th {
 }
 
 .circuloBlanco {
-  background: #ffffff;
+  background: white;
   border: 1px solid #777777;
 }
-
-/* PUNTUACIONES */
 
 .mejor {
   color: #08734f;
@@ -342,12 +296,7 @@ th {
   font-weight: bold;
 }
 
-/* =====================================
-   ADAPTACIÓN MÓVIL
-===================================== */
-
 @media(max-width: 650px) {
-
   .equipos {
     grid-template-columns: 1fr;
   }
@@ -361,9 +310,7 @@ th {
     padding: 8px;
     font-size: 12px;
   }
-
 }
-
 </style>
 </head>
 
@@ -377,11 +324,9 @@ th {
 <main>
 
 <section id="login" class="card">
-
   <h2>🔐 Acceso administrador</h2>
 
   <form id="formLogin">
-
     <input
       id="email"
       type="email"
@@ -399,17 +344,14 @@ th {
     >
 
     <button type="submit">Entrar</button>
-
   </form>
 
   <p id="estadoLogin" role="status"></p>
-
 </section>
 
 <div id="panel" class="oculto">
 
 <section class="card">
-
   <h2>📊 Resumen de votaciones</h2>
 
   <div class="resumen">
@@ -418,7 +360,6 @@ th {
   </div>
 
   <div class="acciones">
-
     <button id="actualizar" type="button">
       Actualizar resultados
     </button>
@@ -430,13 +371,10 @@ th {
     >
       Cerrar sesión
     </button>
-
   </div>
-
 </section>
 
 <section class="card">
-
   <h2>📈 Puntuaciones medias</h2>
 
   <p class="muted">
@@ -445,7 +383,6 @@ th {
   </p>
 
   <div class="tabla">
-
     <table>
       <thead>
         <tr>
@@ -455,20 +392,16 @@ th {
           <th>Votos</th>
         </tr>
       </thead>
-
       <tbody id="tablaResultados"></tbody>
     </table>
-
   </div>
-
 </section>
 
 <section class="card">
-
   <h2>✅ Jugadores disponibles</h2>
 
   <p class="muted">
-    Selecciona exactamente 14 o 16 jugadores
+    Selecciona exactamente 12, 14 o 16 jugadores
     de campo, incluyendo los invitados.
   </p>
 
@@ -477,7 +410,6 @@ th {
   </p>
 
   <div class="acciones">
-
     <button id="todos" type="button">
       Seleccionar todos
     </button>
@@ -489,13 +421,11 @@ th {
     >
       Deseleccionar todos
     </button>
-
   </div>
 
   <div id="listaJugadores"></div>
 
   <div class="zonaInvitados">
-
     <h3>⚽ Jugadores invitados</h3>
 
     <p class="muted">
@@ -510,29 +440,28 @@ th {
       Los invitados no tienen puntuaciones
       ni características asignadas.
     </p>
-
   </div>
 
   <h3 id="contador"></h3>
-
 </section>
 
 <section class="card">
-
   <h2>⚽ Generador de equipos</h2>
 
   <p class="muted">
-    Genera dos equipos equilibrados según
-    las puntuaciones y posiciones.
+    Formaciones prioritarias:
+    6 contra 6 (2-3-1),
+    7 contra 7 (3-3-1)
+    y 8 contra 8 (3-3-2).
     <br><br>
-    Los jugadores aparecerán ordenados por posición:
-    defensas, medios, extremos y delanteros.
+    Se equilibran las siete características
+    y, después, la puntuación global.
     <br><br>
-    Los invitados aparecerán al final.
+    Los jugadores aparecen ordenados por posición
+    y los invitados al final.
   </p>
 
   <div class="acciones">
-
     <button id="generar" type="button">
       Generar equipos
     </button>
@@ -544,7 +473,6 @@ th {
     >
       Copiar equipos
     </button>
-
   </div>
 
   <p id="estadoEquipos" role="status"></p>
@@ -558,11 +486,9 @@ th {
     id="comparativaEquipos"
     class="comparativa oculto"
   ></div>
-
 </section>
 
 </div>
-
 </main>
 
 <script>
@@ -606,7 +532,6 @@ const CARACTERISTICAS = [
 // ======================================
 
 function normalizar(texto) {
-
   return String(texto ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -619,7 +544,6 @@ function normalizar(texto) {
 // ======================================
 
 function esPortero(jugador) {
-
   const posicion = normalizar(jugador.posicion);
 
   return [
@@ -634,11 +558,10 @@ function esPortero(jugador) {
 }
 
 // ======================================
-// CLASIFICACIÓN PARA EQUILIBRAR
+// CLASIFICAR POSICIONES
 // ======================================
 
 function grupoPosicion(jugador) {
-
   if (jugador.invitado) {
     return "invitados";
   }
@@ -649,7 +572,7 @@ function grupoPosicion(jugador) {
     p.includes("defensa") ||
     p.includes("lateral") ||
     p.includes("central") ||
-    ["df", "def", "d"].includes(p)
+    ["df", "def", "d", "ld", "li", "dfc"].includes(p)
   ) {
     return "defensas";
   }
@@ -678,41 +601,23 @@ function grupoPosicion(jugador) {
 }
 
 // ======================================
-// ORDEN VISUAL POR POSICIÓN
+// ORDEN VISUAL
 // ======================================
 
 function ordenVisual(jugador) {
-
   if (jugador.invitado) {
     return 5;
   }
 
   const p = normalizar(jugador.posicion);
 
-  // DEFENSAS
-
-  if (
-    p.includes("defensa") ||
-    p.includes("lateral") ||
-    p.includes("central") ||
-    ["df", "def", "d", "ld", "li", "dfc"].includes(p)
-  ) {
+  if (grupoPosicion(jugador) === "defensas") {
     return 0;
   }
 
-  // MEDIOS
-
-  if (
-    p.includes("medio") ||
-    p.includes("centrocamp") ||
-    p.includes("mediocamp") ||
-    p.includes("pivote") ||
-    ["mc", "mcd", "mco", "md", "mi"].includes(p)
-  ) {
+  if (grupoPosicion(jugador) === "medios") {
     return 1;
   }
-
-  // EXTREMOS
 
   if (
     p.includes("extremo") ||
@@ -721,28 +626,15 @@ function ordenVisual(jugador) {
     return 2;
   }
 
-  // DELANTEROS
-
-  if (
-    p.includes("delantero") ||
-    p.includes("atacante") ||
-    p.includes("punta") ||
-    ["dc", "dl"].includes(p)
-  ) {
+  if (grupoPosicion(jugador) === "delanteros") {
     return 3;
   }
 
   return 4;
 }
 
-// ======================================
-// ORDENAR PARA MOSTRAR Y COPIAR
-// ======================================
-
 function ordenarParaMostrar(lista) {
-
   return [...lista].sort((a, b) => {
-
     const diferencia =
       ordenVisual(a) - ordenVisual(b);
 
@@ -750,20 +642,14 @@ function ordenarParaMostrar(lista) {
       return diferencia;
     }
 
-    return String(a.nombre ?? "")
-      .localeCompare(
-        String(b.nombre ?? ""),
-        "es"
-      );
+    return String(a.nombre ?? "").localeCompare(
+      String(b.nombre ?? ""),
+      "es"
+    );
   });
 }
 
-// ======================================
-// ORDENAR LISTA DE SELECCIÓN
-// ======================================
-
 function ordenarPorPosicion(lista) {
-
   const orden = {
     defensas: 0,
     medios: 1,
@@ -773,7 +659,6 @@ function ordenarPorPosicion(lista) {
   };
 
   return [...lista].sort((a, b) => {
-
     const diferencia =
       orden[grupoPosicion(a)] -
       orden[grupoPosicion(b)];
@@ -782,11 +667,10 @@ function ordenarPorPosicion(lista) {
       return diferencia;
     }
 
-    return String(a.nombre ?? "")
-      .localeCompare(
-        String(b.nombre ?? ""),
-        "es"
-      );
+    return String(a.nombre ?? "").localeCompare(
+      String(b.nombre ?? ""),
+      "es"
+    );
   });
 }
 
@@ -795,9 +679,7 @@ function ordenarPorPosicion(lista) {
 // ======================================
 
 function mensaje(id, texto, error = false) {
-
   $(id).textContent = texto;
-
   $(id).classList.toggle("error", error);
 }
 
@@ -806,7 +688,6 @@ function mensaje(id, texto, error = false) {
 // ======================================
 
 async function iniciarSesion(email, password) {
-
   const respuesta = await fetch(
     URL_SUPABASE + "/auth/v1/token?grant_type=password",
     {
@@ -840,13 +721,10 @@ async function iniciarSesion(email, password) {
 // ======================================
 
 function limpiarEquipos() {
-
   equiposActuales = null;
 
   $("resultadoEquipos").replaceChildren();
-
   $("comparativaEquipos").replaceChildren();
-
   $("comparativaEquipos").classList.add("oculto");
 }
 
@@ -855,7 +733,6 @@ function limpiarEquipos() {
 // ======================================
 
 async function consultarResultados() {
-
   const respuesta = await fetch(FUNCION, {
     method: "POST",
     headers: {
@@ -899,17 +776,14 @@ async function consultarResultados() {
 $("formLogin").addEventListener(
   "submit",
   async e => {
-
     e.preventDefault();
 
     const boton = e.target.querySelector("button");
-
     boton.disabled = true;
 
     mensaje("estadoLogin", "Conectando...");
 
     try {
-
       accessToken = await iniciarSesion(
         $("email").value.trim(),
         $("password").value
@@ -918,13 +792,10 @@ $("formLogin").addEventListener(
       await consultarResultados();
 
       $("login").classList.add("oculto");
-
       $("panel").classList.remove("oculto");
-
       $("password").value = "";
 
     } catch (error) {
-
       accessToken = "";
 
       mensaje(
@@ -934,7 +805,6 @@ $("formLogin").addEventListener(
       );
 
     } finally {
-
       boton.disabled = false;
     }
   }
@@ -945,7 +815,6 @@ $("formLogin").addEventListener(
 // ======================================
 
 function numero(valor) {
-
   if (valor == null || valor === "") {
     return "-";
   }
@@ -962,13 +831,10 @@ function numero(valor) {
 // ======================================
 
 function mostrarResultados() {
-
   const tabla = $("tablaResultados");
-
   tabla.replaceChildren();
 
   for (const jugador of jugadores) {
-
     const fila = document.createElement("tr");
 
     const valores = [
@@ -979,11 +845,8 @@ function mostrarResultados() {
     ];
 
     for (const valor of valores) {
-
       const celda = document.createElement("td");
-
       celda.textContent = valor;
-
       fila.appendChild(celda);
     }
 
@@ -996,7 +859,6 @@ function mostrarResultados() {
 // ======================================
 
 function mostrarSeleccion() {
-
   const lista = $("listaJugadores");
 
   const anteriores = new Set(
@@ -1008,21 +870,16 @@ function mostrarSeleccion() {
 
   lista.replaceChildren();
 
-  const jugadoresCampo =
-    ordenarPorPosicion(
-      jugadores.filter(j => !esPortero(j))
-    );
+  const jugadoresCampo = ordenarPorPosicion(
+    jugadores.filter(j => !esPortero(j))
+  );
 
   for (const jugador of jugadoresCampo) {
-
     const etiqueta = document.createElement("label");
-
     etiqueta.className = "filaJugador";
 
     const check = document.createElement("input");
-
     check.type = "checkbox";
-
     check.value = jugador.id;
 
     check.checked = primeraCarga
@@ -1035,11 +892,9 @@ function mostrarSeleccion() {
     );
 
     const nombre = document.createElement("span");
-
     nombre.textContent = jugador.nombre;
 
     etiqueta.append(check, nombre);
-
     lista.appendChild(etiqueta);
   }
 
@@ -1051,25 +906,19 @@ function mostrarSeleccion() {
 // ======================================
 
 function crearCamposInvitados() {
-
   const contenedor = $("listaInvitados");
-
   contenedor.replaceChildren();
 
   for (let i = 1; i <= 4; i++) {
-
     const fila = document.createElement("div");
-
     fila.className = "filaInvitado";
 
     const check = document.createElement("input");
-
     check.type = "checkbox";
     check.id = "invitadoCheck" + i;
     check.disabled = true;
 
     const nombre = document.createElement("input");
-
     nombre.type = "text";
     nombre.id = "invitadoNombre" + i;
     nombre.placeholder = "Nombre del invitado " + i;
@@ -1081,7 +930,6 @@ function crearCamposInvitados() {
     );
 
     nombre.addEventListener("input", () => {
-
       const tieneNombre = nombre.value.trim() !== "";
 
       check.disabled = !tieneNombre;
@@ -1099,7 +947,6 @@ function crearCamposInvitados() {
     );
 
     fila.append(check, nombre);
-
     contenedor.appendChild(fila);
   }
 }
@@ -1109,11 +956,9 @@ function crearCamposInvitados() {
 // ======================================
 
 function invitadosSeleccionados() {
-
   const resultado = [];
 
   for (let i = 1; i <= 4; i++) {
-
     const check = $("invitadoCheck" + i);
     const campo = $("invitadoNombre" + i);
 
@@ -1124,21 +969,19 @@ function invitadosSeleccionados() {
     const nombre = campo.value.trim();
 
     if (check.checked && nombre !== "") {
-
-      resultado.push({
+      const invitado = {
         id: "invitado-" + i,
         nombre: nombre,
         posicion: null,
         invitado: true,
-        puntuacion_global: null,
-        tecnica: null,
-        velocidad: null,
-        resistencia: null,
-        defensa: null,
-        ataque: null,
-        vision: null,
-        intensidad: null
-      });
+        puntuacion_global: null
+      };
+
+      for (const [campo] of CARACTERISTICAS) {
+        invitado[campo] = null;
+      }
+
+      resultado.push(invitado);
     }
   }
 
@@ -1150,7 +993,6 @@ function invitadosSeleccionados() {
 // ======================================
 
 function registradosSeleccionados() {
-
   const ids = new Set(
     [...document.querySelectorAll(
       "#listaJugadores input:checked"
@@ -1163,12 +1005,7 @@ function registradosSeleccionados() {
   );
 }
 
-// ======================================
-// TODOS LOS SELECCIONADOS
-// ======================================
-
 function seleccionados() {
-
   return [
     ...registradosSeleccionados(),
     ...invitadosSeleccionados()
@@ -1180,7 +1017,6 @@ function seleccionados() {
 // ======================================
 
 function actualizarContador() {
-
   const registrados = registradosSeleccionados();
   const invitados = invitadosSeleccionados();
 
@@ -1192,7 +1028,6 @@ function actualizarContador() {
     invitados.length + " invitados)";
 
   limpiarEquipos();
-
   mensaje("estadoEquipos", "");
 }
 
@@ -1201,7 +1036,6 @@ function actualizarContador() {
 // ======================================
 
 $("todos").addEventListener("click", () => {
-
   document.querySelectorAll(
     "#listaJugadores input"
   ).forEach(x => x.checked = true);
@@ -1214,7 +1048,6 @@ $("todos").addEventListener("click", () => {
 // ======================================
 
 $("ninguno").addEventListener("click", () => {
-
   document.querySelectorAll(
     "#listaJugadores input"
   ).forEach(x => x.checked = false);
@@ -1227,17 +1060,10 @@ $("ninguno").addEventListener("click", () => {
 });
 
 // ======================================
-// PUNTUACIÓN REAL
+// VALORES NUMÉRICOS REALES
 // ======================================
 
-function puntuacionReal(jugador) {
-
-  if (jugador.invitado) {
-    return null;
-  }
-
-  const valor = jugador.puntuacion_global;
-
+function valorReal(valor) {
   if (
     valor === null ||
     valor === undefined ||
@@ -1246,30 +1072,30 @@ function puntuacionReal(jugador) {
     return null;
   }
 
-  const numeroValor = Number(valor);
+  const n = Number(valor);
 
-  return Number.isFinite(numeroValor)
-    ? numeroValor
-    : null;
+  return Number.isFinite(n) ? n : null;
 }
 
-// ======================================
-// JUGADORES VALORADOS
-// ======================================
+function puntuacionReal(jugador) {
+  if (jugador.invitado) {
+    return null;
+  }
+
+  return valorReal(jugador.puntuacion_global);
+}
 
 function jugadoresValorados(equipo) {
-
   return equipo.filter(j =>
     puntuacionReal(j) !== null
   );
 }
 
 // ======================================
-// MEDIA GLOBAL REAL
+// MEDIA GLOBAL
 // ======================================
 
 function mediaGlobal(equipo) {
-
   const valorados = jugadoresValorados(equipo);
 
   if (valorados.length === 0) {
@@ -1286,11 +1112,39 @@ function mediaGlobal(equipo) {
 }
 
 // ======================================
+// MEDIA DE CADA CARACTERÍSTICA
+// ======================================
+
+function mediaCaracteristica(equipo, campo) {
+  const valores = [];
+
+  for (const jugador of equipo) {
+    if (jugador.invitado) {
+      continue;
+    }
+
+    const n = valorReal(jugador[campo]);
+
+    if (n !== null) {
+      valores.push(n);
+    }
+  }
+
+  if (valores.length === 0) {
+    return null;
+  }
+
+  return valores.reduce(
+    (total, valor) => total + valor,
+    0
+  ) / valores.length;
+}
+
+// ======================================
 // CONTAR POSICIONES
 // ======================================
 
 function contarPosiciones(equipo) {
-
   const resultado = {
     defensas: 0,
     medios: 0,
@@ -1307,10 +1161,17 @@ function contarPosiciones(equipo) {
 }
 
 // ======================================
-// FORMACIÓN PREFERENTE
+// FORMACIONES IDEALES
 // ======================================
 
 function formacionIdeal(cantidad) {
+  if (cantidad === 6) {
+    return {
+      defensas: 2,
+      medios: 3,
+      delanteros: 1
+    };
+  }
 
   if (cantidad === 7) {
     return {
@@ -1328,107 +1189,114 @@ function formacionIdeal(cantidad) {
 }
 
 // ======================================
-// DIFERENCIA DE POSICIONES
+// NUEVO COSTE DE EQUILIBRIO
 // ======================================
 
-function diferenciaPosiciones(a, b) {
+function coste(equipoA, equipoB) {
+  const a = contarPosiciones(equipoA);
+  const b = contarPosiciones(equipoB);
 
-  const ca = contarPosiciones(a);
-  const cb = contarPosiciones(b);
+  const ideal = formacionIdeal(equipoA.length);
 
-  return (
-    Math.abs(ca.defensas - cb.defensas) +
-    Math.abs(ca.medios - cb.medios) +
-    Math.abs(ca.delanteros - cb.delanteros) +
-    Math.abs(ca.otros - cb.otros)
-  );
-}
+  const grupos = [
+    "defensas",
+    "medios",
+    "delanteros"
+  ];
 
-// ======================================
-// PENALIZACIÓN POR FORMACIÓN
-// ======================================
+  // PRIORIDAD 1: POSICIONES
 
-function penalizacionFormacion(equipo) {
+  let formacion = 0;
+  let simetria = 0;
 
-  const ideal = formacionIdeal(equipo.length);
-  const actual = contarPosiciones(equipo);
+  for (const grupo of grupos) {
+    formacion +=
+      Math.abs(a[grupo] - ideal[grupo]) +
+      Math.abs(b[grupo] - ideal[grupo]);
 
-  const registrados =
-    equipo.length - actual.invitados;
-
-  if (registrados === 0) {
-    return 0;
+    simetria +=
+      Math.abs(a[grupo] - b[grupo]);
   }
 
-  const proporcion =
-    registrados / equipo.length;
+  formacion += a.otros + b.otros;
 
-  return (
-    Math.abs(
-      actual.defensas -
-      ideal.defensas * proporcion
-    ) +
-    Math.abs(
-      actual.medios -
-      ideal.medios * proporcion
-    ) +
-    Math.abs(
-      actual.delanteros -
-      ideal.delanteros * proporcion
-    ) +
-    actual.otros
-  );
-}
-
-// ======================================
-// CONTAR INVITADOS
-// ======================================
-
-function contarInvitados(equipo) {
-
-  return equipo.filter(j => j.invitado).length;
-}
-
-// ======================================
-// COSTE DE EQUILIBRIO
-// ======================================
-
-function coste(a, b) {
-
-  const mediaA = mediaGlobal(a);
-  const mediaB = mediaGlobal(b);
-
-  let diferenciaNivel = 0;
-
-  if (mediaA !== null && mediaB !== null) {
-    diferenciaNivel =
-      Math.abs(mediaA - mediaB) * 10;
-  }
+  simetria += Math.abs(a.otros - b.otros);
 
   const diferenciaPosicional =
-    diferenciaPosiciones(a, b) * 2;
+    formacion + simetria;
 
-  const penalizacion =
-    (
-      penalizacionFormacion(a) +
-      penalizacionFormacion(b)
-    ) * 4;
+  // REPARTO DE INVITADOS
 
   const diferenciaInvitados =
-    Math.abs(
-      contarInvitados(a) -
-      contarInvitados(b)
+    Math.abs(a.invitados - b.invitados);
+
+  // PRIORIDAD 2: SIETE CARACTERÍSTICAS
+
+  let diferenciaCaracteristicas = 0;
+  let comparables = 0;
+
+  for (const [campo] of CARACTERISTICAS) {
+    const mediaA = mediaCaracteristica(
+      equipoA,
+      campo
     );
 
-  const penalizacionInvitados =
-    diferenciaInvitados * 100;
+    const mediaB = mediaCaracteristica(
+      equipoB,
+      campo
+    );
 
-  return (
-    diferenciaNivel +
-    diferenciaPosicional +
-    penalizacion +
-    penalizacionInvitados
-  );
+    if (mediaA !== null && mediaB !== null) {
+      diferenciaCaracteristicas +=
+        Math.pow(mediaA - mediaB, 2);
+
+      comparables++;
+    }
+  }
+
+  if (comparables > 0) {
+    diferenciaCaracteristicas /= comparables;
+  }
+
+  // PRIORIDAD 3: PUNTUACIÓN GLOBAL
+
+  const globalA = mediaGlobal(equipoA);
+  const globalB = mediaGlobal(equipoB);
+
+  const diferenciaGlobal =
+    globalA === null || globalB === null
+      ? 0
+      : Math.abs(globalA - globalB);
+
+  return {
+    posicion: diferenciaPosicional,
+    invitados: diferenciaInvitados,
+    caracteristicas: diferenciaCaracteristicas,
+    global: diferenciaGlobal
+  };
+}
+
+// ======================================
+// COMPARAR COSTES POR PRIORIDADES
+// ======================================
+
+function compararCostes(a, b) {
+  const prioridades = [
+    "posicion",
+    "invitados",
+    "caracteristicas",
+    "global"
+  ];
+
+  for (const criterio of prioridades) {
+    const diferencia = a[criterio] - b[criterio];
+
+    if (Math.abs(diferencia) > 0.000000001) {
+      return diferencia;
+    }
+  }
+
+  return 0;
 }
 
 // ======================================
@@ -1436,11 +1304,9 @@ function coste(a, b) {
 // ======================================
 
 function mezclar(lista) {
-
   const copia = [...lista];
 
   for (let i = copia.length - 1; i > 0; i--) {
-
     const j = Math.floor(
       Math.random() * (i + 1)
     );
@@ -1453,18 +1319,18 @@ function mezclar(lista) {
 }
 
 // ======================================
-// ALGORITMO DE EQUIPOS
+// NUEVO ALGORITMO DE EQUIPOS
 // ======================================
 
 function crearEquipos(lista) {
-
   const cantidadA = lista.length / 2;
 
   let mejor = null;
-  let mejorCoste = Infinity;
+  let mejorCoste = null;
 
-  for (let intento = 0; intento < 150; intento++) {
+  // Generamos diferentes combinaciones
 
+  for (let intento = 0; intento < 180; intento++) {
     const mezcla = mezclar(lista);
 
     const a = mezcla.slice(0, cantidadA);
@@ -1472,25 +1338,22 @@ function crearEquipos(lista) {
 
     let actual = coste(a, b);
 
-    for (let paso = 0; paso < 60; paso++) {
+    // Mejoramos mediante intercambios
 
+    for (let paso = 0; paso < 35; paso++) {
       let mejora = false;
 
       for (let i = 0; i < a.length; i++) {
-
         for (let j = 0; j < b.length; j++) {
 
           [a[i], b[j]] = [b[j], a[i]];
 
           const nuevo = coste(a, b);
 
-          if (nuevo < actual - 0.000001) {
-
+          if (compararCostes(nuevo, actual) < 0) {
             actual = nuevo;
             mejora = true;
-
           } else {
-
             [a[i], b[j]] = [b[j], a[i]];
           }
         }
@@ -1501,8 +1364,10 @@ function crearEquipos(lista) {
       }
     }
 
-    if (actual < mejorCoste) {
-
+    if (
+      mejorCoste === null ||
+      compararCostes(actual, mejorCoste) < 0
+    ) {
       mejorCoste = actual;
 
       mejor = {
@@ -1516,14 +1381,11 @@ function crearEquipos(lista) {
 }
 
 // ======================================
-// MOSTRAR EQUIPOS ROJO Y BLANCO
-// SIN CÍRCULOS
+// MOSTRAR EQUIPOS
 // ======================================
 
 function mostrarEquipos(equipos) {
-
   const contenedor = $("resultadoEquipos");
-
   contenedor.replaceChildren();
 
   const configuraciones = [
@@ -1540,13 +1402,10 @@ function mostrarEquipos(equipos) {
   ];
 
   for (const config of configuraciones) {
-
     const caja = document.createElement("div");
-
     caja.className = "equipo " + config.clase;
 
     const cabecera = document.createElement("div");
-
     cabecera.className = "cabeceraEquipo";
 
     const titulo = document.createElement("h3");
@@ -1556,7 +1415,6 @@ function mostrarEquipos(equipos) {
       " (" + config.lista.length + " jugadores)";
 
     cabecera.appendChild(titulo);
-
     caja.appendChild(cabecera);
 
     const listado = document.createElement("ol");
@@ -1565,71 +1423,24 @@ function mostrarEquipos(equipos) {
       ordenarParaMostrar(config.lista);
 
     for (const jugador of ordenados) {
-
       const elemento = document.createElement("li");
-
       elemento.textContent = jugador.nombre;
-
       listado.appendChild(elemento);
     }
 
     caja.appendChild(listado);
-
     contenedor.appendChild(caja);
   }
 }
 
 // ======================================
-// MEDIA DE CARACTERÍSTICA
-// ======================================
-
-function mediaCaracteristica(equipo, campo) {
-
-  const valores = [];
-
-  for (const jugador of equipo) {
-
-    if (jugador.invitado) {
-      continue;
-    }
-
-    const valor = jugador[campo];
-
-    if (
-      valor === null ||
-      valor === undefined ||
-      valor === ""
-    ) {
-      continue;
-    }
-
-    const n = Number(valor);
-
-    if (Number.isFinite(n)) {
-      valores.push(n);
-    }
-  }
-
-  if (valores.length === 0) {
-    return null;
-  }
-
-  return valores.reduce(
-    (total, valor) => total + valor,
-    0
-  ) / valores.length;
-}
-
-// ======================================
-// DATOS COMPARATIVA
+// DATOS DE COMPARATIVA
 // ======================================
 
 function datosComparativa(equipos) {
-
   const resultado = [];
 
   for (const [campo, nombre] of CARACTERISTICAS) {
-
     resultado.push({
       nombre,
       a: mediaCaracteristica(equipos.a, campo),
@@ -1649,16 +1460,13 @@ function datosComparativa(equipos) {
 }
 
 // ======================================
-// MOSTRAR COMPARATIVA ROJO / BLANCO
-// CON CÍRCULOS DE COLORES
+// MOSTRAR COMPARATIVA
 // ======================================
 
 function mostrarComparativa(equipos) {
-
   const contenedor = $("comparativaEquipos");
 
   contenedor.replaceChildren();
-
   contenedor.classList.remove("oculto");
 
   const titulo = document.createElement("h3");
@@ -1669,75 +1477,69 @@ function mostrarComparativa(equipos) {
   contenedor.appendChild(titulo);
 
   const divTabla = document.createElement("div");
-
   divTabla.className = "tabla";
 
   const tabla = document.createElement("table");
-
   const cabecera = document.createElement("thead");
-
   const filaCabecera = document.createElement("tr");
 
-  // COLUMNA CARACTERÍSTICA
+  // CARACTERÍSTICA
 
-  const thCaracteristica = document.createElement("th");
+  const thCaracteristica =
+    document.createElement("th");
 
   thCaracteristica.textContent = "Característica";
 
   filaCabecera.appendChild(thCaracteristica);
 
-  // COLUMNA EQUIPO ROJO
+  // EQUIPO ROJO
 
   const thRojo = document.createElement("th");
-
   thRojo.className = "cabeceraRojo";
 
   const circuloRojo = document.createElement("span");
-
   circuloRojo.className =
     "circuloEquipo circuloRojo";
 
-  circuloRojo.setAttribute("aria-hidden", "true");
+  circuloRojo.setAttribute(
+    "aria-hidden",
+    "true"
+  );
 
   const textoRojo = document.createElement("span");
-
   textoRojo.textContent = "Equipo Rojo";
 
   thRojo.append(circuloRojo, textoRojo);
-
   filaCabecera.appendChild(thRojo);
 
-  // COLUMNA EQUIPO BLANCO
+  // EQUIPO BLANCO
 
   const thBlanco = document.createElement("th");
-
   thBlanco.className = "cabeceraBlanco";
 
   const circuloBlanco = document.createElement("span");
-
   circuloBlanco.className =
     "circuloEquipo circuloBlanco";
 
-  circuloBlanco.setAttribute("aria-hidden", "true");
+  circuloBlanco.setAttribute(
+    "aria-hidden",
+    "true"
+  );
 
   const textoBlanco = document.createElement("span");
-
   textoBlanco.textContent = "Equipo Blanco";
 
   thBlanco.append(circuloBlanco, textoBlanco);
-
   filaCabecera.appendChild(thBlanco);
 
   cabecera.appendChild(filaCabecera);
-
   tabla.appendChild(cabecera);
 
-  // VALORES DE LA COMPARATIVA
+  // VALORES
 
   const cuerpo = document.createElement("tbody");
 
   for (const dato of datosComparativa(equipos)) {
-
     const fila = document.createElement("tr");
 
     if (dato.global) {
@@ -1751,13 +1553,10 @@ function mostrarComparativa(equipos) {
     ];
 
     valores.forEach((valor, indice) => {
-
       const celda = document.createElement("td");
-
       celda.textContent = valor;
 
       if (dato.a !== null && dato.b !== null) {
-
         if (indice === 1 && dato.a > dato.b) {
           celda.classList.add("mejor");
         }
@@ -1774,15 +1573,12 @@ function mostrarComparativa(equipos) {
   }
 
   tabla.appendChild(cuerpo);
-
   divTabla.appendChild(tabla);
-
   contenedor.appendChild(divTabla);
 
   // NOTA INFORMATIVA
 
   const nota = document.createElement("p");
-
   nota.className = "muted";
 
   const valoradosRojo =
@@ -1807,11 +1603,9 @@ function mostrarComparativa(equipos) {
 // ======================================
 
 function validarInvitados(lista) {
-
   const nombres = new Set();
 
   for (const jugador of lista) {
-
     const nombre = normalizar(jugador.nombre);
 
     if (!nombre) {
@@ -1819,7 +1613,6 @@ function validarInvitados(lista) {
     }
 
     if (nombres.has(nombre)) {
-
       return (
         "Hay jugadores seleccionados con el mismo nombre: " +
         jugador.nombre
@@ -1837,14 +1630,12 @@ function validarInvitados(lista) {
 // ======================================
 
 function generar() {
-
   const lista = seleccionados();
 
-  if (lista.length !== 14 && lista.length !== 16) {
-
+  if (![12, 14, 16].includes(lista.length)) {
     mensaje(
       "estadoEquipos",
-      "Debes seleccionar exactamente 14 o 16 jugadores, " +
+      "Debes seleccionar exactamente 12, 14 o 16 jugadores, " +
       "incluyendo los invitados.",
       true
     );
@@ -1855,7 +1646,6 @@ function generar() {
   const error = validarInvitados(lista);
 
   if (error) {
-
     mensaje(
       "estadoEquipos",
       error,
@@ -1868,37 +1658,45 @@ function generar() {
   equiposActuales = crearEquipos(lista);
 
   mostrarEquipos(equiposActuales);
-
   mostrarComparativa(equiposActuales);
 
   const invitados =
     invitadosSeleccionados().length;
 
+  const cantidad = lista.length / 2;
+  const formacion = formacionIdeal(cantidad);
+
+  const textoFormacion = [
+    formacion.defensas,
+    formacion.medios,
+    formacion.delanteros
+  ].join("-");
+
   mensaje(
     "estadoEquipos",
-    "Equipos generados correctamente. " +
+    "Equipos generados: " +
+    cantidad + " contra " + cantidad +
+    " (formación objetivo " +
+    textoFormacion + "). " +
     "Invitados incluidos: " + invitados + "."
   );
 }
 
-// ======================================
-// ÚNICO BOTÓN DE GENERACIÓN
-// ======================================
-
-$("generar").addEventListener("click", generar);
+$("generar").addEventListener(
+  "click",
+  generar
+);
 
 // ======================================
 // TEXTO PARA COPIAR
 // ======================================
 
 function textoEquipo(nombre, lista) {
-
   const lineas = [nombre, ""];
 
   const ordenados = ordenarParaMostrar(lista);
 
   ordenados.forEach((jugador, indice) => {
-
     lineas.push(
       (indice + 1) + ". " + jugador.nombre
     );
@@ -1911,72 +1709,78 @@ function textoEquipo(nombre, lista) {
 // COPIAR EQUIPOS
 // ======================================
 
-$("copiar").addEventListener("click", async () => {
+$("copiar").addEventListener(
+  "click",
+  async () => {
 
-  if (!equiposActuales) {
+    if (!equiposActuales) {
+      mensaje(
+        "estadoEquipos",
+        "Primero debes generar los equipos.",
+        true
+      );
 
-    mensaje(
-      "estadoEquipos",
-      "Primero debes generar los equipos.",
-      true
-    );
+      return;
+    }
 
-    return;
-  }
+    const lineas = [
+      textoEquipo(
+        "EQUIPO ROJO",
+        equiposActuales.a
+      ),
+      "",
+      "--------------------",
+      "",
+      textoEquipo(
+        "EQUIPO BLANCO",
+        equiposActuales.b
+      ),
+      "",
+      "COMPARATIVA GENERAL"
+    ];
 
-  const lineas = [
-    textoEquipo("EQUIPO ROJO", equiposActuales.a),
-    "",
-    "--------------------",
-    "",
-    textoEquipo("EQUIPO BLANCO", equiposActuales.b),
-    "",
-    "COMPARATIVA GENERAL"
-  ];
+    for (const dato of datosComparativa(equiposActuales)) {
+      const rojo = dato.a === null
+        ? "-"
+        : dato.a.toFixed(2);
 
-  for (const dato of datosComparativa(equiposActuales)) {
+      const blanco = dato.b === null
+        ? "-"
+        : dato.b.toFixed(2);
 
-    const rojo = dato.a === null
-      ? "-"
-      : dato.a.toFixed(2);
+      lineas.push(
+        dato.nombre +
+        ": ROJO " + rojo +
+        " | BLANCO " + blanco
+      );
+    }
 
-    const blanco = dato.b === null
-      ? "-"
-      : dato.b.toFixed(2);
+    lineas.push("");
 
     lineas.push(
-      dato.nombre +
-      ": ROJO " + rojo +
-      " | BLANCO " + blanco
+      "Medias calculadas únicamente con " +
+      "los jugadores que tienen puntuaciones."
     );
+
+    try {
+      await navigator.clipboard.writeText(
+        lineas.join("\n")
+      );
+
+      mensaje(
+        "estadoEquipos",
+        "Equipos copiados correctamente."
+      );
+
+    } catch {
+      mensaje(
+        "estadoEquipos",
+        "No se pudieron copiar automáticamente.",
+        true
+      );
+    }
   }
-
-  lineas.push("");
-  lineas.push(
-    "Medias calculadas únicamente con " +
-    "los jugadores que tienen puntuaciones."
-  );
-
-  try {
-
-    await navigator.clipboard.writeText(
-      lineas.join("\n")
-    );
-
-    mensaje(
-      "estadoEquipos",
-      "Equipos copiados correctamente."
-    );
-
-  } catch {
-
-    mensaje(
-      "estadoEquipos",
-      "No se pudieron copiar automáticamente.",
-      true
-    );
-  }
-});
+);
 
 // ======================================
 // ACTUALIZAR RESULTADOS
@@ -1987,7 +1791,6 @@ $("actualizar").addEventListener(
   async () => {
 
     try {
-
       await consultarResultados();
 
       mensaje(
@@ -1996,7 +1799,6 @@ $("actualizar").addEventListener(
       );
 
     } catch (error) {
-
       mensaje(
         "estadoEquipos",
         error.message,
@@ -2011,15 +1813,12 @@ $("actualizar").addEventListener(
 // ======================================
 
 $("salir").addEventListener("click", () => {
-
   accessToken = "";
-
   jugadores = [];
 
   limpiarEquipos();
 
   $("panel").classList.add("oculto");
-
   $("login").classList.remove("oculto");
 
   mensaje("estadoLogin", "");
