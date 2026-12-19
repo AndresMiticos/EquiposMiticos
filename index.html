@@ -336,9 +336,13 @@ const elemento = id =>
 
 function subirPantalla() {
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
+  requestAnimationFrame(() => {
+
+    window.scrollTo(0, 0);
+
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+
   });
 
 }
