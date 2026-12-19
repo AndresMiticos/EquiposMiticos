@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>eQUIPO - Votaciones</title>
+
+<title>Equipos Míticos Pachangueros - Votaciones</title>
 
 <style>
+
 * {
   box-sizing: border-box;
 }
@@ -123,6 +125,10 @@ h2 {
   cursor: pointer;
 }
 
+.borrar:hover {
+  color: #a52c2c;
+}
+
 .navegacion {
   display: flex;
   justify-content: space-between;
@@ -161,6 +167,7 @@ h2 {
 }
 
 @media (max-width: 400px) {
+
   .botones {
     gap: 3px;
   }
@@ -173,14 +180,20 @@ h2 {
   .card {
     padding: 15px;
   }
+
+  h1 {
+    font-size: 24px;
+  }
+
 }
+
 </style>
 </head>
 
 <body>
 
 <header>
-  <h1>⚽ eQUIPO</h1>
+  <h1>⚽ Equipos Míticos Pachangueros</h1>
   <p>Votaciones anónimas</p>
 </header>
 
@@ -192,27 +205,38 @@ h2 {
 </div>
 
 <div class="card">
+
   <h2>Valora a tus compañeros</h2>
+
   <p class="muted">
-    Puntúa del 1 al 10. Puedes dejar características
-    sin valorar y continuar otro día desde este navegador.
+    Puntúa del 1 al 10 las características de cada jugador.
+    Puedes dejar características sin valorar o borrar
+    una nota que hayas puesto anteriormente.
+
+    Tus puntuaciones se guardarán y podrás continuar
+    otro día desde este navegador.
   </p>
 
   <div class="bar">
     <span id="barra"></span>
   </div>
 
-  <p id="progreso" class="muted">Conectando...</p>
+  <p id="progreso" class="muted">
+    Conectando...
+  </p>
+
 </div>
 
 <div id="pantallaVoto" class="card oculto">
 
   <h2 id="nombreJugador"></h2>
+
   <p id="numeroJugador" class="muted"></p>
 
   <div id="caracteristicas"></div>
 
   <div class="navegacion">
+
     <button id="anterior" type="button">
       ← Anterior
     </button>
@@ -220,6 +244,7 @@ h2 {
     <button id="siguiente" type="button">
       Guardar y siguiente →
     </button>
+
   </div>
 
   <p id="estado" role="status"></p>
@@ -227,18 +252,24 @@ h2 {
 </div>
 
 <div id="pantallaError" class="card oculto">
+
   <p id="mensajeError" class="error"></p>
+
   <button id="reintentar" type="button">
     Reintentar conexión
   </button>
+
 </div>
 
 </main>
 
 <script>
+
 "use strict";
 
-// CONFIGURACION SUPABASE
+/* =====================================
+   CONFIGURACIÓN SUPABASE
+===================================== */
 
 const SUPABASE_URL =
   "https://cjldyqsxplvedvtggwmc.supabase.co";
@@ -249,89 +280,156 @@ const SUPABASE_KEY =
 const FUNCION =
   SUPABASE_URL + "/functions/v1/rapid-function";
 
-const TOKEN_KEY = "equipo_sesion_anonima_v1";
+const TOKEN_KEY =
+  "equipo_sesion_anonima_v1";
 
-// CARACTERISTICAS
+
+/* =====================================
+   CARACTERÍSTICAS
+===================================== */
+
+/*
+  ORDEN DEFINITIVO:
+
+  1. Ataque
+  2. Defensa
+  3. Técnica
+  4. Pase/visión de juego
+  5. Colocación/inteligencia
+  6. Resistencia física
+  7. Velocidad
+  8. Empaque/Intensidad
+
+  IMPORTANTE:
+  Las claves deben coincidir con las
+  utilizadas en Supabase y rapid-function.
+*/
 
 const campos = [
-  ["tecnica", "Técnica"],
-  ["velocidad", "Velocidad"],
-  ["resistencia", "Resistencia física"],
-  ["defensa", "Defensa"],
+
   ["ataque", "Ataque"],
-  ["vision", "Visión de juego"],
-  ["intensidad", "Empaque/intensidad"]
+
+  ["defensa", "Defensa"],
+
+  ["tecnica", "Técnica"],
+
+  ["pase_vision", "Pase/visión de juego"],
+
+  ["colocacion_inteligencia", "Colocación/inteligencia"],
+
+  ["resistencia", "Resistencia física"],
+
+  ["velocidad", "Velocidad"],
+
+  ["intensidad", "Empaque/Intensidad"]
+
 ];
 
-// VARIABLES
+
+/* =====================================
+   VARIABLES
+===================================== */
 
 let jugadores = [];
+
 let votos = {};
+
 let indice = 0;
+
 let token = "";
+
 let guardando = false;
 
-const elemento = id => document.getElementById(id);
+const elemento = id =>
+  document.getElementById(id);
 
-// COMUNICACION CON SUPABASE
+
+/* =====================================
+   COMUNICACIÓN CON SUPABASE
+===================================== */
 
 async function llamarFuncion(accion, datos = {}) {
 
   const respuesta = await fetch(FUNCION, {
+
     method: "POST",
+
     headers: {
       "Content-Type": "application/json",
       "apikey": SUPABASE_KEY
     },
+
     body: JSON.stringify({
       accion,
       ...datos
     })
+
   });
 
   const resultado = await respuesta.json();
 
   if (!respuesta.ok || resultado.error) {
+
     throw new Error(
       resultado.error || "Error de conexión"
     );
+
   }
 
   return resultado;
+
 }
 
-// CARGAR JUGADORES
+
+/* =====================================
+   CARGAR JUGADORES
+===================================== */
 
 async function cargarJugadores() {
 
   const respuesta = await fetch(
+
     SUPABASE_URL +
     "/rest/v1/jugadores?select=id,nombre&order=id.asc",
+
     {
       headers: {
         "apikey": SUPABASE_KEY
       }
     }
+
   );
 
   if (!respuesta.ok) {
+
     throw new Error(
       "No se pudo cargar la lista de jugadores"
     );
+
   }
 
   jugadores = await respuesta.json();
 
   if (!jugadores.length) {
-    throw new Error("No hay jugadores disponibles");
+
+    throw new Error(
+      "No hay jugadores disponibles"
+    );
+
   }
+
 }
 
-// INICIAR SESION ANONIMA
+
+/* =====================================
+   INICIAR SESIÓN ANÓNIMA
+===================================== */
 
 async function iniciarSesion() {
 
   token = localStorage.getItem(TOKEN_KEY) || "";
+
+  votos = {};
 
   if (token) {
 
@@ -340,34 +438,50 @@ async function iniciarSesion() {
       { token }
     );
 
-    votos = {};
-
     for (const voto of resultado.valoraciones || []) {
+
       votos[voto.jugador_id] = voto;
+
     }
 
   } else {
 
     const resultado = await llamarFuncion("iniciar");
 
+    if (!resultado.token) {
+
+      throw new Error(
+        "No se pudo iniciar la sesión anónima"
+      );
+
+    }
+
     token = resultado.token;
 
     localStorage.setItem(TOKEN_KEY, token);
+
   }
+
 }
 
-// INICIAR APLICACION
+
+/* =====================================
+   INICIAR APLICACIÓN
+===================================== */
 
 async function iniciar() {
 
   elemento("pantallaError").classList.add("oculto");
+
   elemento("pantallaVoto").classList.add("oculto");
 
-  elemento("progreso").textContent = "Conectando...";
+  elemento("progreso").textContent =
+    "Conectando...";
 
   try {
 
     await cargarJugadores();
+
     await iniciarSesion();
 
     elemento("pantallaVoto").classList.remove("oculto");
@@ -383,10 +497,15 @@ async function iniciar() {
 
     elemento("progreso").textContent =
       "Error de conexión";
+
   }
+
 }
 
-// MOSTRAR JUGADOR
+
+/* =====================================
+   MOSTRAR JUGADOR
+===================================== */
 
 function mostrarJugador() {
 
@@ -406,77 +525,145 @@ function mostrarJugador() {
   for (const [campo, nombre] of campos) {
 
     const fila = document.createElement("div");
+
     fila.className = "caracteristica";
 
+
+    /* NOMBRE DE CARACTERÍSTICA */
+
     const titulo = document.createElement("label");
+
     titulo.textContent = nombre;
 
     fila.appendChild(titulo);
 
+
+    /* BOTONES DE PUNTUACIÓN */
+
     const grupo = document.createElement("div");
+
     grupo.className = "botones";
+
     grupo.dataset.campo = campo;
+
 
     for (let numero = 1; numero <= 10; numero++) {
 
       const boton = document.createElement("button");
 
       boton.type = "button";
+
       boton.textContent = numero;
+
       boton.dataset.valor = numero;
 
+
+      /* RECUPERAR NOTA GUARDADA */
+
       if (votos[jugador.id]?.[campo] === numero) {
+
         boton.classList.add("seleccionado");
+
       }
+
+
+      /* SELECCIONAR PUNTUACIÓN */
 
       boton.addEventListener("click", () => {
 
         if (guardando) return;
 
         grupo.querySelectorAll("button").forEach(b => {
+
           b.classList.remove("seleccionado");
+
         });
 
         boton.classList.add("seleccionado");
+
+        elemento("estado").textContent =
+          "Nota modificada. Pulsa Guardar para conservarla.";
+
+        elemento("estado").classList.remove("error");
+
       });
 
       grupo.appendChild(boton);
+
     }
 
     fila.appendChild(grupo);
 
+
+    /* =====================================
+       BOTÓN BORRAR NOTA
+    ===================================== */
+
     const borrar = document.createElement("button");
 
     borrar.type = "button";
+
     borrar.className = "borrar";
-    borrar.textContent = "Sin valorar";
+
+    borrar.textContent = "Borrar nota";
+
 
     borrar.addEventListener("click", () => {
 
       if (guardando) return;
 
       grupo.querySelectorAll("button").forEach(b => {
+
         b.classList.remove("seleccionado");
+
       });
+
+      elemento("estado").textContent =
+        "Nota borrada. Pulsa Guardar para confirmar.";
+
+      elemento("estado").classList.remove("error");
+
     });
 
+
     fila.appendChild(borrar);
+
     contenedor.appendChild(fila);
+
   }
 
-  elemento("anterior").disabled = indice === 0;
+
+  /* BOTÓN ANTERIOR */
+
+  elemento("anterior").disabled =
+    indice === 0;
+
+
+  /* BOTÓN SIGUIENTE */
 
   elemento("siguiente").textContent =
     indice === jugadores.length - 1
       ? "Guardar"
       : "Guardar y siguiente →";
 
+
+  /* LIMPIAR MENSAJES */
+
   elemento("estado").textContent = "";
 
+  elemento("estado").classList.remove("error");
+
+
+  /* ACTUALIZAR PROGRESO */
+
   actualizarProgreso();
+
 }
 
-// ACTUALIZAR PROGRESO
+
+/* =====================================
+   ACTUALIZAR PROGRESO
+===================================== */
 
 function actualizarProgreso() {
 
@@ -487,11 +674,19 @@ function actualizarProgreso() {
     const voto = votos[jugador.id];
 
     if (
+
       voto &&
-      campos.some(([campo]) => voto[campo] != null)
+
+      campos.some(
+        ([campo]) => voto[campo] != null
+      )
+
     ) {
+
       valorados++;
+
     }
+
   }
 
   const porcentaje =
@@ -503,9 +698,13 @@ function actualizarProgreso() {
   elemento("progreso").textContent =
     valorados + " de " +
     jugadores.length + " jugadores valorados";
+
 }
 
-// GUARDAR VOTACION
+
+/* =====================================
+   GUARDAR VOTACIÓN
+===================================== */
 
 async function guardarVotacion() {
 
@@ -514,39 +713,76 @@ async function guardarVotacion() {
   guardando = true;
 
   elemento("anterior").disabled = true;
+
   elemento("siguiente").disabled = true;
 
-  elemento("estado").textContent = "Guardando...";
+  elemento("estado").classList.remove("error");
+
+  elemento("estado").textContent =
+    "Guardando...";
+
 
   const jugador = jugadores[indice];
+
   const puntuaciones = {};
+
+
+  /* RECOPILAR LAS 8 PUNTUACIONES */
 
   for (const [campo] of campos) {
 
     const grupo = [...document.querySelectorAll(
       "[data-campo]"
-    )].find(g => g.dataset.campo === campo);
+    )].find(
+      g => g.dataset.campo === campo
+    );
 
     const seleccionado =
       grupo.querySelector(".seleccionado");
 
+
+    /*
+      Si hay puntuación, guardar 1-10.
+      Si no hay puntuación, guardar null.
+
+      De esta forma, Borrar nota
+      elimina la valoración anterior.
+    */
+
     puntuaciones[campo] = seleccionado
       ? Number(seleccionado.dataset.valor)
       : null;
+
   }
+
+
+  /* ENVIAR A SUPABASE */
 
   try {
 
     await llamarFuncion("guardar", {
+
       token,
+
       jugador_id: jugador.id,
+
       puntuaciones
+
     });
 
-    votos[jugador.id] = { ...puntuaciones };
+
+    /* ACTUALIZAR DATOS LOCALES */
+
+    votos[jugador.id] = {
+      ...puntuaciones
+    };
+
 
     elemento("estado").textContent =
       "Guardado correctamente ✓";
+
+    elemento("estado").classList.remove("error");
+
 
     actualizarProgreso();
 
@@ -565,15 +801,24 @@ async function guardarVotacion() {
 
     guardando = false;
 
-    elemento("anterior").disabled = indice === 0;
+    elemento("anterior").disabled =
+      indice === 0;
+
     elemento("siguiente").disabled = false;
+
   }
+
 }
 
-// BOTON SIGUIENTE
+
+/* =====================================
+   BOTÓN SIGUIENTE
+===================================== */
 
 elemento("siguiente").addEventListener(
+
   "click",
+
   async () => {
 
     const guardado = await guardarVotacion();
@@ -583,20 +828,29 @@ elemento("siguiente").addEventListener(
     if (indice < jugadores.length - 1) {
 
       indice++;
+
       mostrarJugador();
 
     } else {
 
       elemento("estado").textContent =
         "¡Has terminado! Tus votos están guardados.";
+
     }
+
   }
+
 );
 
-// BOTON ANTERIOR
+
+/* =====================================
+   BOTÓN ANTERIOR
+===================================== */
 
 elemento("anterior").addEventListener(
+
   "click",
+
   async () => {
 
     const guardado = await guardarVotacion();
@@ -606,17 +860,28 @@ elemento("anterior").addEventListener(
     indice = Math.max(0, indice - 1);
 
     mostrarJugador();
+
   }
+
 );
 
-// REINTENTAR
+
+/* =====================================
+   REINTENTAR CONEXIÓN
+===================================== */
 
 elemento("reintentar").addEventListener(
+
   "click",
+
   iniciar
+
 );
 
-// ARRANCAR
+
+/* =====================================
+   ARRANCAR APLICACIÓN
+===================================== */
 
 iniciar();
 
