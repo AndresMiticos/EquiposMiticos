@@ -7,6 +7,7 @@
 <title>Equipos Míticos Pachangueros - Administración</title>
 
 <style>
+
 * {
   box-sizing: border-box;
 }
@@ -118,7 +119,9 @@ th {
   background: #e8f4ed;
 }
 
-/* JUGADORES */
+/* =====================================
+   JUGADORES DISPONIBLES
+===================================== */
 
 .filaJugador {
   display: flex;
@@ -139,7 +142,9 @@ th {
   flex: 1;
 }
 
-/* INVITADOS */
+/* =====================================
+   JUGADORES INVITADOS
+===================================== */
 
 .zonaInvitados {
   background: #f0f8f3;
@@ -173,7 +178,9 @@ th {
   background: white;
 }
 
-/* EQUIPOS */
+/* =====================================
+   EQUIPOS
+===================================== */
 
 .equipos {
   display: grid;
@@ -201,60 +208,37 @@ th {
   border: 2px solid #aab8b0;
 }
 
-/* CABECERAS */
+/* CABECERAS SIN CÍRCULOS */
 
 .cabeceraEquipo {
   display: flex;
   align-items: center;
-  gap: 12px;
   margin-bottom: 16px;
 }
 
 .cabeceraEquipo h3 {
   margin: 0;
   font-size: 20px;
+  font-weight: bold;
+  background: #ffffff;
+  padding: 0;
 }
+
+/* TÍTULO ROJO */
 
 .equipoRojo h3 {
   color: #dc2626;
 }
 
+/* TÍTULO NEGRO */
+
 .equipoBlanco h3 {
-  color: #ffffff;
-  background: #6b7280;
-  padding: 8px 12px;
-  border-radius: 6px;
+  color: #000000;
 }
 
-/* BALONES BLANCOS */
-
-.logoEquipo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  font-size: 24px;
-  flex-shrink: 0;
-}
-
-.logoRojo {
-  background: #dc2626;
-  border: 3px solid #991b1b;
-}
-
-.logoBlanco {
-  background: #6b7280;
-  border: 3px solid #9ca3af;
-}
-
-.logoEquipo::before {
-  content: "⚽";
-  filter: brightness(0) invert(1);
-}
-
-/* LISTADOS */
+/* =====================================
+   LISTADOS DE JUGADORES
+===================================== */
 
 .equipo ol {
   padding-left: 28px;
@@ -267,6 +251,10 @@ th {
   line-height: 1.5;
 }
 
+/* =====================================
+   RESUMEN
+===================================== */
+
 .resumen {
   background: #e8f4ed;
   border-radius: 10px;
@@ -274,7 +262,9 @@ th {
   margin-bottom: 15px;
 }
 
-/* COMPARATIVA */
+/* =====================================
+   COMPARATIVA GENERAL
+===================================== */
 
 .comparativa {
   background: #e8f4ed;
@@ -303,15 +293,44 @@ th {
   text-align: center;
 }
 
+/* CABECERA EQUIPO ROJO */
+
 .cabeceraRojo {
-  background: #dc2626;
-  color: white;
+  background: #ffffff;
+  color: #dc2626;
+  font-weight: bold;
 }
 
+/* CABECERA EQUIPO BLANCO */
+
 .cabeceraBlanco {
-  background: #f3f4f6;
-  color: #374151;
+  background: #ffffff;
+  color: #000000;
+  font-weight: bold;
 }
+
+/* CÍRCULOS DE LA COMPARATIVA */
+
+.circuloEquipo {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.circuloRojo {
+  background: #dc2626;
+  border: 1px solid #dc2626;
+}
+
+.circuloBlanco {
+  background: #ffffff;
+  border: 1px solid #777777;
+}
+
+/* PUNTUACIONES */
 
 .mejor {
   color: #08734f;
@@ -323,7 +342,12 @@ th {
   font-weight: bold;
 }
 
+/* =====================================
+   ADAPTACIÓN MÓVIL
+===================================== */
+
 @media(max-width: 650px) {
+
   .equipos {
     grid-template-columns: 1fr;
   }
@@ -331,7 +355,15 @@ th {
   .cabeceraEquipo h3 {
     font-size: 18px;
   }
+
+  .comparativa th,
+  .comparativa td {
+    padding: 8px;
+    font-size: 12px;
+  }
+
 }
+
 </style>
 </head>
 
@@ -1485,6 +1517,7 @@ function crearEquipos(lista) {
 
 // ======================================
 // MOSTRAR EQUIPOS ROJO Y BLANCO
+// SIN CÍRCULOS
 // ======================================
 
 function mostrarEquipos(equipos) {
@@ -1497,14 +1530,12 @@ function mostrarEquipos(equipos) {
     {
       nombre: "EQUIPO ROJO",
       lista: equipos.a,
-      clase: "equipoRojo",
-      logo: "logoRojo"
+      clase: "equipoRojo"
     },
     {
       nombre: "EQUIPO BLANCO",
       lista: equipos.b,
-      clase: "equipoBlanco",
-      logo: "logoBlanco"
+      clase: "equipoBlanco"
     }
   ];
 
@@ -1518,19 +1549,13 @@ function mostrarEquipos(equipos) {
 
     cabecera.className = "cabeceraEquipo";
 
-    const logo = document.createElement("span");
-
-    logo.className = "logoEquipo " + config.logo;
-
-    logo.setAttribute("aria-hidden", "true");
-
     const titulo = document.createElement("h3");
 
     titulo.textContent =
       config.nombre +
       " (" + config.lista.length + " jugadores)";
 
-    cabecera.append(logo, titulo);
+    cabecera.appendChild(titulo);
 
     caja.appendChild(cabecera);
 
@@ -1625,6 +1650,7 @@ function datosComparativa(equipos) {
 
 // ======================================
 // MOSTRAR COMPARATIVA ROJO / BLANCO
+// CON CÍRCULOS DE COLORES
 // ======================================
 
 function mostrarComparativa(equipos) {
@@ -1652,28 +1678,61 @@ function mostrarComparativa(equipos) {
 
   const filaCabecera = document.createElement("tr");
 
-  const columnas = [
-    ["Característica", ""],
-    ["🔴 Equipo Rojo", "cabeceraRojo"],
-    ["⚪ Equipo Blanco", "cabeceraBlanco"]
-  ];
+  // COLUMNA CARACTERÍSTICA
 
-  for (const [texto, clase] of columnas) {
+  const thCaracteristica = document.createElement("th");
 
-    const th = document.createElement("th");
+  thCaracteristica.textContent = "Característica";
 
-    th.textContent = texto;
+  filaCabecera.appendChild(thCaracteristica);
 
-    if (clase) {
-      th.className = clase;
-    }
+  // COLUMNA EQUIPO ROJO
 
-    filaCabecera.appendChild(th);
-  }
+  const thRojo = document.createElement("th");
+
+  thRojo.className = "cabeceraRojo";
+
+  const circuloRojo = document.createElement("span");
+
+  circuloRojo.className =
+    "circuloEquipo circuloRojo";
+
+  circuloRojo.setAttribute("aria-hidden", "true");
+
+  const textoRojo = document.createElement("span");
+
+  textoRojo.textContent = "Equipo Rojo";
+
+  thRojo.append(circuloRojo, textoRojo);
+
+  filaCabecera.appendChild(thRojo);
+
+  // COLUMNA EQUIPO BLANCO
+
+  const thBlanco = document.createElement("th");
+
+  thBlanco.className = "cabeceraBlanco";
+
+  const circuloBlanco = document.createElement("span");
+
+  circuloBlanco.className =
+    "circuloEquipo circuloBlanco";
+
+  circuloBlanco.setAttribute("aria-hidden", "true");
+
+  const textoBlanco = document.createElement("span");
+
+  textoBlanco.textContent = "Equipo Blanco";
+
+  thBlanco.append(circuloBlanco, textoBlanco);
+
+  filaCabecera.appendChild(thBlanco);
 
   cabecera.appendChild(filaCabecera);
 
   tabla.appendChild(cabecera);
+
+  // VALORES DE LA COMPARATIVA
 
   const cuerpo = document.createElement("tbody");
 
@@ -1719,6 +1778,8 @@ function mostrarComparativa(equipos) {
   divTabla.appendChild(tabla);
 
   contenedor.appendChild(divTabla);
+
+  // NOTA INFORMATIVA
 
   const nota = document.createElement("p");
 
@@ -1864,11 +1925,11 @@ $("copiar").addEventListener("click", async () => {
   }
 
   const lineas = [
-    textoEquipo("🔴 EQUIPO ROJO", equiposActuales.a),
+    textoEquipo("EQUIPO ROJO", equiposActuales.a),
     "",
     "--------------------",
     "",
-    textoEquipo("⚪ EQUIPO BLANCO", equiposActuales.b),
+    textoEquipo("EQUIPO BLANCO", equiposActuales.b),
     "",
     "COMPARATIVA GENERAL"
   ];
