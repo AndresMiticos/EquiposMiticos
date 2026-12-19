@@ -185,10 +185,13 @@ button:disabled {
     padding: 15px;
   }
 
+  .resumen {
+    gap: 20px;
+  }
+
 }
 
 </style>
-
 </head>
 
 <body>
@@ -210,7 +213,7 @@ button:disabled {
     Introduce tus credenciales de administrador.
   </p>
 
-  <form id="formLogin" onsubmit="event.preventDefault();">
+  <form id="formLogin">
 
     <input
       id="email"
@@ -234,7 +237,7 @@ button:disabled {
 
   </form>
 
-  <p id="estadoLogin" role="status"></p>
+  <p id="estadoLogin" role="status" aria-live="polite"></p>
 
 </section>
 
@@ -265,14 +268,14 @@ button:disabled {
 
   </div>
 
-  <p id="estadoResultados" role="status"></p>
+  <p id="estadoResultados" role="status" aria-live="polite"></p>
 
 </section>
 
 
 <!-- FICHA INDIVIDUAL -->
 
-<section class="card ficha">
+<section class="card ficha" id="fichaJugador">
 
   <h2 id="nombreJugador" class="nombreJugador"></h2>
 
@@ -349,8 +352,16 @@ let jugadores = [];
 
 
 // ======================================
-// SEIS CARACTERÍSTICAS DEFINITIVAS
-// ORDEN EN SENTIDO HORARIO
+// CARACTERÍSTICAS DEL HEXÁGONO
+//
+// ORDEN EN SENTIDO HORARIO:
+//
+// ARRIBA: ATQ
+// ARRIBA DERECHA: TEC
+// ABAJO DERECHA: INT
+// ABAJO: DF
+// ABAJO IZQUIERDA: RES
+// ARRIBA IZQUIERDA: VCD
 // ======================================
 
 const CARACTERISTICAS = [
@@ -468,6 +479,7 @@ async function iniciarSesion(email, password) {
     throw new Error(
       datos.error_description ||
       datos.msg ||
+      datos.error ||
       "No se pudo iniciar sesión"
     );
 
@@ -511,10 +523,558 @@ async function consultarResultados() {
 
   }
 
-  jugadores = Array.isArray(datos.jugadores)
-    ? datos.jugadores
-    : [];
+  if (!Array.isArray(datos.jugadores)) {
+    throw new Error(
+      "La respuesta de Supabase no contiene una lista de jugadores válida."
+    );
+  }
+
+  jugadores = datos.jugadores;
 
   mostrarSelector();
 
 }
+
+
+// ======================================
+// MOSTRAR SELECTOR
+// ======================================
+
+function mostrarSelector() {
+
+  const selector = $("selectorJugador");
+  const anterior = selector.value;
+
+  selector.replaceChildren();
+
+  jugadores.sort((a, b) =>
+    String(a.nombre ?? "").localeCompare(
+      String(b.nombre ?? ""), "es"
+    )
+  );
+
+  jugadores.forEach(jugador => {
+
+    const opcion = document.createElement("option");
+
+    opcion.value = String(jugador.id);
+    opcion.textContent = jugador.nombre ?? "Jugador";
+
+    selector.appendChild(opcion);
+
+  });
+
+  if (jugadores.some(j => String(j.id) === anterior)) {
+    selector.value = anterior;
+  }
+
+  if (jugadores.length > 0) {
+
+    $("fichaJugador").classList.remove("oculto");
+
+    mostrarJugador();
+
+    $("estadoResultados").textContent = "";
+
+  } else {
+
+    $("fichaJugador").classList.add("oculto");
+
+    $("estadoResultados").textContent =
+      "No hay jugadores disponibles.";
+
+  }
+
+}
+
+
+// ======================================
+// CREAR ELEMENTOS SVG
+// ======================================
+
+function crearSVG(tipo, atributos = {}) {
+
+  const elemento = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    tipo
+  );
+
+  Object.entries(atributos).forEach(([clave, valor]) => {
+
+    elemento.setAttribute(clave, valor);
+
+  });
+
+  return elemento;
+
+}
+
+
+// ======================================
+// COORDENADAS DEL HEXÁGONO
+// ======================================
+
+function puntoHexagono(indice, radio) {
+
+  const angulo =
+    (-90 + indice * 60) * Math.PI / 180;
+
+  return {
+
+    x: 260 + Math.cos(angulo) * radio,
+
+    y: 235 + Math.sin(angulo) * radio
+
+  };
+
+}
+
+
+// ======================================
+// PUNTOS DEL POLÍGONO
+// ======================================
+
+function puntosPoligono(radios) {
+
+  return radios.map((radio, indice) => {
+
+    const punto = puntoHexagono(indice, radio);
+
+    return punto.x + "," + punto.y;
+
+  }).join(" ");
+
+}
+
+
+// ======================================
+// DIBUJAR HEXÁGONO
+// ======================================
+
+function dibujarHexagono(jugador) {
+
+  const svg = $("hexagono");
+
+  svg.replaceChildren();
+
+
+  // ====================================
+  // HEXÁGONOS DE REFERENCIA
+  // ====================================
+
+  for (let nivel = 2; nivel <= 10; nivel += 2) {
+
+    const poligono = crearSVG("polygon", {
+
+      points: puntosPoligono(
+        Array(6).fill(nivel * 16)
+      ),
+
+      fill: "none",
+
+      stroke: "#c9d8d0",
+
+      "stroke-width": "2"
+
+    });
+
+    svg.appendChild(poligono);
+
+  }
+
+
+  // ====================================
+  // EJES
+  // ====================================
+
+  for (let i = 0; i < 6; i++) {
+
+    const punto = puntoHexagono(i, 160);
+
+    svg.appendChild(crearSVG("line", {
+
+      x1: 260,
+      y1: 235,
+
+      x2: punto.x,
+      y2: punto.y,
+
+      stroke: "#d9e5de",
+
+      "stroke-width": "1"
+
+    }));
+
+  }
+
+
+  // ====================================
+  // VALORES DEL JUGADOR
+  // ====================================
+
+  const valores = CARACTERISTICAS.map(c =>
+    valorReal(jugador[c.campo])
+  );
+
+
+  // ====================================
+  // POLÍGONO DEL JUGADOR
+  // ====================================
+
+  if (valores.every(v => v !== null)) {
+
+    svg.appendChild(crearSVG("polygon", {
+
+      points: puntosPoligono(
+        valores.map(v => v * 16)
+      ),
+
+      fill: "#f47f81",
+
+      "fill-opacity": "0.35",
+
+      stroke: "#e35d66",
+
+      "stroke-width": "4",
+
+      "stroke-linejoin": "round"
+
+    }));
+
+  } else {
+
+    // Si faltan puntuaciones,
+    // solo dibujamos segmentos conocidos.
+
+    for (let i = 0; i < 6; i++) {
+
+      const siguiente = (i + 1) % 6;
+
+      if (
+        valores[i] === null ||
+        valores[siguiente] === null
+      ) {
+        continue;
+      }
+
+      const a = puntoHexagono(
+        i,
+        valores[i] * 16
+      );
+
+      const b = puntoHexagono(
+        siguiente,
+        valores[siguiente] * 16
+      );
+
+      svg.appendChild(crearSVG("line", {
+
+        x1: a.x,
+        y1: a.y,
+
+        x2: b.x,
+        y2: b.y,
+
+        stroke: "#e35d66",
+
+        "stroke-width": "4"
+
+      }));
+
+    }
+
+  }
+
+
+  // ====================================
+  // PUNTOS DE LAS CARACTERÍSTICAS
+  // ====================================
+
+  valores.forEach((valor, indice) => {
+
+    if (valor === null) {
+      return;
+    }
+
+    const punto = puntoHexagono(
+      indice,
+      valor * 16
+    );
+
+    svg.appendChild(crearSVG("circle", {
+
+      cx: punto.x,
+      cy: punto.y,
+
+      r: 5,
+
+      fill: "#e35d66",
+
+      stroke: "#ffffff",
+
+      "stroke-width": "2"
+
+    }));
+
+  });
+
+
+  // ====================================
+  // ETIQUETAS
+  // ====================================
+
+  CARACTERISTICAS.forEach((caracteristica, i) => {
+
+    const punto = puntoHexagono(i, 202);
+
+    const texto = crearSVG("text", {
+
+      x: punto.x,
+      y: punto.y,
+
+      "text-anchor": "middle",
+
+      "dominant-baseline": "middle",
+
+      "font-family": "Arial",
+
+      "font-size": "19",
+
+      "font-weight": "bold",
+
+      fill: "#234a38"
+
+    });
+
+    texto.textContent = caracteristica.sigla;
+
+    svg.appendChild(texto);
+
+  });
+
+}
+
+
+// ======================================
+// MOSTRAR FICHA DEL JUGADOR
+// ======================================
+
+function mostrarJugador() {
+
+  const id = $("selectorJugador").value;
+
+  const jugador = jugadores.find(
+    j => String(j.id) === id
+  );
+
+  if (!jugador) {
+    return;
+  }
+
+
+  // NOMBRE
+
+  $("nombreJugador").textContent =
+    jugador.nombre ?? "Jugador";
+
+
+  // POSICIÓN
+
+  $("posicionJugador").textContent =
+    jugador.posicion ?? "Sin posición";
+
+
+  // PUNTUACIÓN GLOBAL
+
+  $("globalJugador").textContent =
+    numero(jugador.puntuacion_global);
+
+
+  // NÚMERO DE VALORACIONES
+
+  $("votosJugador").textContent =
+    jugador.numero_valoraciones ?? 0;
+
+
+  // HEXÁGONO
+
+  dibujarHexagono(jugador);
+
+
+  // ESTADÍSTICAS INDIVIDUALES
+
+  const contenedor = $("estadisticas");
+
+  contenedor.replaceChildren();
+
+  CARACTERISTICAS.forEach(caracteristica => {
+
+    const caja = document.createElement("div");
+
+    caja.className = "estadistica";
+
+
+    const puntuacion = document.createElement("strong");
+
+    puntuacion.textContent =
+      numero(jugador[caracteristica.campo]);
+
+
+    const nombre = document.createElement("span");
+
+    nombre.textContent =
+      caracteristica.sigla +
+      " - " +
+      caracteristica.nombre;
+
+
+    caja.append(
+      puntuacion,
+      nombre
+    );
+
+    contenedor.appendChild(caja);
+
+  });
+
+}
+
+
+// ======================================
+// CAMBIAR JUGADOR
+// ======================================
+
+$("selectorJugador").addEventListener(
+  "change",
+  mostrarJugador
+);
+
+
+// ======================================
+// FORMULARIO LOGIN
+// ======================================
+
+$("formLogin").addEventListener(
+  "submit",
+  async function(event) {
+
+    event.preventDefault();
+
+    const boton = $("entrar");
+
+    boton.disabled = true;
+
+    $("estadoLogin").classList.remove("error");
+
+    $("estadoLogin").textContent =
+      "Conectando con Supabase...";
+
+    try {
+
+      accessToken = await iniciarSesion(
+        $("email").value.trim(),
+        $("password").value
+      );
+
+      $("estadoLogin").textContent =
+        "Acceso correcto. Cargando jugadores...";
+
+      await consultarResultados();
+
+      $("login").classList.add("oculto");
+
+      $("panel").classList.remove("oculto");
+
+      $("password").value = "";
+
+    } catch (error) {
+
+      accessToken = "";
+
+      $("estadoLogin").textContent =
+        "Error: " + error.message;
+
+      $("estadoLogin").classList.add("error");
+
+      console.error("Error de acceso:", error);
+
+    } finally {
+
+      boton.disabled = false;
+
+    }
+
+  }
+);
+
+
+// ======================================
+// ACTUALIZAR RESULTADOS
+// ======================================
+
+$("actualizar").addEventListener(
+  "click",
+  async function() {
+
+    const boton = $("actualizar");
+
+    boton.disabled = true;
+
+    $("estadoResultados").classList.remove("error");
+
+    $("estadoResultados").textContent =
+      "Actualizando resultados...";
+
+    try {
+
+      await consultarResultados();
+
+      $("estadoResultados").textContent =
+        "Resultados actualizados correctamente.";
+
+    } catch (error) {
+
+      $("estadoResultados").textContent =
+        "Error: " + error.message;
+
+      $("estadoResultados").classList.add("error");
+
+      console.error(error);
+
+    } finally {
+
+      boton.disabled = false;
+
+    }
+
+  }
+);
+
+
+// ======================================
+// CERRAR SESIÓN
+// ======================================
+
+$("salir").addEventListener(
+  "click",
+  function() {
+
+    accessToken = "";
+
+    jugadores = [];
+
+    $("panel").classList.add("oculto");
+
+    $("login").classList.remove("oculto");
+
+    $("estadoLogin").textContent = "";
+
+    $("estadoResultados").textContent = "";
+
+  }
+);
+
+</script>
+
+</body>
+</html>
