@@ -184,17 +184,24 @@ th {
 .equipo {
   border-radius: 12px;
   padding: 16px;
+  background: #ffffff;
 }
 
+/* EQUIPO ROJO */
+
 .equipoRojo {
-  background: #fff0f0;
+  background: #ffffff;
   border: 2px solid #d62828;
 }
+
+/* EQUIPO BLANCO */
 
 .equipoBlanco {
   background: #ffffff;
   border: 2px solid #aab8b0;
 }
+
+/* CABECERAS */
 
 .cabeceraEquipo {
   display: flex;
@@ -209,14 +216,17 @@ th {
 }
 
 .equipoRojo h3 {
-  color: #b91c1c;
+  color: #dc2626;
 }
 
 .equipoBlanco h3 {
-  color: #374151;
+  color: #ffffff;
+  background: #6b7280;
+  padding: 8px 12px;
+  border-radius: 6px;
 }
 
-/* DISTINTIVOS DE EQUIPO */
+/* BALONES BLANCOS */
 
 .logoEquipo {
   display: inline-flex;
@@ -231,15 +241,20 @@ th {
 
 .logoRojo {
   background: #dc2626;
-  color: white;
   border: 3px solid #991b1b;
 }
 
 .logoBlanco {
-  background: #ffffff;
-  color: #374151;
+  background: #6b7280;
   border: 3px solid #9ca3af;
 }
+
+.logoEquipo::before {
+  content: "⚽";
+  filter: brightness(0) invert(1);
+}
+
+/* LISTADOS */
 
 .equipo ol {
   padding-left: 28px;
@@ -1506,8 +1521,6 @@ function mostrarEquipos(equipos) {
     const logo = document.createElement("span");
 
     logo.className = "logoEquipo " + config.logo;
-
-    logo.textContent = "⚽";
 
     logo.setAttribute("aria-hidden", "true");
 
