@@ -830,13 +830,70 @@ function numero(valor) {
 
 // ======================================
 // MOSTRAR RESULTADOS
+// ORDENADOS POR PUNTUACIÓN GLOBAL
 // ======================================
 
 function mostrarResultados() {
+
   const tabla = $("tablaResultados");
+
   tabla.replaceChildren();
 
-  for (const jugador of jugadores) {
+  // COPIAR JUGADORES PARA NO MODIFICAR
+  // EL ARRAY ORIGINAL
+
+  const jugadoresOrdenados = [...jugadores];
+
+  // ORDENAR POR PUNTUACIÓN GLOBAL
+  // DE MAYOR A MENOR
+
+  jugadoresOrdenados.sort((a, b) => {
+
+    const puntuacionA =
+      valorReal(a.puntuacion_global);
+
+    const puntuacionB =
+      valorReal(b.puntuacion_global);
+
+    // JUGADORES SIN PUNTUACIÓN AL FINAL
+
+    if (
+      puntuacionA === null &&
+      puntuacionB === null
+    ) {
+      return String(a.nombre ?? "").localeCompare(
+        String(b.nombre ?? ""),
+        "es"
+      );
+    }
+
+    if (puntuacionA === null) {
+      return 1;
+    }
+
+    if (puntuacionB === null) {
+      return -1;
+    }
+
+    // ORDEN DESCENDENTE
+
+    if (puntuacionA !== puntuacionB) {
+      return puntuacionB - puntuacionA;
+    }
+
+    // EMPATES POR ORDEN ALFABÉTICO
+
+    return String(a.nombre ?? "").localeCompare(
+      String(b.nombre ?? ""),
+      "es"
+    );
+
+  });
+
+  // CREAR TABLA ORDENADA
+
+  for (const jugador of jugadoresOrdenados) {
+
     const fila = document.createElement("tr");
 
     const valores = [
@@ -847,13 +904,19 @@ function mostrarResultados() {
     ];
 
     for (const valor of valores) {
+
       const celda = document.createElement("td");
+
       celda.textContent = valor;
+
       fila.appendChild(celda);
+
     }
 
     tabla.appendChild(fila);
+
   }
+
 }
 
 // ======================================
