@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +8,7 @@
 <title>Equipos Míticos Pachangueros - Administración</title>
 
 <style>
+
 * {
   box-sizing: border-box;
 }
@@ -131,6 +133,8 @@ th {
   flex: 1;
 }
 
+/* EQUIPOS */
+
 .equipos {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -148,21 +152,14 @@ th {
   color: #08734f;
 }
 
-.equipo h4 {
-  background: #dcefe3;
-  color: #075d40;
-  padding: 9px 12px;
-  border-radius: 8px;
-  margin-top: 20px;
-  margin-bottom: 10px;
-}
-
-.equipo ul {
-  padding-left: 23px;
+.equipo ol {
+  padding-left: 28px;
+  margin-bottom: 0;
 }
 
 .equipo li {
-  margin-bottom: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #dcefe3;
   line-height: 1.5;
 }
 
@@ -173,13 +170,7 @@ th {
   margin-bottom: 15px;
 }
 
-.formacion {
-  font-size: 13px;
-  color: #45665a;
-  margin-top: 8px;
-}
-
-/* COMPARATIVA DE EQUIPOS */
+/* COMPARATIVA */
 
 .comparativa {
   background: #e8f4ed;
@@ -218,15 +209,14 @@ th {
   font-weight: bold;
 }
 
-.aviso {
-  color: #956200;
-}
-
 @media(max-width: 650px) {
+
   .equipos {
     grid-template-columns: 1fr;
   }
+
 }
+
 </style>
 </head>
 
@@ -273,148 +263,143 @@ th {
 
 <div id="panel" class="oculto">
 
-  <section class="card">
+<section class="card">
 
-    <h2>📊 Resumen de votaciones</h2>
+  <h2>📊 Resumen de votaciones</h2>
 
-    <div class="resumen">
-      <p id="totalJugadores"></p>
-      <p id="totalSesiones"></p>
-    </div>
+  <div class="resumen">
+    <p id="totalJugadores"></p>
+    <p id="totalSesiones"></p>
+  </div>
 
-    <div class="acciones">
+  <div class="acciones">
 
-      <button id="actualizar" type="button">
-        Actualizar resultados
-      </button>
+    <button id="actualizar" type="button">
+      Actualizar resultados
+    </button>
 
-      <button
-        id="salir"
-        class="secundario"
-        type="button"
-      >
-        Cerrar sesión
-      </button>
+    <button
+      id="salir"
+      class="secundario"
+      type="button"
+    >
+      Cerrar sesión
+    </button>
 
-    </div>
+  </div>
 
-  </section>
+</section>
 
-  <section class="card">
+<section class="card">
 
-    <h2>📈 Puntuaciones medias</h2>
+  <h2>📈 Puntuaciones medias</h2>
 
-    <p class="muted">
-      Resultados obtenidos de las votaciones
-      guardadas en Supabase.
-    </p>
+  <p class="muted">
+    Resultados obtenidos de las votaciones
+    guardadas en Supabase.
+  </p>
 
-    <div class="tabla">
+  <div class="tabla">
 
-      <table>
+    <table>
 
-        <thead>
-          <tr>
-            <th>Jugador</th>
-            <th>Posición</th>
-            <th>Global</th>
-            <th>Votos</th>
-          </tr>
-        </thead>
+      <thead>
+        <tr>
+          <th>Jugador</th>
+          <th>Posición</th>
+          <th>Global</th>
+          <th>Votos</th>
+        </tr>
+      </thead>
 
-        <tbody id="tablaResultados"></tbody>
+      <tbody id="tablaResultados"></tbody>
 
-      </table>
+    </table>
 
-    </div>
+  </div>
 
-  </section>
+</section>
 
-  <section class="card">
+<section class="card">
 
-    <h2>✅ Jugadores disponibles</h2>
+  <h2>✅ Jugadores disponibles</h2>
 
-    <p class="muted">
-      Selecciona exactamente 14 o 16 jugadores
-      de campo.
-    </p>
+  <p class="muted">
+    Selecciona exactamente 14 o 16 jugadores
+    de campo.
+  </p>
 
-    <p class="muted">
-      Los porteros no participan en la selección
-      ni en la generación de equipos.
-    </p>
+  <p class="muted">
+    Los porteros no participan en la generación.
+  </p>
 
-    <div class="acciones">
+  <div class="acciones">
 
-      <button id="todos" type="button">
-        Seleccionar todos
-      </button>
+    <button id="todos" type="button">
+      Seleccionar todos
+    </button>
 
-      <button
-        id="ninguno"
-        class="secundario"
-        type="button"
-      >
-        Deseleccionar todos
-      </button>
+    <button
+      id="ninguno"
+      class="secundario"
+      type="button"
+    >
+      Deseleccionar todos
+    </button>
 
-    </div>
+  </div>
 
-    <div id="listaJugadores"></div>
+  <div id="listaJugadores"></div>
 
-    <h3 id="contador"></h3>
+  <h3 id="contador"></h3>
 
-  </section>
+</section>
 
-  <section class="card">
+<section class="card">
 
-    <h2>⚽ Generador de equipos</h2>
+  <h2>⚽ Generador de equipos</h2>
 
-    <p class="muted">
-      14 jugadores: dos equipos de 7.
-      <br>
-      Formación preferente: 3 defensas,
-      3 medios y 1 delantero.
-      <br><br>
-      16 jugadores: dos equipos de 8.
-      <br>
-      Formación preferente: 3 defensas,
-      3 medios y 2 delanteros/extremos.
-    </p>
+  <p class="muted">
+    El generador equilibra automáticamente
+    las puntuaciones y las posiciones.
+    <br><br>
+    Los jugadores se mostrarán en una lista
+    única por equipo, sin puntuaciones individuales.
+  </p>
 
-    <div class="acciones">
+  <div class="acciones">
 
-      <button id="generar" type="button">
-        Generar equipos
-      </button>
+    <button id="generar" type="button">
+      Generar equipos
+    </button>
 
-      <button id="regenerar" type="button">
-        Generar otra combinación
-      </button>
+    <button id="regenerar" type="button">
+      Generar otra combinación
+    </button>
 
-      <button
-        id="copiar"
-        class="secundario"
-        type="button"
-      >
-        Copiar equipos
-      </button>
+    <button
+      id="copiar"
+      class="secundario"
+      type="button"
+    >
+      Copiar equipos
+    </button>
 
-    </div>
+  </div>
 
-    <p id="estadoEquipos" role="status"></p>
+  <p id="estadoEquipos" role="status"></p>
 
-    <div
-      id="resultadoEquipos"
-      class="equipos"
-    ></div>
+  <div
+    id="resultadoEquipos"
+    class="equipos"
+  ></div>
 
-    <div
-      id="comparativaEquipos"
-      class="comparativa oculto"
-    ></div>
+  <div
+    id="comparativaEquipos"
+    class="comparativa oculto"
+  ></div>
 
-  </section>
+</section>
 
 </div>
 
@@ -443,7 +428,7 @@ let jugadores = [];
 let equiposActuales = null;
 
 // ======================================
-// SIETE CARACTERÍSTICAS REALES
+// CARACTERÍSTICAS
 // ======================================
 
 const CARACTERISTICAS = [
@@ -529,7 +514,7 @@ function grupoPosicion(jugador) {
 }
 
 // ======================================
-// ORDENAR POR POSICIÓN
+// ORDENAR JUGADORES
 // ======================================
 
 function ordenarPorPosicion(lista) {
@@ -763,7 +748,7 @@ function mostrarResultados() {
 }
 
 // ======================================
-// MOSTRAR JUGADORES DE CAMPO
+// MOSTRAR SELECCIÓN
 // ======================================
 
 function mostrarSeleccion() {
@@ -843,10 +828,9 @@ function seleccionados() {
 
 function actualizarContador() {
 
-  const total = seleccionados().length;
-
   $("contador").textContent =
-    "Jugadores seleccionados: " + total;
+    "Jugadores seleccionados: " +
+    seleccionados().length;
 
   limpiarEquipos();
 
@@ -880,7 +864,7 @@ $("ninguno").addEventListener("click", () => {
 });
 
 // ======================================
-// PUNTUACIÓN DEL JUGADOR
+// PUNTUACIÓN INTERNA DEL JUGADOR
 // ======================================
 
 function puntuacion(jugador) {
@@ -920,9 +904,7 @@ function contarPosiciones(equipo) {
 
   for (const jugador of equipo) {
 
-    const grupo = grupoPosicion(jugador);
-
-    resultado[grupo]++;
+    resultado[grupoPosicion(jugador)]++;
   }
 
   return resultado;
@@ -1099,18 +1081,8 @@ function crearEquipos(lista) {
 }
 
 // ======================================
-// GRUPOS DE POSICIONES
-// ======================================
-
-const GRUPOS = [
-  ["defensas", "🛡️ DEFENSAS"],
-  ["medios", "⚙️ MEDIOS"],
-  ["delanteros", "⚽ DELANTEROS / EXTREMOS"],
-  ["otros", "OTRAS POSICIONES"]
-];
-
-// ======================================
 // MOSTRAR EQUIPOS
+// LISTADO ÚNICO SIN PUNTUACIONES
 // ======================================
 
 function mostrarEquipos(equipos) {
@@ -1133,66 +1105,34 @@ function mostrarEquipos(equipos) {
     titulo.textContent =
       nombre + " (" + lista.length + " jugadores)";
 
-    const media = document.createElement("p");
+    caja.appendChild(titulo);
 
-    media.textContent =
-      "Puntuación media: " +
-      (fuerza(lista) / lista.length).toFixed(2);
+    const listado = document.createElement("ol");
 
-    const posiciones = contarPosiciones(lista);
+    const ordenados = [...lista].sort((a, b) =>
+      String(a.nombre ?? "").localeCompare(
+        String(b.nombre ?? ""),
+        "es"
+      )
+    );
 
-    const formacion = document.createElement("p");
+    for (const jugador of ordenados) {
 
-    formacion.className = "formacion";
+      const elemento = document.createElement("li");
 
-    formacion.textContent =
-      "Distribución: " +
-      posiciones.defensas + " defensas · " +
-      posiciones.medios + " medios · " +
-      posiciones.delanteros + " delanteros/extremos";
+      elemento.textContent = jugador.nombre;
 
-    caja.append(titulo, media, formacion);
-
-    const ordenados = ordenarPorPosicion(lista);
-
-    for (const [grupo, etiqueta] of GRUPOS) {
-
-      const jugadoresGrupo = ordenados.filter(
-        j => grupoPosicion(j) === grupo
-      );
-
-      if (jugadoresGrupo.length === 0) {
-        continue;
-      }
-
-      const subtitulo = document.createElement("h4");
-
-      subtitulo.textContent = etiqueta;
-
-      const ul = document.createElement("ul");
-
-      for (const jugador of jugadoresGrupo) {
-
-        const li = document.createElement("li");
-
-        li.textContent =
-          jugador.nombre + " · " +
-          (jugador.posicion ?? "-") +
-          " · " +
-          numero(jugador.puntuacion_global);
-
-        ul.appendChild(li);
-      }
-
-      caja.append(subtitulo, ul);
+      listado.appendChild(elemento);
     }
+
+    caja.appendChild(listado);
 
     contenedor.appendChild(caja);
   }
 }
 
 // ======================================
-// CALCULAR MEDIA DE CARACTERÍSTICA
+// MEDIA DE CARACTERÍSTICA
 // ======================================
 
 function mediaCaracteristica(equipo, campo) {
@@ -1201,7 +1141,11 @@ function mediaCaracteristica(equipo, campo) {
 
     const valor = jugador[campo];
 
-    if (valor === null || valor === undefined || valor === "") {
+    if (
+      valor === null ||
+      valor === undefined ||
+      valor === ""
+    ) {
       return null;
     }
 
@@ -1210,22 +1154,18 @@ function mediaCaracteristica(equipo, campo) {
     return Number.isFinite(n) ? n : null;
   });
 
-  // No sustituimos valores ausentes por cero.
-
   if (valores.some(v => v === null)) {
     return null;
   }
 
-  const suma = valores.reduce(
+  return valores.reduce(
     (total, valor) => total + valor,
     0
-  );
-
-  return suma / valores.length;
+  ) / valores.length;
 }
 
 // ======================================
-// DATOS DE LA COMPARATIVA
+// DATOS COMPARATIVA
 // ======================================
 
 function datosComparativa(equipos) {
@@ -1235,25 +1175,26 @@ function datosComparativa(equipos) {
   for (const [campo, nombre] of CARACTERISTICAS) {
 
     resultado.push({
-      campo,
       nombre,
       a: mediaCaracteristica(equipos.a, campo),
-      b: mediaCaracteristica(equipos.b, campo)
+      b: mediaCaracteristica(equipos.b, campo),
+      global: false
     });
   }
 
   resultado.push({
-    campo: "puntuacion_global",
     nombre: "GLOBAL",
     a: fuerza(equipos.a) / equipos.a.length,
-    b: fuerza(equipos.b) / equipos.b.length
+    b: fuerza(equipos.b) / equipos.b.length,
+    global: true
   });
 
   return resultado;
 }
 
 // ======================================
-// MOSTRAR COMPARATIVA
+// MOSTRAR COMPARATIVA GENERAL
+// SIN COLUMNA DIFERENCIA
 // ======================================
 
 function mostrarComparativa(equipos) {
@@ -1267,11 +1208,9 @@ function mostrarComparativa(equipos) {
   const titulo = document.createElement("h3");
 
   titulo.textContent =
-    "📊 Comparativa de características";
+    "📊 Comparativa general de equipos";
 
   contenedor.appendChild(titulo);
-
-  const datos = datosComparativa(equipos);
 
   const divTabla = document.createElement("div");
 
@@ -1283,11 +1222,12 @@ function mostrarComparativa(equipos) {
 
   const filaCabecera = document.createElement("tr");
 
+  // SOLO TRES COLUMNAS
+
   for (const texto of [
     "Característica",
     "Equipo A",
-    "Equipo B",
-    "Diferencia"
+    "Equipo B"
   ]) {
 
     const th = document.createElement("th");
@@ -1303,29 +1243,18 @@ function mostrarComparativa(equipos) {
 
   const cuerpo = document.createElement("tbody");
 
-  for (const dato of datos) {
+  for (const dato of datosComparativa(equipos)) {
 
     const fila = document.createElement("tr");
 
-    if (dato.campo === "puntuacion_global") {
+    if (dato.global) {
       fila.className = "filaGlobal";
     }
 
-    const mediaA = dato.a;
-    const mediaB = dato.b;
-
-    const diferencia =
-      mediaA !== null && mediaB !== null
-        ? Math.abs(mediaA - mediaB)
-        : null;
-
     const valores = [
       dato.nombre,
-      mediaA === null ? "-" : mediaA.toFixed(2),
-      mediaB === null ? "-" : mediaB.toFixed(2),
-      diferencia === null
-        ? "-"
-        : diferencia.toFixed(2)
+      dato.a === null ? "-" : dato.a.toFixed(2),
+      dato.b === null ? "-" : dato.b.toFixed(2)
     ];
 
     valores.forEach((valor, indice) => {
@@ -1334,19 +1263,15 @@ function mostrarComparativa(equipos) {
 
       celda.textContent = valor;
 
-      if (mediaA !== null && mediaB !== null) {
+      // DESTACAR EL VALOR SUPERIOR
 
-        if (
-          indice === 1 &&
-          mediaA > mediaB
-        ) {
+      if (dato.a !== null && dato.b !== null) {
+
+        if (indice === 1 && dato.a > dato.b) {
           celda.classList.add("mejor");
         }
 
-        if (
-          indice === 2 &&
-          mediaB > mediaA
-        ) {
+        if (indice === 2 && dato.b > dato.a) {
           celda.classList.add("mejor");
         }
       }
@@ -1368,10 +1293,8 @@ function mostrarComparativa(equipos) {
   nota.className = "muted";
 
   nota.textContent =
-    "Las puntuaciones representan las medias " +
-    "de los jugadores de cada equipo. " +
-    "Los valores superiores aparecen destacados. " +
-    "Un guion indica que falta información.";
+    "Puntuaciones medias de cada equipo. " +
+    "Los valores superiores aparecen destacados.";
 
   contenedor.appendChild(nota);
 }
@@ -1416,45 +1339,32 @@ $("generar").addEventListener("click", generar);
 $("regenerar").addEventListener("click", generar);
 
 // ======================================
-// TEXTO DE EQUIPOS
+// TEXTO PARA COPIAR
 // ======================================
 
 function textoEquipo(nombre, lista) {
 
-  const grupos = [
-    ["defensas", "DEFENSAS"],
-    ["medios", "MEDIOS"],
-    ["delanteros", "DELANTEROS / EXTREMOS"],
-    ["otros", "OTRAS POSICIONES"]
-  ];
+  const lineas = [nombre, ""];
 
-  const lineas = [nombre];
+  const ordenados = [...lista].sort((a, b) =>
+    String(a.nombre ?? "").localeCompare(
+      String(b.nombre ?? ""),
+      "es"
+    )
+  );
 
-  const ordenados = ordenarPorPosicion(lista);
+  ordenados.forEach((jugador, indice) => {
 
-  for (const [grupo, titulo] of grupos) {
-
-    const jugadoresGrupo = ordenados.filter(
-      j => grupoPosicion(j) === grupo
+    lineas.push(
+      (indice + 1) + ". " + jugador.nombre
     );
-
-    if (jugadoresGrupo.length === 0) {
-      continue;
-    }
-
-    lineas.push("");
-    lineas.push(titulo);
-
-    for (const jugador of jugadoresGrupo) {
-      lineas.push("- " + jugador.nombre);
-    }
-  }
+  });
 
   return lineas.join("\n");
 }
 
 // ======================================
-// COPIAR EQUIPOS Y PUNTUACIONES
+// COPIAR EQUIPOS Y COMPARATIVA
 // ======================================
 
 $("copiar").addEventListener("click", async () => {
@@ -1477,12 +1387,10 @@ $("copiar").addEventListener("click", async () => {
     "",
     textoEquipo("EQUIPO B", equiposActuales.b),
     "",
-    "COMPARATIVA DE CARACTERÍSTICAS"
+    "COMPARATIVA GENERAL"
   ];
 
-  const datos = datosComparativa(equiposActuales);
-
-  for (const dato of datos) {
+  for (const dato of datosComparativa(equiposActuales)) {
 
     const a = dato.a === null
       ? "-"
@@ -1497,15 +1405,15 @@ $("copiar").addEventListener("click", async () => {
     );
   }
 
-  const texto = lineas.join("\n");
-
   try {
 
-    await navigator.clipboard.writeText(texto);
+    await navigator.clipboard.writeText(
+      lineas.join("\n")
+    );
 
     mensaje(
       "estadoEquipos",
-      "Equipos y puntuaciones copiados correctamente."
+      "Equipos copiados correctamente."
     );
 
   } catch {
