@@ -175,10 +175,6 @@ th {
   background: white;
 }
 
-.filaInvitado input[type="checkbox"]:disabled {
-  opacity: 0.4;
-}
-
 /* EQUIPOS */
 
 .equipos {
@@ -397,8 +393,6 @@ th {
 
   <div id="listaJugadores"></div>
 
-  <!-- JUGADORES INVITADOS -->
-
   <div class="zonaInvitados">
 
     <h3>⚽ Jugadores invitados</h3>
@@ -435,8 +429,10 @@ th {
     Los invitados se distribuyen intentando
     mantener un número similar en cada equipo.
     <br><br>
-    Los jugadores aparecerán en una lista
-    única por equipo, sin puntuaciones individuales.
+    Los jugadores aparecerán ordenados por posición:
+    defensas, medios, extremos y delanteros.
+    <br>
+    Solo se mostrarán los nombres.
   </p>
 
   <div class="acciones">
@@ -546,7 +542,7 @@ function esPortero(jugador) {
 }
 
 // ======================================
-// CLASIFICAR POSICIONES
+// CLASIFICACIÓN PARA EQUILIBRAR
 // ======================================
 
 function grupoPosicion(jugador) {
@@ -590,7 +586,90 @@ function grupoPosicion(jugador) {
 }
 
 // ======================================
-// ORDENAR POR POSICIÓN
+// NUEVO ORDEN VISUAL POR POSICIÓN
+// ======================================
+
+function ordenVisual(jugador) {
+
+  if (jugador.invitado) {
+    return 5;
+  }
+
+  const p = normalizar(jugador.posicion);
+
+  // 1. DEFENSAS
+
+  if (
+    p.includes("defensa") ||
+    p.includes("lateral") ||
+    p.includes("central") ||
+    ["df", "def", "d", "ld", "li", "dfc"].includes(p)
+  ) {
+    return 0;
+  }
+
+  // 2. MEDIOS
+
+  if (
+    p.includes("medio") ||
+    p.includes("centrocamp") ||
+    p.includes("mediocamp") ||
+    p.includes("pivote") ||
+    ["mc", "mcd", "mco", "md", "mi"].includes(p)
+  ) {
+    return 1;
+  }
+
+  // 3. EXTREMOS
+
+  if (
+    p.includes("extremo") ||
+    ["ed", "ei", "ext"].includes(p)
+  ) {
+    return 2;
+  }
+
+  // 4. DELANTEROS
+
+  if (
+    p.includes("delantero") ||
+    p.includes("atacante") ||
+    p.includes("punta") ||
+    ["dc", "dl"].includes(p)
+  ) {
+    return 3;
+  }
+
+  // 5. OTRAS POSICIONES
+
+  return 4;
+}
+
+// ======================================
+// ORDENAR PARA MOSTRAR Y COPIAR
+// ======================================
+
+function ordenarParaMostrar(lista) {
+
+  return [...lista].sort((a, b) => {
+
+    const diferencia =
+      ordenVisual(a) - ordenVisual(b);
+
+    if (diferencia !== 0) {
+      return diferencia;
+    }
+
+    return String(a.nombre ?? "")
+      .localeCompare(
+        String(b.nombre ?? ""),
+        "es"
+      );
+  });
+}
+
+// ======================================
+// ORDENAR LISTA DE SELECCIÓN
 // ======================================
 
 function ordenarPorPosicion(lista) {
@@ -826,7 +905,6 @@ function mostrarResultados() {
 
 // ======================================
 // MOSTRAR JUGADORES DISPONIBLES
-// SOLO NOMBRES
 // ======================================
 
 function mostrarSeleccion() {
@@ -869,8 +947,6 @@ function mostrarSeleccion() {
     );
 
     const nombre = document.createElement("span");
-
-    // SOLO NOMBRE, SIN POSICIÓN
 
     nombre.textContent = jugador.nombre;
 
@@ -946,7 +1022,7 @@ function crearCamposInvitados() {
 }
 
 // ======================================
-// OBTENER INVITADOS SELECCIONADOS
+// INVITADOS SELECCIONADOS
 // ======================================
 
 function invitadosSeleccionados() {
@@ -988,7 +1064,7 @@ function invitadosSeleccionados() {
 }
 
 // ======================================
-// JUGADORES REGISTRADOS SELECCIONADOS
+// REGISTRADOS SELECCIONADOS
 // ======================================
 
 function registradosSeleccionados() {
@@ -1071,7 +1147,6 @@ $("ninguno").addEventListener("click", () => {
 
 // ======================================
 // PUNTUACIÓN REAL
-// SIN PUNTUACIONES FICTICIAS
 // ======================================
 
 function puntuacionReal(jugador) {
@@ -1082,7 +1157,11 @@ function puntuacionReal(jugador) {
 
   const valor = jugador.puntuacion_global;
 
-  if (valor === null || valor === undefined || valor === "") {
+  if (
+    valor === null ||
+    valor === undefined ||
+    valor === ""
+  ) {
     return null;
   }
 
@@ -1094,7 +1173,7 @@ function puntuacionReal(jugador) {
 }
 
 // ======================================
-// JUGADORES CON PUNTUACIÓN
+// JUGADORES VALORADOS
 // ======================================
 
 function jugadoresValorados(equipo) {
@@ -1188,7 +1267,6 @@ function diferenciaPosiciones(a, b) {
 
 // ======================================
 // PENALIZACIÓN POR FORMACIÓN
-// AJUSTADA A INVITADOS
 // ======================================
 
 function penalizacionFormacion(equipo) {
@@ -1197,18 +1275,12 @@ function penalizacionFormacion(equipo) {
 
   const actual = contarPosiciones(equipo);
 
-  // Los invitados no tienen posición conocida.
-  // No se les asigna ninguna posición ficticia.
-
   const registrados =
     equipo.length - actual.invitados;
 
   if (registrados === 0) {
     return 0;
   }
-
-  // Ajustamos la formación ideal al número
-  // de jugadores registrados.
 
   const proporcion =
     registrados / equipo.length;
@@ -1265,8 +1337,6 @@ function coste(a, b) {
       penalizacionFormacion(a) +
       penalizacionFormacion(b)
     ) * 4;
-
-  // Repartir invitados equitativamente.
 
   const diferenciaInvitados =
     Math.abs(
@@ -1374,7 +1444,7 @@ function crearEquipos(lista) {
 
 // ======================================
 // MOSTRAR EQUIPOS
-// SOLO NOMBRES
+// ORDENADOS POR POSICIÓN
 // ======================================
 
 function mostrarEquipos(equipos) {
@@ -1401,16 +1471,15 @@ function mostrarEquipos(equipos) {
 
     const listado = document.createElement("ol");
 
-    const ordenados = [...lista].sort((a, b) =>
-      String(a.nombre ?? "").localeCompare(
-        String(b.nombre ?? ""),
-        "es"
-      )
-    );
+    // NUEVO ORDEN POR POSICIÓN
+
+    const ordenados = ordenarParaMostrar(lista);
 
     for (const jugador of ordenados) {
 
       const elemento = document.createElement("li");
+
+      // SOLO NOMBRE
 
       elemento.textContent = jugador.nombre;
 
@@ -1425,7 +1494,6 @@ function mostrarEquipos(equipos) {
 
 // ======================================
 // MEDIA DE CARACTERÍSTICA
-// EXCLUYE INVITADOS
 // ======================================
 
 function mediaCaracteristica(equipo, campo) {
@@ -1522,8 +1590,6 @@ function mostrarComparativa(equipos) {
 
   const filaCabecera = document.createElement("tr");
 
-  // SOLO TRES COLUMNAS
-
   for (const texto of [
     "Característica",
     "Equipo A",
@@ -1604,7 +1670,7 @@ function mostrarComparativa(equipos) {
 }
 
 // ======================================
-// VALIDAR INVITADOS
+// VALIDAR JUGADORES
 // ======================================
 
 function validarInvitados(lista) {
@@ -1692,18 +1758,16 @@ $("regenerar").addEventListener("click", generar);
 
 // ======================================
 // TEXTO PARA COPIAR
+// ORDENADO POR POSICIÓN
 // ======================================
 
 function textoEquipo(nombre, lista) {
 
   const lineas = [nombre, ""];
 
-  const ordenados = [...lista].sort((a, b) =>
-    String(a.nombre ?? "").localeCompare(
-      String(b.nombre ?? ""),
-      "es"
-    )
-  );
+  // MISMO ORDEN QUE EN PANTALLA
+
+  const ordenados = ordenarParaMostrar(lista);
 
   ordenados.forEach((jugador, indice) => {
 
