@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +7,6 @@
 <title>Equipos Míticos Pachangueros - Administración</title>
 
 <style>
-
 * {
   box-sizing: border-box;
 }
@@ -184,14 +182,63 @@ th {
 }
 
 .equipo {
-  background: #f0f8f3;
   border-radius: 12px;
   padding: 16px;
 }
 
-.equipo h3 {
-  margin-top: 0;
-  color: #08734f;
+.equipoRojo {
+  background: #fff0f0;
+  border: 2px solid #d62828;
+}
+
+.equipoBlanco {
+  background: #ffffff;
+  border: 2px solid #aab8b0;
+}
+
+.cabeceraEquipo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cabeceraEquipo h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.equipoRojo h3 {
+  color: #b91c1c;
+}
+
+.equipoBlanco h3 {
+  color: #374151;
+}
+
+/* DISTINTIVOS DE EQUIPO */
+
+.logoEquipo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.logoRojo {
+  background: #dc2626;
+  color: white;
+  border: 3px solid #991b1b;
+}
+
+.logoBlanco {
+  background: #ffffff;
+  color: #374151;
+  border: 3px solid #9ca3af;
 }
 
 .equipo ol {
@@ -201,7 +248,7 @@ th {
 
 .equipo li {
   padding: 8px 0;
-  border-bottom: 1px solid #dcefe3;
+  border-bottom: 1px solid #dce5df;
   line-height: 1.5;
 }
 
@@ -241,6 +288,16 @@ th {
   text-align: center;
 }
 
+.cabeceraRojo {
+  background: #dc2626;
+  color: white;
+}
+
+.cabeceraBlanco {
+  background: #f3f4f6;
+  color: #374151;
+}
+
 .mejor {
   color: #08734f;
   font-weight: bold;
@@ -252,13 +309,14 @@ th {
 }
 
 @media(max-width: 650px) {
-
   .equipos {
     grid-template-columns: 1fr;
   }
 
+  .cabeceraEquipo h3 {
+    font-size: 18px;
+  }
 }
-
 </style>
 </head>
 
@@ -293,9 +351,7 @@ th {
       required
     >
 
-    <button type="submit">
-      Entrar
-    </button>
+    <button type="submit">Entrar</button>
 
   </form>
 
@@ -344,7 +400,6 @@ th {
   <div class="tabla">
 
     <table>
-
       <thead>
         <tr>
           <th>Jugador</th>
@@ -355,7 +410,6 @@ th {
       </thead>
 
       <tbody id="tablaResultados"></tbody>
-
     </table>
 
   </div>
@@ -400,8 +454,7 @@ th {
     <p class="muted">
       Introduce el nombre de cualquier jugador
       que no esté registrado.
-      <br>
-      Marca su casilla para incluirlo en el partido.
+      Marca su casilla para incluirlo.
     </p>
 
     <div id="listaInvitados"></div>
@@ -422,27 +475,19 @@ th {
   <h2>⚽ Generador de equipos</h2>
 
   <p class="muted">
-    El generador equilibra automáticamente
-    las puntuaciones y posiciones de los
-    jugadores registrados.
-    <br><br>
-    Los invitados se distribuyen intentando
-    mantener un número similar en cada equipo.
+    Genera dos equipos equilibrados según
+    las puntuaciones y posiciones.
     <br><br>
     Los jugadores aparecerán ordenados por posición:
     defensas, medios, extremos y delanteros.
-    <br>
-    Solo se mostrarán los nombres.
+    <br><br>
+    Los invitados aparecerán al final.
   </p>
 
   <div class="acciones">
 
     <button id="generar" type="button">
       Generar equipos
-    </button>
-
-    <button id="regenerar" type="button">
-      Generar otra combinación
     </button>
 
     <button
@@ -586,7 +631,7 @@ function grupoPosicion(jugador) {
 }
 
 // ======================================
-// NUEVO ORDEN VISUAL POR POSICIÓN
+// ORDEN VISUAL POR POSICIÓN
 // ======================================
 
 function ordenVisual(jugador) {
@@ -597,7 +642,7 @@ function ordenVisual(jugador) {
 
   const p = normalizar(jugador.posicion);
 
-  // 1. DEFENSAS
+  // DEFENSAS
 
   if (
     p.includes("defensa") ||
@@ -608,7 +653,7 @@ function ordenVisual(jugador) {
     return 0;
   }
 
-  // 2. MEDIOS
+  // MEDIOS
 
   if (
     p.includes("medio") ||
@@ -620,7 +665,7 @@ function ordenVisual(jugador) {
     return 1;
   }
 
-  // 3. EXTREMOS
+  // EXTREMOS
 
   if (
     p.includes("extremo") ||
@@ -629,7 +674,7 @@ function ordenVisual(jugador) {
     return 2;
   }
 
-  // 4. DELANTEROS
+  // DELANTEROS
 
   if (
     p.includes("delantero") ||
@@ -639,8 +684,6 @@ function ordenVisual(jugador) {
   ) {
     return 3;
   }
-
-  // 5. OTRAS POSICIONES
 
   return 4;
 }
@@ -798,9 +841,7 @@ async function consultarResultados() {
     (datos.total_sesiones ?? 0);
 
   mostrarResultados();
-
   mostrarSeleccion();
-
   limpiarEquipos();
 }
 
@@ -977,19 +1018,14 @@ function crearCamposInvitados() {
     const check = document.createElement("input");
 
     check.type = "checkbox";
-
     check.id = "invitadoCheck" + i;
-
     check.disabled = true;
 
     const nombre = document.createElement("input");
 
     nombre.type = "text";
-
     nombre.id = "invitadoNombre" + i;
-
     nombre.placeholder = "Nombre del invitado " + i;
-
     nombre.maxLength = 60;
 
     nombre.setAttribute(
@@ -1032,7 +1068,6 @@ function invitadosSeleccionados() {
   for (let i = 1; i <= 4; i++) {
 
     const check = $("invitadoCheck" + i);
-
     const campo = $("invitadoNombre" + i);
 
     if (!check || !campo) {
@@ -1100,7 +1135,6 @@ function seleccionados() {
 function actualizarContador() {
 
   const registrados = registradosSeleccionados();
-
   const invitados = invitadosSeleccionados();
 
   const total = registrados.length + invitados.length;
@@ -1219,7 +1253,6 @@ function contarPosiciones(equipo) {
   };
 
   for (const jugador of equipo) {
-
     resultado[grupoPosicion(jugador)]++;
   }
 
@@ -1254,7 +1287,6 @@ function formacionIdeal(cantidad) {
 function diferenciaPosiciones(a, b) {
 
   const ca = contarPosiciones(a);
-
   const cb = contarPosiciones(b);
 
   return (
@@ -1272,7 +1304,6 @@ function diferenciaPosiciones(a, b) {
 function penalizacionFormacion(equipo) {
 
   const ideal = formacionIdeal(equipo.length);
-
   const actual = contarPosiciones(equipo);
 
   const registrados =
@@ -1318,13 +1349,11 @@ function contarInvitados(equipo) {
 function coste(a, b) {
 
   const mediaA = mediaGlobal(a);
-
   const mediaB = mediaGlobal(b);
 
   let diferenciaNivel = 0;
 
   if (mediaA !== null && mediaB !== null) {
-
     diferenciaNivel =
       Math.abs(mediaA - mediaB) * 10;
   }
@@ -1385,7 +1414,6 @@ function crearEquipos(lista) {
   const cantidadA = lista.length / 2;
 
   let mejor = null;
-
   let mejorCoste = Infinity;
 
   for (let intento = 0; intento < 150; intento++) {
@@ -1393,7 +1421,6 @@ function crearEquipos(lista) {
     const mezcla = mezclar(lista);
 
     const a = mezcla.slice(0, cantidadA);
-
     const b = mezcla.slice(cantidadA);
 
     let actual = coste(a, b);
@@ -1413,7 +1440,6 @@ function crearEquipos(lista) {
           if (nuevo < actual - 0.000001) {
 
             actual = nuevo;
-
             mejora = true;
 
           } else {
@@ -1443,8 +1469,7 @@ function crearEquipos(lista) {
 }
 
 // ======================================
-// MOSTRAR EQUIPOS
-// ORDENADOS POR POSICIÓN
+// MOSTRAR EQUIPOS ROJO Y BLANCO
 // ======================================
 
 function mostrarEquipos(equipos) {
@@ -1453,33 +1478,57 @@ function mostrarEquipos(equipos) {
 
   contenedor.replaceChildren();
 
-  for (const [nombre, lista] of [
-    ["Equipo A", equipos.a],
-    ["Equipo B", equipos.b]
-  ]) {
+  const configuraciones = [
+    {
+      nombre: "EQUIPO ROJO",
+      lista: equipos.a,
+      clase: "equipoRojo",
+      logo: "logoRojo"
+    },
+    {
+      nombre: "EQUIPO BLANCO",
+      lista: equipos.b,
+      clase: "equipoBlanco",
+      logo: "logoBlanco"
+    }
+  ];
+
+  for (const config of configuraciones) {
 
     const caja = document.createElement("div");
 
-    caja.className = "equipo";
+    caja.className = "equipo " + config.clase;
+
+    const cabecera = document.createElement("div");
+
+    cabecera.className = "cabeceraEquipo";
+
+    const logo = document.createElement("span");
+
+    logo.className = "logoEquipo " + config.logo;
+
+    logo.textContent = "⚽";
+
+    logo.setAttribute("aria-hidden", "true");
 
     const titulo = document.createElement("h3");
 
     titulo.textContent =
-      nombre + " (" + lista.length + " jugadores)";
+      config.nombre +
+      " (" + config.lista.length + " jugadores)";
 
-    caja.appendChild(titulo);
+    cabecera.append(logo, titulo);
+
+    caja.appendChild(cabecera);
 
     const listado = document.createElement("ol");
 
-    // NUEVO ORDEN POR POSICIÓN
-
-    const ordenados = ordenarParaMostrar(lista);
+    const ordenados =
+      ordenarParaMostrar(config.lista);
 
     for (const jugador of ordenados) {
 
       const elemento = document.createElement("li");
-
-      // SOLO NOMBRE
 
       elemento.textContent = jugador.nombre;
 
@@ -1562,7 +1611,7 @@ function datosComparativa(equipos) {
 }
 
 // ======================================
-// MOSTRAR COMPARATIVA GENERAL
+// MOSTRAR COMPARATIVA ROJO / BLANCO
 // ======================================
 
 function mostrarComparativa(equipos) {
@@ -1590,15 +1639,21 @@ function mostrarComparativa(equipos) {
 
   const filaCabecera = document.createElement("tr");
 
-  for (const texto of [
-    "Característica",
-    "Equipo A",
-    "Equipo B"
-  ]) {
+  const columnas = [
+    ["Característica", ""],
+    ["🔴 Equipo Rojo", "cabeceraRojo"],
+    ["⚪ Equipo Blanco", "cabeceraBlanco"]
+  ];
+
+  for (const [texto, clase] of columnas) {
 
     const th = document.createElement("th");
 
     th.textContent = texto;
+
+    if (clase) {
+      th.className = clase;
+    }
 
     filaCabecera.appendChild(th);
   }
@@ -1656,15 +1711,19 @@ function mostrarComparativa(equipos) {
 
   nota.className = "muted";
 
-  const valoradosA = jugadoresValorados(equipos.a).length;
-  const valoradosB = jugadoresValorados(equipos.b).length;
+  const valoradosRojo =
+    jugadoresValorados(equipos.a).length;
+
+  const valoradosBlanco =
+    jugadoresValorados(equipos.b).length;
 
   nota.textContent =
     "Medias calculadas con " +
-    valoradosA + " jugadores valorados del Equipo A y " +
-    valoradosB + " del Equipo B. " +
-    "Los invitados y los valores no disponibles " +
-    "no se incluyen en las medias.";
+    valoradosRojo +
+    " jugadores valorados del Equipo Rojo y " +
+    valoradosBlanco +
+    " del Equipo Blanco. " +
+    "Los invitados no se incluyen en las medias.";
 
   contenedor.appendChild(nota);
 }
@@ -1749,23 +1808,18 @@ function generar() {
 }
 
 // ======================================
-// BOTONES GENERAR
+// ÚNICO BOTÓN DE GENERACIÓN
 // ======================================
 
 $("generar").addEventListener("click", generar);
 
-$("regenerar").addEventListener("click", generar);
-
 // ======================================
 // TEXTO PARA COPIAR
-// ORDENADO POR POSICIÓN
 // ======================================
 
 function textoEquipo(nombre, lista) {
 
   const lineas = [nombre, ""];
-
-  // MISMO ORDEN QUE EN PANTALLA
 
   const ordenados = ordenarParaMostrar(lista);
 
@@ -1780,7 +1834,7 @@ function textoEquipo(nombre, lista) {
 }
 
 // ======================================
-// COPIAR EQUIPOS Y COMPARATIVA
+// COPIAR EQUIPOS
 // ======================================
 
 $("copiar").addEventListener("click", async () => {
@@ -1797,27 +1851,29 @@ $("copiar").addEventListener("click", async () => {
   }
 
   const lineas = [
-    textoEquipo("EQUIPO A", equiposActuales.a),
+    textoEquipo("🔴 EQUIPO ROJO", equiposActuales.a),
     "",
     "--------------------",
     "",
-    textoEquipo("EQUIPO B", equiposActuales.b),
+    textoEquipo("⚪ EQUIPO BLANCO", equiposActuales.b),
     "",
     "COMPARATIVA GENERAL"
   ];
 
   for (const dato of datosComparativa(equiposActuales)) {
 
-    const a = dato.a === null
+    const rojo = dato.a === null
       ? "-"
       : dato.a.toFixed(2);
 
-    const b = dato.b === null
+    const blanco = dato.b === null
       ? "-"
       : dato.b.toFixed(2);
 
     lineas.push(
-      dato.nombre + ": A " + a + " | B " + b
+      dato.nombre +
+      ": ROJO " + rojo +
+      " | BLANCO " + blanco
     );
   }
 
