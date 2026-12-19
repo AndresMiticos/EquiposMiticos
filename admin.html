@@ -51,13 +51,18 @@ main {
 }
 
 input[type="email"],
-input[type="password"] {
+input[type="password"],
+input[type="text"] {
   padding: 12px;
   border: 1px solid #b9d1c3;
   border-radius: 8px;
+  font-size: 15px;
+}
+
+input[type="email"],
+input[type="password"] {
   width: 100%;
   margin-bottom: 12px;
-  font-size: 15px;
 }
 
 button {
@@ -115,6 +120,8 @@ th {
   background: #e8f4ed;
 }
 
+/* JUGADORES */
+
 .filaJugador {
   display: flex;
   align-items: center;
@@ -123,14 +130,53 @@ th {
   border-bottom: 1px solid #e5eee7;
 }
 
-.filaJugador input {
+.filaJugador input[type="checkbox"] {
   width: 20px;
   height: 20px;
   margin: 0;
+  flex-shrink: 0;
 }
 
 .filaJugador span {
   flex: 1;
+}
+
+/* INVITADOS */
+
+.zonaInvitados {
+  background: #f0f8f3;
+  border: 1px solid #c9e6d3;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 22px;
+}
+
+.zonaInvitados h3 {
+  margin-top: 0;
+  color: #08734f;
+}
+
+.filaInvitado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.filaInvitado input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.filaInvitado input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  background: white;
+}
+
+.filaInvitado input[type="checkbox"]:disabled {
+  opacity: 0.4;
 }
 
 /* EQUIPOS */
@@ -326,7 +372,7 @@ th {
 
   <p class="muted">
     Selecciona exactamente 14 o 16 jugadores
-    de campo.
+    de campo, incluyendo los invitados.
   </p>
 
   <p class="muted">
@@ -351,6 +397,28 @@ th {
 
   <div id="listaJugadores"></div>
 
+  <!-- JUGADORES INVITADOS -->
+
+  <div class="zonaInvitados">
+
+    <h3>⚽ Jugadores invitados</h3>
+
+    <p class="muted">
+      Introduce el nombre de cualquier jugador
+      que no esté registrado.
+      <br>
+      Marca su casilla para incluirlo en el partido.
+    </p>
+
+    <div id="listaInvitados"></div>
+
+    <p class="muted">
+      Los invitados no tienen puntuaciones
+      ni características asignadas.
+    </p>
+
+  </div>
+
   <h3 id="contador"></h3>
 
 </section>
@@ -361,9 +429,13 @@ th {
 
   <p class="muted">
     El generador equilibra automáticamente
-    las puntuaciones y las posiciones.
+    las puntuaciones y posiciones de los
+    jugadores registrados.
     <br><br>
-    Los jugadores se mostrarán en una lista
+    Los invitados se distribuyen intentando
+    mantener un número similar en cada equipo.
+    <br><br>
+    Los jugadores aparecerán en una lista
     única por equipo, sin puntuaciones individuales.
   </p>
 
@@ -479,6 +551,10 @@ function esPortero(jugador) {
 
 function grupoPosicion(jugador) {
 
+  if (jugador.invitado) {
+    return "invitados";
+  }
+
   const p = normalizar(jugador.posicion);
 
   if (
@@ -514,7 +590,7 @@ function grupoPosicion(jugador) {
 }
 
 // ======================================
-// ORDENAR JUGADORES
+// ORDENAR POR POSICIÓN
 // ======================================
 
 function ordenarPorPosicion(lista) {
@@ -523,7 +599,8 @@ function ordenarPorPosicion(lista) {
     defensas: 0,
     medios: 1,
     delanteros: 2,
-    otros: 3
+    otros: 3,
+    invitados: 4
   };
 
   return [...lista].sort((a, b) => {
@@ -748,7 +825,8 @@ function mostrarResultados() {
 }
 
 // ======================================
-// MOSTRAR SELECCIÓN
+// MOSTRAR JUGADORES DISPONIBLES
+// SOLO NOMBRES
 // ======================================
 
 function mostrarSeleccion() {
@@ -792,9 +870,9 @@ function mostrarSeleccion() {
 
     const nombre = document.createElement("span");
 
-    nombre.textContent =
-      jugador.nombre + " (" +
-      (jugador.posicion ?? "Sin posición") + ")";
+    // SOLO NOMBRE, SIN POSICIÓN
+
+    nombre.textContent = jugador.nombre;
 
     etiqueta.append(check, nombre);
 
@@ -805,10 +883,115 @@ function mostrarSeleccion() {
 }
 
 // ======================================
-// JUGADORES SELECCIONADOS
+// CREAR CUATRO INVITADOS
 // ======================================
 
-function seleccionados() {
+function crearCamposInvitados() {
+
+  const contenedor = $("listaInvitados");
+
+  contenedor.replaceChildren();
+
+  for (let i = 1; i <= 4; i++) {
+
+    const fila = document.createElement("div");
+
+    fila.className = "filaInvitado";
+
+    const check = document.createElement("input");
+
+    check.type = "checkbox";
+
+    check.id = "invitadoCheck" + i;
+
+    check.disabled = true;
+
+    const nombre = document.createElement("input");
+
+    nombre.type = "text";
+
+    nombre.id = "invitadoNombre" + i;
+
+    nombre.placeholder = "Nombre del invitado " + i;
+
+    nombre.maxLength = 60;
+
+    nombre.setAttribute(
+      "aria-label",
+      "Nombre del invitado " + i
+    );
+
+    nombre.addEventListener("input", () => {
+
+      const tieneNombre = nombre.value.trim() !== "";
+
+      check.disabled = !tieneNombre;
+
+      if (!tieneNombre) {
+        check.checked = false;
+      }
+
+      actualizarContador();
+    });
+
+    check.addEventListener(
+      "change",
+      actualizarContador
+    );
+
+    fila.append(check, nombre);
+
+    contenedor.appendChild(fila);
+  }
+}
+
+// ======================================
+// OBTENER INVITADOS SELECCIONADOS
+// ======================================
+
+function invitadosSeleccionados() {
+
+  const resultado = [];
+
+  for (let i = 1; i <= 4; i++) {
+
+    const check = $("invitadoCheck" + i);
+
+    const campo = $("invitadoNombre" + i);
+
+    if (!check || !campo) {
+      continue;
+    }
+
+    const nombre = campo.value.trim();
+
+    if (check.checked && nombre !== "") {
+
+      resultado.push({
+        id: "invitado-" + i,
+        nombre: nombre,
+        posicion: null,
+        invitado: true,
+        puntuacion_global: null,
+        tecnica: null,
+        velocidad: null,
+        resistencia: null,
+        defensa: null,
+        ataque: null,
+        vision: null,
+        intensidad: null
+      });
+    }
+  }
+
+  return resultado;
+}
+
+// ======================================
+// JUGADORES REGISTRADOS SELECCIONADOS
+// ======================================
+
+function registradosSeleccionados() {
 
   const ids = new Set(
     [...document.querySelectorAll(
@@ -823,14 +1006,33 @@ function seleccionados() {
 }
 
 // ======================================
+// TODOS LOS SELECCIONADOS
+// ======================================
+
+function seleccionados() {
+
+  return [
+    ...registradosSeleccionados(),
+    ...invitadosSeleccionados()
+  ];
+}
+
+// ======================================
 // CONTADOR
 // ======================================
 
 function actualizarContador() {
 
+  const registrados = registradosSeleccionados();
+
+  const invitados = invitadosSeleccionados();
+
+  const total = registrados.length + invitados.length;
+
   $("contador").textContent =
-    "Jugadores seleccionados: " +
-    seleccionados().length;
+    "Jugadores seleccionados: " + total +
+    " (" + registrados.length + " registrados, " +
+    invitados.length + " invitados)";
 
   limpiarEquipos();
 
@@ -860,33 +1062,67 @@ $("ninguno").addEventListener("click", () => {
     "#listaJugadores input"
   ).forEach(x => x.checked = false);
 
+  document.querySelectorAll(
+    "#listaInvitados input[type='checkbox']"
+  ).forEach(x => x.checked = false);
+
   actualizarContador();
 });
 
 // ======================================
-// PUNTUACIÓN INTERNA DEL JUGADOR
+// PUNTUACIÓN REAL
+// SIN PUNTUACIONES FICTICIAS
 // ======================================
 
-function puntuacion(jugador) {
+function puntuacionReal(jugador) {
 
-  const global = Number(jugador.puntuacion_global);
+  if (jugador.invitado) {
+    return null;
+  }
 
-  return jugador.puntuacion_global == null ||
-    !Number.isFinite(global)
-      ? 5
-      : global;
+  const valor = jugador.puntuacion_global;
+
+  if (valor === null || valor === undefined || valor === "") {
+    return null;
+  }
+
+  const numeroValor = Number(valor);
+
+  return Number.isFinite(numeroValor)
+    ? numeroValor
+    : null;
 }
 
 // ======================================
-// FUERZA DEL EQUIPO
+// JUGADORES CON PUNTUACIÓN
 // ======================================
 
-function fuerza(equipo) {
+function jugadoresValorados(equipo) {
 
-  return equipo.reduce(
-    (suma, j) => suma + puntuacion(j),
+  return equipo.filter(j =>
+    puntuacionReal(j) !== null
+  );
+}
+
+// ======================================
+// MEDIA GLOBAL REAL
+// ======================================
+
+function mediaGlobal(equipo) {
+
+  const valorados = jugadoresValorados(equipo);
+
+  if (valorados.length === 0) {
+    return null;
+  }
+
+  const suma = valorados.reduce(
+    (total, jugador) =>
+      total + puntuacionReal(jugador),
     0
   );
+
+  return suma / valorados.length;
 }
 
 // ======================================
@@ -899,7 +1135,8 @@ function contarPosiciones(equipo) {
     defensas: 0,
     medios: 0,
     delanteros: 0,
-    otros: 0
+    otros: 0,
+    invitados: 0
   };
 
   for (const jugador of equipo) {
@@ -938,6 +1175,7 @@ function formacionIdeal(cantidad) {
 function diferenciaPosiciones(a, b) {
 
   const ca = contarPosiciones(a);
+
   const cb = contarPosiciones(b);
 
   return (
@@ -950,6 +1188,7 @@ function diferenciaPosiciones(a, b) {
 
 // ======================================
 // PENALIZACIÓN POR FORMACIÓN
+// AJUSTADA A INVITADOS
 // ======================================
 
 function penalizacionFormacion(equipo) {
@@ -958,12 +1197,46 @@ function penalizacionFormacion(equipo) {
 
   const actual = contarPosiciones(equipo);
 
+  // Los invitados no tienen posición conocida.
+  // No se les asigna ninguna posición ficticia.
+
+  const registrados =
+    equipo.length - actual.invitados;
+
+  if (registrados === 0) {
+    return 0;
+  }
+
+  // Ajustamos la formación ideal al número
+  // de jugadores registrados.
+
+  const proporcion =
+    registrados / equipo.length;
+
   return (
-    Math.abs(actual.defensas - ideal.defensas) +
-    Math.abs(actual.medios - ideal.medios) +
-    Math.abs(actual.delanteros - ideal.delanteros) +
+    Math.abs(
+      actual.defensas -
+      ideal.defensas * proporcion
+    ) +
+    Math.abs(
+      actual.medios -
+      ideal.medios * proporcion
+    ) +
+    Math.abs(
+      actual.delanteros -
+      ideal.delanteros * proporcion
+    ) +
     actual.otros
   );
+}
+
+// ======================================
+// CONTAR INVITADOS
+// ======================================
+
+function contarInvitados(equipo) {
+
+  return equipo.filter(j => j.invitado).length;
 }
 
 // ======================================
@@ -972,12 +1245,17 @@ function penalizacionFormacion(equipo) {
 
 function coste(a, b) {
 
-  const mediaA = fuerza(a) / a.length;
+  const mediaA = mediaGlobal(a);
 
-  const mediaB = fuerza(b) / b.length;
+  const mediaB = mediaGlobal(b);
 
-  const diferenciaNivel =
-    Math.abs(mediaA - mediaB) * 10;
+  let diferenciaNivel = 0;
+
+  if (mediaA !== null && mediaB !== null) {
+
+    diferenciaNivel =
+      Math.abs(mediaA - mediaB) * 10;
+  }
 
   const diferenciaPosicional =
     diferenciaPosiciones(a, b) * 2;
@@ -988,10 +1266,22 @@ function coste(a, b) {
       penalizacionFormacion(b)
     ) * 4;
 
+  // Repartir invitados equitativamente.
+
+  const diferenciaInvitados =
+    Math.abs(
+      contarInvitados(a) -
+      contarInvitados(b)
+    );
+
+  const penalizacionInvitados =
+    diferenciaInvitados * 100;
+
   return (
     diferenciaNivel +
     diferenciaPosicional +
-    penalizacion
+    penalizacion +
+    penalizacionInvitados
   );
 }
 
@@ -1063,7 +1353,9 @@ function crearEquipos(lista) {
         }
       }
 
-      if (!mejora) break;
+      if (!mejora) {
+        break;
+      }
     }
 
     if (actual < mejorCoste) {
@@ -1082,7 +1374,7 @@ function crearEquipos(lista) {
 
 // ======================================
 // MOSTRAR EQUIPOS
-// LISTADO ÚNICO SIN PUNTUACIONES
+// SOLO NOMBRES
 // ======================================
 
 function mostrarEquipos(equipos) {
@@ -1133,11 +1425,18 @@ function mostrarEquipos(equipos) {
 
 // ======================================
 // MEDIA DE CARACTERÍSTICA
+// EXCLUYE INVITADOS
 // ======================================
 
 function mediaCaracteristica(equipo, campo) {
 
-  const valores = equipo.map(jugador => {
+  const valores = [];
+
+  for (const jugador of equipo) {
+
+    if (jugador.invitado) {
+      continue;
+    }
 
     const valor = jugador[campo];
 
@@ -1146,15 +1445,17 @@ function mediaCaracteristica(equipo, campo) {
       valor === undefined ||
       valor === ""
     ) {
-      return null;
+      continue;
     }
 
     const n = Number(valor);
 
-    return Number.isFinite(n) ? n : null;
-  });
+    if (Number.isFinite(n)) {
+      valores.push(n);
+    }
+  }
 
-  if (valores.some(v => v === null)) {
+  if (valores.length === 0) {
     return null;
   }
 
@@ -1184,8 +1485,8 @@ function datosComparativa(equipos) {
 
   resultado.push({
     nombre: "GLOBAL",
-    a: fuerza(equipos.a) / equipos.a.length,
-    b: fuerza(equipos.b) / equipos.b.length,
+    a: mediaGlobal(equipos.a),
+    b: mediaGlobal(equipos.b),
     global: true
   });
 
@@ -1194,7 +1495,6 @@ function datosComparativa(equipos) {
 
 // ======================================
 // MOSTRAR COMPARATIVA GENERAL
-// SIN COLUMNA DIFERENCIA
 // ======================================
 
 function mostrarComparativa(equipos) {
@@ -1263,8 +1563,6 @@ function mostrarComparativa(equipos) {
 
       celda.textContent = valor;
 
-      // DESTACAR EL VALOR SUPERIOR
-
       if (dato.a !== null && dato.b !== null) {
 
         if (indice === 1 && dato.a > dato.b) {
@@ -1292,11 +1590,47 @@ function mostrarComparativa(equipos) {
 
   nota.className = "muted";
 
+  const valoradosA = jugadoresValorados(equipos.a).length;
+  const valoradosB = jugadoresValorados(equipos.b).length;
+
   nota.textContent =
-    "Puntuaciones medias de cada equipo. " +
-    "Los valores superiores aparecen destacados.";
+    "Medias calculadas con " +
+    valoradosA + " jugadores valorados del Equipo A y " +
+    valoradosB + " del Equipo B. " +
+    "Los invitados y los valores no disponibles " +
+    "no se incluyen en las medias.";
 
   contenedor.appendChild(nota);
+}
+
+// ======================================
+// VALIDAR INVITADOS
+// ======================================
+
+function validarInvitados(lista) {
+
+  const nombres = new Set();
+
+  for (const jugador of lista) {
+
+    const nombre = normalizar(jugador.nombre);
+
+    if (!nombre) {
+      return "Hay un jugador sin nombre.";
+    }
+
+    if (nombres.has(nombre)) {
+
+      return (
+        "Hay jugadores seleccionados con el mismo nombre: " +
+        jugador.nombre
+      );
+    }
+
+    nombres.add(nombre);
+  }
+
+  return null;
 }
 
 // ======================================
@@ -1311,7 +1645,21 @@ function generar() {
 
     mensaje(
       "estadoEquipos",
-      "Debes seleccionar exactamente 14 o 16 jugadores.",
+      "Debes seleccionar exactamente 14 o 16 jugadores, " +
+      "incluyendo los invitados.",
+      true
+    );
+
+    return;
+  }
+
+  const error = validarInvitados(lista);
+
+  if (error) {
+
+    mensaje(
+      "estadoEquipos",
+      error,
       true
     );
 
@@ -1324,9 +1672,13 @@ function generar() {
 
   mostrarComparativa(equiposActuales);
 
+  const invitados =
+    invitadosSeleccionados().length;
+
   mensaje(
     "estadoEquipos",
-    "Equipos generados correctamente."
+    "Equipos generados correctamente. " +
+    "Invitados incluidos: " + invitados + "."
   );
 }
 
@@ -1405,6 +1757,12 @@ $("copiar").addEventListener("click", async () => {
     );
   }
 
+  lineas.push("");
+  lineas.push(
+    "Medias calculadas únicamente con " +
+    "los jugadores que tienen puntuaciones."
+  );
+
   try {
 
     await navigator.clipboard.writeText(
@@ -1472,6 +1830,12 @@ $("salir").addEventListener("click", () => {
 
   mensaje("estadoLogin", "");
 });
+
+// ======================================
+// INICIALIZACIÓN
+// ======================================
+
+crearCamposInvitados();
 
 </script>
 
