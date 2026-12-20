@@ -512,6 +512,12 @@ const CARACTERISTICAS = [
 //
 // p: posiciones prioritarias equivalentes
 // s: posiciones secundarias
+//
+// Las preferencias de banda de CHUS
+// y VITI se gestionan por separado.
+//
+// No modifican sus posiciones
+// principales ni secundarias.
 
 const POSICIONES_JUGADORES = {
   "ADRI": {p:["CT"],s:["CC"]},
@@ -539,6 +545,40 @@ const POSICIONES_JUGADORES = {
   "VALEIRO": {p:["EX"],s:["CC"]},
   "VITI": {p:["LAT"],s:["CT"]},
   "WILL": {p:["EX"],s:["LAT"]}
+};
+
+// ======================================
+// PREFERENCIAS DE BANDA
+// ======================================
+//
+// CHUS:
+// Prefiere lateral derecho.
+//
+// VITI:
+// Prefiere lateral izquierdo.
+// Puede jugar también a la derecha.
+// Puede jugar de central como
+// posición secundaria.
+//
+// Estas preferencias:
+//
+// - No generan incompatibilidades.
+// - No generan posiciones secundarias.
+// - No modifican nivelTactico.
+// - Solo sirven para desempatar
+//   asignaciones equivalentes.
+//
+// Coordenadas de la pizarra:
+//
+// x < 50: banda izquierda.
+// x > 50: banda derecha.
+// x = 50: zona central.
+//
+// ======================================
+
+const PREFERENCIAS_BANDA = {
+  "CHUS": "DERECHA",
+  "VITI": "IZQUIERDA"
 };
 
 // ======================================
@@ -917,7 +957,7 @@ const ESQUEMAS = {
     },
 
     // ==================================
-    // NUEVA FORMACIÓN ALTERNATIVA
+    // FORMACIÓN ALTERNATIVA
     // ==================================
     //
     // 2 defensas:
@@ -994,6 +1034,17 @@ const ESQUEMAS = {
 // DEF acepta CT o LAT.
 //
 // Los invitados son flexibles.
+//
+// IMPORTANTE:
+//
+// La banda izquierda o derecha
+// no interviene en este cálculo.
+//
+// CHUS puede jugar a la izquierda.
+// VITI puede jugar a la derecha.
+//
+// Ninguno recibe incompatibilidades
+// adicionales por cambiar de banda.
 
 function nivelTactico(j,puesto) {
   if (j.invitado) return 0;
@@ -1016,12 +1067,106 @@ function nivelTactico(j,puesto) {
 }
 
 // ======================================
+// COSTE DE PREFERENCIA DE BANDA
+// ======================================
+//
+// Esta función es independiente
+// de la compatibilidad táctica.
+//
+// Se aplica únicamente cuando:
+//
+// 1. El jugador tiene una preferencia
+//    de banda registrada.
+//
+// 2. El puesto es lateral o defensa
+//    de banda.
+//
+// 3. El jugador está ocupando una
+//    posición principal compatible.
+//
+// RESULTADO:
+//
+// 0 = banda preferida o no aplicable.
+// 1 = banda alternativa.
+//
+// No representa incompatibilidad.
+// No representa posición secundaria.
+//
+// CHUS:
+// Derecha preferida.
+//
+// VITI:
+// Izquierda preferida.
+//
+// Si VITI juega de central,
+// no se aplica penalización de banda.
+//
+// ======================================
+
+function costeBanda(j,puesto,x) {
+
+  if (j.invitado) {
+    return 0;
+  }
+
+  const nombre = normalizar(j.nombre);
+
+  const preferencia =
+    PREFERENCIAS_BANDA[nombre];
+
+  if (!preferencia) {
+    return 0;
+  }
+
+  // La preferencia solo se aplica
+  // a puestos de defensa lateral
+  // o defensa genérica.
+
+  if (
+    puesto !== "LAT" &&
+    puesto !== "DEF"
+  ) {
+    return 0;
+  }
+
+  // No influye cuando el jugador
+  // ya está fuera de sus posiciones
+  // principales compatibles.
+
+  if (nivelTactico(j,puesto) !== 0) {
+    return 0;
+  }
+
+  // Puesto central:
+  // no existe preferencia de banda.
+
+  if (x === 50) {
+    return 0;
+  }
+
+  // CHUS prefiere la derecha.
+
+  if (preferencia === "DERECHA") {
+    return x > 50 ? 0 : 1;
+  }
+
+  // VITI prefiere la izquierda.
+
+  if (preferencia === "IZQUIERDA") {
+    return x < 50 ? 0 : 1;
+  }
+
+  return 0;
+}
+
+// ======================================
 // CRITERIO DE ESPECIALIZACIÓN
 // ======================================
 
-// Este criterio solo interviene después
-// de minimizar incompatibilidades
-// y posiciones secundarias.
+// Este criterio interviene después
+// de minimizar incompatibilidades,
+// posiciones secundarias y
+// preferencias de banda.
 //
 // Favorece mantener a los centrales
 // en defensa.
@@ -1136,11 +1281,19 @@ function costeEspecializacion(j,puesto) {
 //
 // 1. Menos incompatibilidades.
 // 2. Menos posiciones secundarias.
-// 3. Mejor especialización.
+// 3. Mejor preferencia de banda.
+// 4. Mejor especialización.
 //
-// La especialización nunca puede
-// justificar una incompatibilidad
-// adicional o una secundaria adicional.
+// La preferencia de banda nunca
+// puede justificar una incompatibilidad
+// adicional ni una secundaria adicional.
+//
+// La especialización tampoco puede
+// justificar una incompatibilidad,
+// secundaria o peor preferencia
+// de banda.
+//
+// ======================================
 
 function compararCostes(a,b) {
 
@@ -1152,6 +1305,10 @@ function compararCostes(a,b) {
 
   if (a.secundarias !== b.secundarias) {
     return a.secundarias - b.secundarias;
+  }
+
+  if (a.banda !== b.banda) {
+    return a.banda - b.banda;
   }
 
   return a.especializacion - b.especializacion;
@@ -1183,27 +1340,32 @@ function contarBits(n) {
 //
 // 1. Minimizar incompatibilidades.
 // 2. Minimizar secundarias.
-// 3. Favorecer especialización.
+// 3. Respetar preferencias de banda.
+// 4. Favorecer especialización.
 //
-// Así, cuando existen dos alineaciones
-// equivalentes, se favorece mantener
-// a los centrales en defensa.
+// Las preferencias de CHUS y VITI
+// solo actúan cuando las soluciones
+// tienen el mismo número de
+// incompatibilidades y secundarias.
 //
-// EJEMPLO:
+// Ejemplo:
 //
-// ADRI: CT principal, CC secundaria.
-// JOSUCU: LAT principal, EX secundaria.
-// HUGO: CC y EX principales.
+// CHUS y VITI ocupan los dos
+// laterales de una formación.
 //
-// Si ambas distribuciones tienen
-// una secundaria, se favorece:
+// Si ambos pueden jugar en las
+// dos bandas sin incompatibilidades:
 //
-// ADRI -> DEF
-// JOSUCU -> EX
-// HUGO -> CC
+// CHUS -> lateral derecho.
+// VITI -> lateral izquierdo.
 //
-// Siempre que el resto de jugadores
-// permita completar la formación.
+// Si el resto del equipo obliga
+// a intercambiarlos, se permite.
+//
+// No se añade ninguna incompatibilidad
+// ni posición secundaria.
+//
+// ======================================
 
 function asignacionTactica(equipo,esquema) {
 
@@ -1217,6 +1379,7 @@ function asignacionTactica(equipo,esquema) {
       return {
         incompatibles:0,
         secundarias:0,
+        banda:0,
         especializacion:0,
         orden:[]
       };
@@ -1235,11 +1398,25 @@ function asignacionTactica(equipo,esquema) {
       if (mask & (1<<i)) continue;
 
       const jugador = equipo[i];
-      const puesto = puestos[k][2];
+
+      // Recuperamos tanto el tipo
+      // de puesto como su coordenada
+      // horizontal.
+
+      const [x,y,puesto] = puestos[k];
 
       const nivel = nivelTactico(
         jugador,
         puesto
+      );
+
+      // Nuevo criterio independiente
+      // para las preferencias de banda.
+
+      const banda = costeBanda(
+        jugador,
+        puesto,
+        x
       );
 
       const especializacion =
@@ -1261,6 +1438,10 @@ function asignacionTactica(equipo,esquema) {
         secundarias:
           resto.secundarias +
           (nivel===1 ? 1 : 0),
+
+        banda:
+          resto.banda +
+          banda,
 
         especializacion:
           resto.especializacion +
@@ -1297,24 +1478,31 @@ function asignacionTactica(equipo,esquema) {
 // ELEGIR MEJOR FORMACIÓN
 // ======================================
 //
-// NUEVA LÓGICA PARA 7 JUGADORES:
+// LÓGICA PARA 7 JUGADORES:
 //
 // 1. Calcular primero la 3-3-1.
 //
 // 2. Si no tiene incompatibilidades,
-//    conservarla directamente.
+// conservarla directamente.
 //
 // 3. Si tiene incompatibilidades,
-//    calcular la alternativa 2-4-1.
+// calcular la alternativa 2-4-1.
 //
 // 4. Cambiar a 2-4-1 únicamente
-//    cuando reduzca incompatibilidades.
+// cuando reduzca incompatibilidades.
 //
 // 5. Si empatan en incompatibilidades,
-//    mantener siempre 3-3-1.
+// mantener siempre 3-3-1.
+//
+// IMPORTANTE:
+//
+// Las preferencias de banda no
+// pueden provocar el cambio de
+// 3-3-1 a 2-4-1.
 //
 // Para 6 y 8 jugadores se conserva
-// el funcionamiento anterior.
+// el funcionamiento anterior,
+// incorporando el desempate de banda.
 //
 // ======================================
 
@@ -1383,6 +1571,9 @@ function mejorAlineacion(equipo) {
     //
     // 3-3-1: 0 incompatibles
     // Resultado: 3-3-1.
+    //
+    // La banda y la especialización
+    // no intervienen en esta decisión.
 
     if (
       alternativa.incompatibles <
@@ -1395,8 +1586,8 @@ function mejorAlineacion(equipo) {
   }
 
   // ==================================
-  // FUNCIONAMIENTO ORIGINAL
-  // PARA 6 Y 8 JUGADORES
+  // FUNCIONAMIENTO PARA
+  // 6 Y 8 JUGADORES
   // ==================================
 
   let mejor = null;
@@ -1484,6 +1675,10 @@ function evaluarDivision(a,b) {
     secundarias:
       ta.secundarias +
       tb.secundarias,
+
+    banda:
+      ta.banda +
+      tb.banda,
 
     especializacion:
       ta.especializacion +
@@ -1584,6 +1779,36 @@ function generarEquipos(lista) {
 
   // ==================================
   // PRIORIDAD 3
+  // PREFERENCIAS DE BANDA
+  // ==================================
+  //
+  // Se intenta respetar:
+  //
+  // CHUS -> derecha.
+  // VITI -> izquierda.
+  //
+  // Solo entre soluciones con
+  // idéntico número de
+  // incompatibilidades y secundarias.
+  //
+  // No se obliga a separar
+  // a CHUS y VITI en equipos distintos.
+  //
+  // No se añaden incompatibilidades
+  // ni posiciones secundarias.
+  //
+  // ==================================
+
+  const mejorBanda = Math.min(
+    ...validas.map(x=>x.banda)
+  );
+
+  validas = validas.filter(
+    x=>x.banda===mejorBanda
+  );
+
+  // ==================================
+  // PRIORIDAD 4
   // MEJOR ESPECIALIZACIÓN TÁCTICA
   // ==================================
 
@@ -1593,7 +1818,8 @@ function generarEquipos(lista) {
   //
   // Se aplica únicamente entre
   // soluciones equivalentes en
-  // incompatibilidades y secundarias.
+  // incompatibilidades, secundarias
+  // y preferencias de banda.
 
   const mejorEspecializacion = Math.min(
     ...validas.map(x=>x.especializacion)
@@ -1606,7 +1832,7 @@ function generarEquipos(lista) {
   );
 
   // ==================================
-  // PRIORIDAD 4
+  // PRIORIDAD 5
   // EQUILIBRIO DE CARACTERÍSTICAS
   // ==================================
 
@@ -1628,7 +1854,7 @@ function generarEquipos(lista) {
   );
 
   // ==================================
-  // PRIORIDAD 5
+  // PRIORIDAD 6
   // EVITAR REPETIR COMBINACIÓN
   // ==================================
 
