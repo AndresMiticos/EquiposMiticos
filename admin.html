@@ -928,21 +928,19 @@ const ESQUEMAS = {
 };
 
 // ======================================
-// COMPATIBILIDAD TÁCTICA CORREGIDA
+// COMPATIBILIDAD TÁCTICA
 // ======================================
 
-// Nivel 0: Posición prioritaria exacta
-// Nivel 1: Posición secundaria declarada
-// Nivel 2: Posición incompatible
+// Nivel 0: Posición prioritaria.
+// Nivel 1: Posición secundaria.
+// Nivel 2: Posición incompatible.
 //
-// EX y CC NO son intercambiables.
-// LAT y CT NO son intercambiables
-// salvo en puestos defensivos genéricos.
+// CC y EX son puestos diferentes.
+// CT y LAT son puestos diferentes.
 //
-// En 2-3-1, DEF admite CT o LAT.
+// En 2-3-1, DEF acepta CT o LAT.
 //
-// Los invitados no tienen posiciones
-// declaradas y se consideran flexibles.
+// Los invitados son flexibles.
 
 function nivelTactico(j,puesto) {
   if (j.invitado) return 0;
@@ -964,14 +962,165 @@ function nivelTactico(j,puesto) {
   return 2;
 }
 
+// ======================================
+// NUEVO CRITERIO DE ESPECIALIZACIÓN
+// ======================================
+
+// Este criterio solo interviene después
+// de minimizar incompatibilidades
+// y posiciones secundarias.
+//
+// Favorece mantener a los centrales
+// en defensa.
+//
+// También favorece que los medios
+// ocupen el centro del campo.
+//
+// Los jugadores versátiles pueden
+// cubrir posiciones alternativas.
+//
+// No se modifica ninguna posición
+// registrada del jugador.
+
+function costeEspecializacion(j,puesto) {
+
+  if (j.invitado) return 0;
+
+  const pos = posicionesJugador(j);
+
+  const principales = pos.p;
+  const secundarias = pos.s;
+
+  let coste = 0;
+
+  const defensa =
+    puesto === "DEF" ||
+    puesto === "CT" ||
+    puesto === "LAT";
+
+  // ==================================
+  // PRIORIDAD DEFENSIVA
+  // ==================================
+
+  // Un central prioritario debe
+  // permanecer en defensa cuando
+  // exista una solución equivalente.
+
+  if (principales.includes("CT")) {
+
+    if (defensa) {
+      coste -= 4;
+    } else {
+      coste += 4;
+    }
+
+  }
+
+  // ==================================
+  // DEFENSAS LATERALES
+  // ==================================
+
+  // Un lateral puro tiene preferencia
+  // por permanecer en defensa.
+  //
+  // Si también puede jugar de extremo,
+  // se permite aprovechar esa
+  // versatilidad para mantener
+  // a un central en defensa.
+
+  if (
+    principales.includes("LAT") &&
+    !principales.includes("CT")
+  ) {
+
+    if (defensa) {
+      coste -= 1;
+    }
+
+    if (
+      puesto === "EX" &&
+      secundarias.includes("EX")
+    ) {
+      coste += 1;
+    }
+
+  }
+
+  // ==================================
+  // MEDIOCAMPISTAS
+  // ==================================
+
+  // Favorecer el centro del campo
+  // para jugadores cuya posición
+  // principal incluye CC.
+
+  if (principales.includes("CC")) {
+
+    if (puesto === "CC") {
+      coste -= 2;
+    }
+
+  }
+
+  // ==================================
+  // EXTREMOS
+  // ==================================
+
+  // Favorecer la posición de extremo
+  // cuando es la única principal.
+
+  if (
+    principales.includes("EX") &&
+    !principales.includes("CC")
+  ) {
+
+    if (puesto === "EX") {
+      coste -= 2;
+    }
+
+  }
+
+  // ==================================
+  // DELANTEROS
+  // ==================================
+
+  if (
+    principales.includes("DC") &&
+    puesto === "DC"
+  ) {
+    coste -= 2;
+  }
+
+  return coste;
+}
+
+// ======================================
+// COMPARACIÓN DE COSTES
+// ======================================
+
+// ORDEN DE PRIORIDADES:
+//
+// 1. Menos incompatibilidades.
+// 2. Menos posiciones secundarias.
+// 3. Mejor especialización.
+//
+// La especialización nunca puede
+// justificar una incompatibilidad
+// adicional o una secundaria adicional.
+
 function compararCostes(a,b) {
+
   if (!b) return -1;
 
   if (a.incompatibles !== b.incompatibles) {
     return a.incompatibles - b.incompatibles;
   }
 
-  return a.secundarias - b.secundarias;
+  if (a.secundarias !== b.secundarias) {
+    return a.secundarias - b.secundarias;
+  }
+
+  return a.especializacion - b.especializacion;
 }
 
 function contarBits(n) {
@@ -989,26 +1138,52 @@ function contarBits(n) {
 // ASIGNACIÓN EXACTA DE POSICIONES
 // ======================================
 
-// Evalúa todas las asignaciones posibles
-// dentro de cada equipo.
+// Evalúa conjuntamente todas las
+// asignaciones posibles del equipo.
 //
-// No coloca jugadores de forma aislada.
-// Busca la mejor combinación conjunta.
+// No asigna jugadores individualmente.
+//
+// Utiliza programación dinámica.
 //
 // Prioridades:
+//
 // 1. Minimizar incompatibilidades.
-// 2. Minimizar posiciones secundarias.
+// 2. Minimizar secundarias.
+// 3. Favorecer especialización.
+//
+// Así, cuando existen dos alineaciones
+// equivalentes, se favorece mantener
+// a los centrales en defensa.
+//
+// EJEMPLO:
+//
+// ADRI: CT principal, CC secundaria.
+// JOSUCU: LAT principal, EX secundaria.
+// HUGO: CC y EX principales.
+//
+// Si ambas distribuciones tienen
+// una secundaria, se favorece:
+//
+// ADRI -> DEF
+// JOSUCU -> EX
+// HUGO -> CC
+//
+// Siempre que el resto de jugadores
+// permita completar la formación.
 
 function asignacionTactica(equipo,esquema) {
+
   const n = equipo.length;
   const puestos = esquema.puestos;
   const memo = new Map();
 
   function resolver(mask) {
+
     if (mask === (1<<n)-1) {
       return {
         incompatibles:0,
         secundarias:0,
+        especializacion:0,
         orden:[]
       };
     }
@@ -1018,34 +1193,63 @@ function asignacionTactica(equipo,esquema) {
     }
 
     const k = contarBits(mask);
+
     let mejor = null;
 
     for (let i=0;i<n;i++) {
+
       if (mask & (1<<i)) continue;
 
+      const jugador = equipo[i];
+      const puesto = puestos[k][2];
+
       const nivel = nivelTactico(
-        equipo[i],
-        puestos[k][2]
+        jugador,
+        puesto
       );
 
-      const resto = resolver(mask | (1<<i));
+      const especializacion =
+        costeEspecializacion(
+          jugador,
+          puesto
+        );
+
+      const resto = resolver(
+        mask | (1<<i)
+      );
 
       const candidato = {
+
         incompatibles:
-          resto.incompatibles + (nivel===2 ? 1 : 0),
+          resto.incompatibles +
+          (nivel===2 ? 1 : 0),
 
         secundarias:
-          resto.secundarias + (nivel===1 ? 1 : 0),
+          resto.secundarias +
+          (nivel===1 ? 1 : 0),
 
-        orden:[i,...resto.orden]
+        especializacion:
+          resto.especializacion +
+          especializacion,
+
+        orden:[
+          i,
+          ...resto.orden
+        ]
       };
 
-      if (compararCostes(candidato,mejor)<0) {
+      if (
+        compararCostes(
+          candidato,
+          mejor
+        ) < 0
+      ) {
         mejor = candidato;
       }
     }
 
     memo.set(mask,mejor);
+
     return mejor;
   }
 
@@ -1055,14 +1259,27 @@ function asignacionTactica(equipo,esquema) {
   };
 }
 
+// ======================================
+// ELEGIR MEJOR FORMACIÓN
+// ======================================
+
 function mejorAlineacion(equipo) {
-  const esquemas = ESQUEMAS[equipo.length] || [];
+
+  const esquemas =
+    ESQUEMAS[equipo.length] || [];
+
   let mejor = null;
 
   for (const esquema of esquemas) {
-    const r = asignacionTactica(equipo,esquema);
 
-    if (compararCostes(r,mejor)<0) {
+    const r = asignacionTactica(
+      equipo,
+      esquema
+    );
+
+    if (
+      compararCostes(r,mejor) < 0
+    ) {
       mejor = r;
     }
   }
@@ -1114,7 +1331,12 @@ function costeEquilibrio(a,b) {
   return usados ? total/usados : 0;
 }
 
+// ======================================
+// EVALUAR DIVISIÓN DE EQUIPOS
+// ======================================
+
 function evaluarDivision(a,b) {
+
   const ta = mejorAlineacion(a);
   const tb = mejorAlineacion(b);
 
@@ -1123,11 +1345,21 @@ function evaluarDivision(a,b) {
     b,
     ta,
     tb,
+
     incompatibles:
-      ta.incompatibles + tb.incompatibles,
+      ta.incompatibles +
+      tb.incompatibles,
+
     secundarias:
-      ta.secundarias + tb.secundarias,
-    equilibrio:costeEquilibrio(a,b)
+      ta.secundarias +
+      tb.secundarias,
+
+    especializacion:
+      ta.especializacion +
+      tb.especializacion,
+
+    equilibrio:
+      costeEquilibrio(a,b)
   };
 }
 
@@ -1149,17 +1381,23 @@ function claveCombinacion(a,b) {
 }
 
 function generarEquipos(lista) {
+
   const n = lista.length;
   const mitad = n/2;
 
   const candidatos = new Map();
 
   // Generar combinaciones distintas.
+
   for (let intento=0;intento<3500;intento++) {
+
     const mezcla = [...lista];
 
     for (let i=n-1;i>0;i--) {
-      const j = Math.floor(Math.random()*(i+1));
+
+      const j = Math.floor(
+        Math.random()*(i+1)
+      );
 
       [mezcla[i],mezcla[j]] =
         [mezcla[j],mezcla[i]];
@@ -1173,6 +1411,7 @@ function generarEquipos(lista) {
     if (candidatos.has(clave)) continue;
 
     const resultado = evaluarDivision(a,b);
+
     resultado.clave = clave;
 
     candidatos.set(clave,resultado);
@@ -1186,8 +1425,11 @@ function generarEquipos(lista) {
     );
   }
 
-  // PRIORIDAD 1:
-  // Menor número de incompatibilidades.
+  // ==================================
+  // PRIORIDAD 1
+  // MENOS INCOMPATIBILIDADES
+  // ==================================
+
   const minIncompatibles = Math.min(
     ...opciones.map(x=>x.incompatibles)
   );
@@ -1196,8 +1438,11 @@ function generarEquipos(lista) {
     x=>x.incompatibles===minIncompatibles
   );
 
-  // PRIORIDAD 2:
-  // Menor uso de posiciones secundarias.
+  // ==================================
+  // PRIORIDAD 2
+  // MENOS POSICIONES SECUNDARIAS
+  // ==================================
+
   const minSecundarias = Math.min(
     ...validas.map(x=>x.secundarias)
   );
@@ -1206,24 +1451,56 @@ function generarEquipos(lista) {
     x=>x.secundarias===minSecundarias
   );
 
-  // PRIORIDAD 3:
-  // Equilibrio de las características.
+  // ==================================
+  // PRIORIDAD 3
+  // MEJOR ESPECIALIZACIÓN TÁCTICA
+  // ==================================
+
+  // Se utiliza el nuevo criterio
+  // para favorecer distribuciones
+  // más naturales.
+  //
+  // Se aplica únicamente entre
+  // soluciones equivalentes en
+  // incompatibilidades y secundarias.
+
+  const mejorEspecializacion = Math.min(
+    ...validas.map(x=>x.especializacion)
+  );
+
+  validas = validas.filter(
+    x=>
+      x.especializacion ===
+      mejorEspecializacion
+  );
+
+  // ==================================
+  // PRIORIDAD 4
+  // EQUILIBRIO DE CARACTERÍSTICAS
+  // ==================================
+
   const mejorEquilibrio = Math.min(
     ...validas.map(x=>x.equilibrio)
   );
 
   // Tolerancia del 10 %.
+
   const tolerancia = Math.max(
     mejorEquilibrio*0.10,
     0.02
   );
 
   validas = validas.filter(
-    x=>x.equilibrio<=mejorEquilibrio+tolerancia
+    x=>
+      x.equilibrio <=
+      mejorEquilibrio+tolerancia
   );
 
-  // PRIORIDAD 4:
-  // Evitar repetir la combinación anterior.
+  // ==================================
+  // PRIORIDAD 5
+  // EVITAR REPETIR COMBINACIÓN
+  // ==================================
+
   const alternativas = validas.filter(
     x=>x.clave!==ultimaCombinacion
   );
@@ -1233,7 +1510,9 @@ function generarEquipos(lista) {
   }
 
   const elegido = validas[
-    Math.floor(Math.random()*validas.length)
+    Math.floor(
+      Math.random()*validas.length
+    )
   ];
 
   ultimaCombinacion = elegido.clave;
@@ -1275,11 +1554,14 @@ function limpiarEquipos() {
 // ======================================
 
 function mostrarComparativa(a,b) {
+
   const zona = $("comparativaEquipos");
+
   zona.replaceChildren();
 
   const h = document.createElement("h3");
   h.textContent = "Comparativa de equipos";
+
   zona.appendChild(h);
 
   const tabla = document.createElement("table");
@@ -1302,6 +1584,7 @@ function mostrarComparativa(a,b) {
     ...CARACTERISTICAS,
     ["puntuacion_global","Puntuación global"]
   ]) {
+
     const tr = document.createElement("tr");
 
     if (campo==="puntuacion_global") {
@@ -1316,8 +1599,11 @@ function mostrarComparativa(a,b) {
       numero(x),
       numero(y)
     ]) {
+
       const td = document.createElement("td");
+
       td.textContent = texto;
+
       tr.appendChild(td);
     }
 
@@ -1325,6 +1611,7 @@ function mostrarComparativa(a,b) {
   }
 
   tabla.appendChild(cuerpo);
+
   zona.appendChild(tabla);
 
   zona.classList.remove("oculto");
@@ -1335,21 +1622,29 @@ function mostrarComparativa(a,b) {
 // ======================================
 
 function crearPizarra(nombre,clase,equipo,tactica) {
+
   const div = document.createElement("div");
-  div.className = "pizarraEquipo " + clase;
+
+  div.className =
+    "pizarraEquipo " + clase;
 
   const h = document.createElement("h3");
+
   h.textContent = nombre;
+
   div.appendChild(h);
 
   const f = document.createElement("div");
+
   f.className = "nombreFormacion";
+
   f.textContent =
     "Formación " + tactica.esquema.nombre;
 
   div.appendChild(f);
 
   const campo = document.createElement("div");
+
   campo.className = "campoFutbol";
 
   campo.innerHTML = `
@@ -1364,6 +1659,7 @@ function crearPizarra(nombre,clase,equipo,tactica) {
   const avisos = [];
 
   tactica.orden.forEach((indice,k)=>{
+
     const j = equipo[indice];
 
     const [x,y,tipo] =
@@ -1372,30 +1668,39 @@ function crearPizarra(nombre,clase,equipo,tactica) {
     const nivel = nivelTactico(j,tipo);
 
     const marca = document.createElement("div");
+
     marca.className = "marcadorJugador";
 
     marca.style.left = x + "%";
     marca.style.top = y + "%";
 
     const ficha = document.createElement("div");
+
     ficha.className = "fichaJugador";
+
     ficha.textContent = String(k+1);
 
     const etiqueta = document.createElement("div");
+
     etiqueta.className = "etiquetaJugador";
+
     etiqueta.textContent = j.nombre;
 
     marca.append(ficha,etiqueta);
+
     campo.appendChild(marca);
 
     if (nivel===2) {
-      avisos.push(j.nombre + " (incompatible)");
+      avisos.push(
+        j.nombre + " (incompatible)"
+      );
     }
   });
 
   div.appendChild(campo);
 
   const nota = document.createElement("p");
+
   nota.className = "notaPizarra";
 
   nota.textContent = avisos.length
@@ -1413,6 +1718,7 @@ function crearPizarra(nombre,clase,equipo,tactica) {
 // ======================================
 
 function mostrarEquipos(resultado) {
+
   equiposActuales = resultado;
 
   const {a,b,ta,tb} = resultado;
@@ -1420,18 +1726,21 @@ function mostrarEquipos(resultado) {
   mostrarComparativa(a,b);
 
   $("pizarras").replaceChildren(
+
     crearPizarra(
       "EQUIPO ROJO",
       "pizarraRoja",
       a,
       ta
     ),
+
     crearPizarra(
       "EQUIPO BLANCO",
       "pizarraBlanca",
       b,
       tb
     )
+
   );
 
   $("zonaPizarras").classList.remove("oculto");
@@ -1450,14 +1759,17 @@ function mostrarEquipos(resultado) {
 // ======================================
 
 $("generar").addEventListener("click",()=>{
+
   const lista = seleccionados();
 
   if (![12,14,16].includes(lista.length)) {
+
     mensaje(
       "estadoEquipos",
       "Selecciona exactamente 12, 14 o 16 jugadores.",
       true
     );
+
     return;
   }
 
@@ -1466,30 +1778,47 @@ $("generar").addEventListener("click",()=>{
   );
 
   if (new Set(nombres).size!==nombres.length) {
+
     mensaje(
       "estadoEquipos",
       "Hay nombres duplicados en la selección.",
       true
     );
+
     return;
   }
 
-  mensaje("estadoEquipos","Calculando equipos...");
+  mensaje(
+    "estadoEquipos",
+    "Calculando equipos..."
+  );
 
   const boton = $("generar");
+
   boton.disabled = true;
 
   setTimeout(()=>{
+
     try {
+
       const resultado = generarEquipos(lista);
+
       mostrarEquipos(resultado);
 
     } catch(e) {
-      mensaje("estadoEquipos",e.message,true);
+
+      mensaje(
+        "estadoEquipos",
+        e.message,
+        true
+      );
 
     } finally {
+
       boton.disabled = false;
+
     }
+
   },30);
 });
 
@@ -1498,12 +1827,15 @@ $("generar").addEventListener("click",()=>{
 // ======================================
 
 $("copiar").addEventListener("click",async()=>{
+
   if (!equiposActuales) {
+
     mensaje(
       "estadoEquipos",
       "Primero genera los equipos.",
       true
     );
+
     return;
   }
 
@@ -1522,6 +1854,7 @@ $("copiar").addEventListener("click",async()=>{
     b.join("\n");
 
   try {
+
     await navigator.clipboard.writeText(texto);
 
     mensaje(
@@ -1530,11 +1863,13 @@ $("copiar").addEventListener("click",async()=>{
     );
 
   } catch(e) {
+
     mensaje(
       "estadoEquipos",
       "No se pudieron copiar automáticamente.",
       true
     );
+
   }
 });
 
