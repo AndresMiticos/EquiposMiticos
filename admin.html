@@ -1306,4 +1306,1226 @@ function sumarCoste(a,b) {
     incompatibles:
       a.incompatibles + b.incompatibles,
 
-    secundarias
+    secundarias:
+      a.secundarias + b.secundarias,
+
+    banda:
+      a.banda + b.banda,
+
+    especializacion:
+      a.especializacion + b.especializacion
+  };
+}
+
+function costePuesto(j,puesto) {
+  const nivel = nivelTactico(j,puesto[2]);
+
+  return {
+    incompatibles:nivel === 2 ? 1 : 0,
+    secundarias:nivel === 1 ? 1 : 0,
+    banda:costeBanda(j,puesto[2],puesto[0]),
+    especializacion:
+      costeEspecializacion(j,puesto[2])
+  };
+}
+
+// ======================================
+// ASIGNACIÓN ÓPTIMA DE POSICIONES
+// ======================================
+
+// Programación dinámica.
+//
+// Se utiliza una representación compacta
+// para evitar copiar listas completas
+// durante todos los cálculos.
+//
+// Esto reduce el trabajo del generador.
+
+function contarBits(n) {
+  let c = 0;
+
+  while (n) {
+    n &= n-1;
+    c++;
+  }
+
+  return c;
+}
+
+function asignarPuestos(lista,esquema) {
+  const n = lista.length;
+
+  if (esquema.puestos.length !== n)
+    return null;
+
+  const total = 1 << n;
+
+  const dp = Array(total).fill(null);
+
+  dp[0] = {
+    coste:costeCero(),
+    anterior:-1,
+    jugador:-1
+  };
+
+  const costes = esquema.puestos.map(
+    puesto=>lista.map(j=>costePuesto(j,puesto))
+  );
+
+  for (let mascara=0;mascara<total;mascara++) {
+    const estado = dp[mascara];
+
+    if (!estado) continue;
+
+    const puestoIndex = contarBits(mascara);
+
+    if (puestoIndex >= n) continue;
+
+    for (let i=0;i<n;i++) {
+      if (mascara & (1 << i))
+        continue;
+
+      const nuevo = mascara | (1 << i);
+
+      const coste = sumarCoste(
+        estado.coste,
+        costes[puestoIndex][i]
+      );
+
+      if (
+        !dp[nuevo] ||
+        compararCostes(coste,dp[nuevo].coste) < 0
+      ) {
+        dp[nuevo] = {
+          coste,
+          anterior:mascara,
+          jugador:i
+        };
+      }
+    }
+  }
+
+  const final = dp[total-1];
+
+  if (!final) return null;
+
+  const asignaciones = Array(n);
+
+  let mascara = total-1;
+
+  for (let puestoIndex=n-1;puestoIndex>=0;puestoIndex--) {
+    const estado = dp[mascara];
+
+    const jugador = lista[estado.jugador];
+    const puesto = esquema.puestos[puestoIndex];
+
+    asignaciones[puestoIndex] = {
+      jugador,
+      puesto,
+      nivel:nivelTactico(jugador,puesto[2])
+    };
+
+    mascara = estado.anterior;
+  }
+
+  return {
+    coste:final.coste,
+    asignaciones
+  };
+}
+
+// ======================================
+// MEJOR ALINEACIÓN
+// ======================================
+
+// CAMBIO IMPORTANTE:
+//
+// Ya no se obliga a mantener
+// 3-3-1 cuando otra formación
+// elimina incompatibilidades.
+//
+// Se evalúan TODAS las formaciones
+// disponibles para ese número
+// de jugadores de campo.
+//
+// En igualdad de costes se mantiene
+// el orden habitual definido
+// en ESQUEMAS.
+
+function mejorAlineacion(lista) {
+  const esquemas = ESQUEMAS[lista.length];
+
+  if (!esquemas) {
+    throw Error(
+      "No existe formación para " +
+      lista.length +
+      " jugadores de campo."
+    );
+  }
+
+  let mejor = null;
+
+  for (const esquema of esquemas) {
+    const resultado = asignarPuestos(
+      lista,
+      esquema
+    );
+
+    if (!resultado) continue;
+
+    const candidato = {
+      esquema,
+      ...resultado
+    };
+
+    if (
+      !mejor ||
+      compararCostes(
+        candidato.coste,
+        mejor.coste
+      ) < 0
+    ) {
+      mejor = candidato;
+    }
+  }
+
+  if (!mejor) {
+    throw Error(
+      "No se ha encontrado una alineación válida."
+    );
+  }
+
+  return mejor;
+}
+
+// ======================================
+// PUNTUACIONES DE EQUIPO
+// ======================================
+
+const VALOR_NEUTRAL = 5.5;
+
+function valorCaracteristica(j,campo) {
+  if (esPortero(j) || j.invitado)
+    return null;
+
+  return valorReal(j[campo]);
+}
+
+function mediaEquipo(equipo,campo) {
+  const campoJugadores =
+    equipo.filter(j=>!esPortero(j));
+
+  if (!campoJugadores.length)
+    return null;
+
+  const valores = campoJugadores.map(j=>{
+    const v = valorCaracteristica(j,campo);
+
+    return v === null
+      ? VALOR_NEUTRAL
+      : v;
+  });
+
+  return valores.reduce((a,b)=>a+b,0) /
+    valores.length;
+}
+
+function globalEquipo(equipo) {
+  const campoJugadores =
+    equipo.filter(j=>!esPortero(j));
+
+  if (!campoJugadores.length)
+    return null;
+
+  const valores = campoJugadores.map(j=>{
+    const v = valorReal(j.puntuacion_global);
+
+    return j.invitado || v === null
+      ? VALOR_NEUTRAL
+      : v;
+  });
+
+  return valores.reduce((a,b)=>a+b,0) /
+    valores.length;
+}
+
+function diferenciaEquipos(a,b) {
+  let suma = 0;
+
+  for (const [campo] of CARACTERISTICAS) {
+    const x = mediaEquipo(a,campo);
+    const y = mediaEquipo(b,campo);
+
+    if (x !== null && y !== null)
+      suma += Math.pow(x-y,2);
+  }
+
+  const ga = globalEquipo(a);
+  const gb = globalEquipo(b);
+
+  if (ga !== null && gb !== null)
+    suma += Math.pow(ga-gb,2);
+
+  return suma;
+}
+
+// ======================================
+// DISTRIBUCIÓN DE PORTEROS
+// ======================================
+
+function distribucionesPorteros(porteros) {
+  if (porteros.length === 0) {
+    return [{rojo:null,blanco:null}];
+  }
+
+  if (porteros.length === 1) {
+    return [
+      {rojo:porteros[0],blanco:null},
+      {rojo:null,blanco:porteros[0]}
+    ];
+  }
+
+  if (porteros.length === 2) {
+    return [
+      {
+        rojo:porteros[0],
+        blanco:porteros[1]
+      },
+      {
+        rojo:porteros[1],
+        blanco:porteros[0]
+      }
+    ];
+  }
+
+  throw Error(
+    "No se permiten más de dos porteros."
+  );
+}
+
+// ======================================
+// GENERADOR DE COMBINACIONES
+// ======================================
+
+function mezclar(lista) {
+  const a = [...lista];
+
+  for (let i=a.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+
+  return a;
+}
+
+function claveCombinacion(rojo,blanco) {
+  const ids = equipo=>equipo
+    .map(j=>String(j.id))
+    .sort()
+    .join("|");
+
+  return ids(rojo) + " / " + ids(blanco);
+}
+
+function costeConjunto(a,b) {
+  return sumarCoste(a.coste,b.coste);
+}
+
+function compararCandidatos(a,b) {
+  const tactico = compararCostes(
+    a.coste,
+    b.coste
+  );
+
+  if (tactico !== 0)
+    return tactico;
+
+  return a.diferencia - b.diferencia;
+}
+
+// ======================================
+// GENERAR EQUIPOS SIN BLOQUEAR
+// ======================================
+
+// CAMBIO IMPORTANTE:
+//
+// El generador es asíncrono.
+//
+// Los intentos se reparten en bloques
+// para que el navegador pueda actualizar
+// la pantalla.
+//
+// Se mantiene una caché de alineaciones
+// para no calcular dos veces
+// el mismo grupo de jugadores.
+//
+// Se utilizan 300 intentos por
+// distribución de porteros.
+//
+// Es una búsqueda heurística:
+// encuentra buenas combinaciones,
+// pero no garantiza el óptimo global.
+
+function permitirActualizarPantalla() {
+  return new Promise(resolve=>{
+    setTimeout(resolve,0);
+  });
+}
+
+async function generarEquipos(lista,versionInicial) {
+  const total = lista.length;
+
+  if (![14,16,18].includes(total)) {
+    throw Error(
+      "Selecciona exactamente 14, 16 o 18 asistentes."
+    );
+  }
+
+  const porteros = lista.filter(esPortero);
+  const campo = lista.filter(j=>!esPortero(j));
+
+  if (porteros.length > 2) {
+    throw Error(
+      "Solo puedes seleccionar hasta dos porteros."
+    );
+  }
+
+  const mitad = total / 2;
+
+  const distribuciones =
+    distribucionesPorteros(porteros);
+
+  let mejor = null;
+
+  const intentos = 300;
+  const bloque = 10;
+
+  const cache = new Map();
+
+  function alineacionCache(grupo) {
+    const clave = grupo
+      .map(j=>String(j.id))
+      .sort()
+      .join("|");
+
+    if (!cache.has(clave)) {
+      cache.set(
+        clave,
+        mejorAlineacion(grupo)
+      );
+    }
+
+    return cache.get(clave);
+  }
+
+  let procesados = 0;
+
+  const totalIntentos =
+    distribuciones.length * intentos;
+
+  for (const distribucion of distribuciones) {
+    const plazasRojo =
+      mitad - (distribucion.rojo ? 1 : 0);
+
+    const plazasBlanco =
+      mitad - (distribucion.blanco ? 1 : 0);
+
+    if (
+      plazasRojo + plazasBlanco !== campo.length
+    ) {
+      continue;
+    }
+
+    if (
+      !ESQUEMAS[plazasRojo] ||
+      !ESQUEMAS[plazasBlanco]
+    ) {
+      continue;
+    }
+
+    for (let intento=0;intento<intentos;intento++) {
+      if (versionSeleccion !== versionInicial) {
+        throw Error(
+          "La selección ha cambiado. Genera los equipos de nuevo."
+        );
+      }
+
+      const mezcla = mezclar(campo);
+
+      const campoRojo =
+        mezcla.slice(0,plazasRojo);
+
+      const campoBlanco =
+        mezcla.slice(plazasRojo);
+
+      const rojo = [...campoRojo];
+      const blanco = [...campoBlanco];
+
+      if (distribucion.rojo)
+        rojo.push(distribucion.rojo);
+
+      if (distribucion.blanco)
+        blanco.push(distribucion.blanco);
+
+      const clave =
+        claveCombinacion(rojo,blanco);
+
+      if (clave !== ultimaCombinacion) {
+        const alineacionRojo =
+          alineacionCache(campoRojo);
+
+        const alineacionBlanco =
+          alineacionCache(campoBlanco);
+
+        const candidato = {
+          rojo,
+          blanco,
+          alineacionRojo,
+          alineacionBlanco,
+          coste:costeConjunto(
+            alineacionRojo,
+            alineacionBlanco
+          ),
+          diferencia:diferenciaEquipos(
+            rojo,
+            blanco
+          ),
+          clave
+        };
+
+        if (
+          !mejor ||
+          compararCandidatos(candidato,mejor) < 0
+        ) {
+          mejor = candidato;
+        }
+      }
+
+      procesados++;
+
+      if (procesados % bloque === 0) {
+        mensaje(
+          "estadoEquipos",
+          "Buscando equipos... " +
+          Math.round(
+            procesados / totalIntentos * 100
+          ) + "%"
+        );
+
+        await permitirActualizarPantalla();
+      }
+    }
+  }
+
+  if (!mejor) {
+    throw Error(
+      "No se ha encontrado una combinación válida."
+    );
+  }
+
+  if (versionSeleccion !== versionInicial) {
+    throw Error(
+      "La selección ha cambiado. Genera los equipos de nuevo."
+    );
+  }
+
+  ultimaCombinacion = mejor.clave;
+
+  return mejor;
+}
+
+// ======================================
+// ORDEN DE LOS JUGADORES
+// ======================================
+
+function ordenPuesto(puesto) {
+  const orden = {
+    POR:0,
+    CT:1,
+    LAT:2,
+    DEF:2,
+    CC:3,
+    EX:4,
+    DC:5
+  };
+
+  return orden[puesto] ?? 6;
+}
+
+function jugadoresOrdenados(equipo,alineacion) {
+  const lista = [];
+
+  const portero = equipo.find(esPortero);
+
+  if (portero)
+    lista.push(portero);
+
+  const asignaciones =
+    [...alineacion.asignaciones]
+      .sort((a,b)=>{
+        const x = ordenPuesto(a.puesto[2]);
+        const y = ordenPuesto(b.puesto[2]);
+
+        if (x !== y) return x-y;
+
+        return a.puesto[0]-b.puesto[0];
+      });
+
+  for (const a of asignaciones)
+    lista.push(a.jugador);
+
+  return lista;
+}
+
+// ======================================
+// NOMBRE DE LA FORMACIÓN
+// ======================================
+
+function nombreFormacion(equipo,alineacion) {
+  const nombre = alineacion.esquema.nombre;
+
+  return equipo.some(esPortero)
+    ? "1-" + nombre
+    : nombre;
+}
+
+// ======================================
+// ANÁLISIS TÁCTICO
+// ======================================
+
+function analizarAlineacion(alineacion) {
+  const incompatibilidades = [];
+  const secundarias = [];
+
+  for (const a of alineacion.asignaciones) {
+    const nivel = nivelTactico(
+      a.jugador,
+      a.puesto[2]
+    );
+
+    const detalle = {
+      jugador:a.jugador,
+      puesto:a.puesto[2],
+      nombrePuesto:nombrePuesto(a.puesto[2]),
+      nivel
+    };
+
+    if (nivel === 2)
+      incompatibilidades.push(detalle);
+
+    if (nivel === 1)
+      secundarias.push(detalle);
+  }
+
+  return {
+    incompatibilidades,
+    secundarias,
+    numeroIncompatibilidades:
+      incompatibilidades.length,
+    numeroSecundarias:
+      secundarias.length
+  };
+}
+
+// ======================================
+// MARCADORES
+// ======================================
+
+function crearMarcador(j,x,y) {
+  const div = document.createElement("div");
+
+  div.className = "marcadorJugador";
+  div.style.left = x + "%";
+  div.style.top = y + "%";
+
+  const ficha = document.createElement("div");
+  ficha.className = "fichaJugador";
+  ficha.textContent = "";
+
+  const etiqueta = document.createElement("div");
+  etiqueta.className = "etiquetaJugador";
+  etiqueta.textContent = j.nombre;
+
+  div.append(ficha,etiqueta);
+
+  return div;
+}
+
+// ======================================
+// RESUMEN TÁCTICO
+// ======================================
+
+function crearResumenTactico(alineacion) {
+  const analisis =
+    analizarAlineacion(alineacion);
+
+  const caja = document.createElement("div");
+  caja.className = "resumenTactico";
+
+  const titulo = document.createElement("h4");
+  titulo.textContent = "Resumen táctico";
+  caja.appendChild(titulo);
+
+  const pIncompatibles =
+    document.createElement("p");
+
+  pIncompatibles.textContent =
+    "Incompatibilidades: " +
+    analisis.numeroIncompatibilidades;
+
+  pIncompatibles.className =
+    analisis.numeroIncompatibilidades > 0
+      ? "estadoAdvertencia"
+      : "estadoCorrecto";
+
+  caja.appendChild(pIncompatibles);
+
+  const pSecundarias =
+    document.createElement("p");
+
+  pSecundarias.textContent =
+    "Posiciones secundarias utilizadas: " +
+    analisis.numeroSecundarias;
+
+  caja.appendChild(pSecundarias);
+
+  if (analisis.numeroIncompatibilidades > 0) {
+    const aviso = document.createElement("div");
+    aviso.className = "avisoIncompatibilidad";
+
+    const encabezado =
+      document.createElement("strong");
+
+    encabezado.textContent =
+      "⚠️ Incompatibilidades detectadas";
+
+    aviso.appendChild(encabezado);
+
+    const lista = document.createElement("ul");
+
+    for (const item of analisis.incompatibilidades) {
+      const li = document.createElement("li");
+
+      li.textContent =
+        item.jugador.nombre +
+        " está colocado como " +
+        item.nombrePuesto +
+        ", fuera de sus posiciones principales y secundarias.";
+
+      lista.appendChild(li);
+    }
+
+    aviso.appendChild(lista);
+    caja.appendChild(aviso);
+
+  } else {
+    const correcto = document.createElement("p");
+
+    correcto.className = "estadoCorrecto";
+
+    correcto.textContent =
+      "✓ Ningún jugador está colocado en una posición incompatible.";
+
+    caja.appendChild(correcto);
+  }
+
+  if (analisis.numeroSecundarias > 0) {
+    const aviso = document.createElement("div");
+    aviso.className = "avisoSecundaria";
+
+    const encabezado =
+      document.createElement("strong");
+
+    encabezado.textContent =
+      "Posiciones secundarias utilizadas";
+
+    aviso.appendChild(encabezado);
+
+    const lista = document.createElement("ul");
+
+    for (const item of analisis.secundarias) {
+      const li = document.createElement("li");
+
+      li.textContent =
+        item.jugador.nombre +
+        " juega como " +
+        item.nombrePuesto +
+        ".";
+
+      lista.appendChild(li);
+    }
+
+    aviso.appendChild(lista);
+    caja.appendChild(aviso);
+  }
+
+  return caja;
+}
+
+// ======================================
+// CREAR PIZARRA
+// ======================================
+
+function crearPizarra(equipo,alineacion,nombre,clase) {
+  const caja = document.createElement("div");
+  caja.className = "pizarraEquipo " + clase;
+
+  const titulo = document.createElement("h3");
+  titulo.textContent = nombre;
+
+  const formacion = document.createElement("div");
+  formacion.className = "nombreFormacion";
+
+  formacion.textContent =
+    "Formación " +
+    nombreFormacion(equipo,alineacion);
+
+  const campo = document.createElement("div");
+  campo.className = "campoFutbol";
+
+  const lineas = document.createElement("div");
+  lineas.className = "lineasCampo";
+
+  const central = document.createElement("div");
+  central.className = "lineaCentral";
+
+  const circulo = document.createElement("div");
+  circulo.className = "circuloCentral";
+
+  const superior = document.createElement("div");
+  superior.className = "areaSuperior";
+
+  const inferior = document.createElement("div");
+  inferior.className = "areaInferior";
+
+  lineas.append(
+    central,
+    circulo,
+    superior,
+    inferior
+  );
+
+  campo.appendChild(lineas);
+
+  for (const asignacion of alineacion.asignaciones) {
+    const [x,y] = asignacion.puesto;
+
+    campo.appendChild(
+      crearMarcador(
+        asignacion.jugador,
+        x,
+        y
+      )
+    );
+  }
+
+  const portero = equipo.find(esPortero);
+
+  if (portero) {
+    campo.appendChild(
+      crearMarcador(portero,50,94)
+    );
+  }
+
+  const resumen =
+    crearResumenTactico(alineacion);
+
+  caja.append(
+    titulo,
+    formacion,
+    campo,
+    resumen
+  );
+
+  return caja;
+}
+
+// ======================================
+// COMPARATIVA
+// ======================================
+
+function crearComparativa(resultado) {
+  const zona = $("comparativaEquipos");
+  zona.replaceChildren();
+
+  const titulo = document.createElement("h3");
+  titulo.textContent =
+    "Comparativa de características";
+
+  const nota = document.createElement("p");
+  nota.className = "muted";
+
+  nota.textContent =
+    "Medias de jugadores de campo. " +
+    "Los porteros están excluidos. " +
+    "Los invitados y las notas ausentes " +
+    "se consideran neutrales (5,5) " +
+    "para calcular el equilibrio.";
+
+  const contenedor =
+    document.createElement("div");
+
+  contenedor.className = "tabla";
+
+  const tabla = document.createElement("table");
+
+  const thead = document.createElement("thead");
+  const tr = document.createElement("tr");
+
+  for (const texto of [
+    "Característica",
+    "Equipo Rojo",
+    "Equipo Blanco"
+  ]) {
+    const th = document.createElement("th");
+    th.textContent = texto;
+    tr.appendChild(th);
+  }
+
+  tr.children[1].className = "cabeceraRojo";
+  tr.children[2].className = "cabeceraBlanco";
+
+  thead.appendChild(tr);
+  tabla.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+
+  for (const [campo,nombre] of CARACTERISTICAS) {
+    const fila = document.createElement("tr");
+
+    const rojo =
+      mediaEquipo(resultado.rojo,campo);
+
+    const blanco =
+      mediaEquipo(resultado.blanco,campo);
+
+    for (const valor of [
+      nombre,
+      numero(rojo),
+      numero(blanco)
+    ]) {
+      const td = document.createElement("td");
+      td.textContent = valor;
+      fila.appendChild(td);
+    }
+
+    tbody.appendChild(fila);
+  }
+
+  const filaGlobal = document.createElement("tr");
+  filaGlobal.className = "filaGlobal";
+
+  for (const valor of [
+    "Global",
+    numero(globalEquipo(resultado.rojo)),
+    numero(globalEquipo(resultado.blanco))
+  ]) {
+    const td = document.createElement("td");
+    td.textContent = valor;
+    filaGlobal.appendChild(td);
+  }
+
+  tbody.appendChild(filaGlobal);
+
+  tabla.appendChild(tbody);
+  contenedor.appendChild(tabla);
+
+  zona.append(titulo,nota,contenedor);
+  zona.classList.remove("oculto");
+}
+
+// ======================================
+// RESUMEN GENERAL
+// ======================================
+
+function mostrarResumenGeneral(resultado) {
+  const zona = $("resumenGeneralTactico");
+  zona.replaceChildren();
+
+  const rojo =
+    analizarAlineacion(resultado.alineacionRojo);
+
+  const blanco =
+    analizarAlineacion(resultado.alineacionBlanco);
+
+  const totalIncompatibilidades =
+    rojo.numeroIncompatibilidades +
+    blanco.numeroIncompatibilidades;
+
+  const totalSecundarias =
+    rojo.numeroSecundarias +
+    blanco.numeroSecundarias;
+
+  const titulo = document.createElement("strong");
+  titulo.textContent =
+    "Resumen táctico de los dos equipos";
+
+  zona.appendChild(titulo);
+
+  const p1 = document.createElement("p");
+
+  p1.textContent =
+    "Incompatibilidades totales: " +
+    totalIncompatibilidades;
+
+  p1.className =
+    totalIncompatibilidades > 0
+      ? "estadoAdvertencia"
+      : "estadoCorrecto";
+
+  zona.appendChild(p1);
+
+  const p2 = document.createElement("p");
+
+  p2.textContent =
+    "Posiciones secundarias utilizadas: " +
+    totalSecundarias;
+
+  zona.appendChild(p2);
+
+  const estado = document.createElement("p");
+
+  if (totalIncompatibilidades > 0) {
+    estado.className = "estadoAdvertencia";
+
+    estado.textContent =
+      "⚠️ Hay jugadores fuera de sus posiciones admitidas. " +
+      "Consulta el detalle debajo de cada pizarra.";
+  } else {
+    estado.className = "estadoCorrecto";
+
+    estado.textContent =
+      "✓ Ambos equipos están libres de incompatibilidades tácticas.";
+  }
+
+  zona.appendChild(estado);
+  zona.classList.remove("oculto");
+}
+
+// ======================================
+// MOSTRAR EQUIPOS
+// ======================================
+
+function mostrarEquipos(resultado) {
+  const zona = $("pizarras");
+  zona.replaceChildren();
+
+  zona.appendChild(
+    crearPizarra(
+      resultado.rojo,
+      resultado.alineacionRojo,
+      "EQUIPO ROJO",
+      "pizarraRoja"
+    )
+  );
+
+  zona.appendChild(
+    crearPizarra(
+      resultado.blanco,
+      resultado.alineacionBlanco,
+      "EQUIPO BLANCO",
+      "pizarraBlanca"
+    )
+  );
+
+  $("zonaPizarras").classList.remove("oculto");
+
+  crearComparativa(resultado);
+  mostrarResumenGeneral(resultado);
+
+  const n = resultado.rojo.length;
+
+  const porterosRojo =
+    resultado.rojo.filter(esPortero).length;
+
+  const porterosBlanco =
+    resultado.blanco.filter(esPortero).length;
+
+  mensaje(
+    "estadoEquipos",
+    "Equipos generados: " +
+    n + " contra " + n +
+    ". Porteros: Rojo " +
+    porterosRojo +
+    ", Blanco " +
+    porterosBlanco + "."
+  );
+}
+
+// ======================================
+// LIMPIAR EQUIPOS
+// ======================================
+
+function limpiarEquipos() {
+  equiposActuales = null;
+
+  $("pizarras").replaceChildren();
+  $("zonaPizarras").classList.add("oculto");
+
+  $("comparativaEquipos").replaceChildren();
+  $("comparativaEquipos").classList.add("oculto");
+
+  $("resumenGeneralTactico").replaceChildren();
+  $("resumenGeneralTactico").classList.add("oculto");
+
+  mensaje("estadoEquipos","");
+}
+
+// ======================================
+// BOTÓN GENERAR
+// ======================================
+
+$("generar").addEventListener("click",async()=>{
+  if (generacionEnCurso) return;
+
+  const boton = $("generar");
+  generacionEnCurso = true;
+  boton.disabled = true;
+
+  try {
+    const lista = seleccionados();
+
+    if (![14,16,18].includes(lista.length)) {
+      throw Error(
+        "Debes seleccionar exactamente 14, 16 o 18 asistentes."
+      );
+    }
+
+    const porteros = lista.filter(esPortero);
+
+    if (porteros.length > 2) {
+      throw Error(
+        "No puedes seleccionar más de dos porteros."
+      );
+    }
+
+    const nombres = lista.map(j=>
+      normalizar(j.nombre)
+    );
+
+    if (new Set(nombres).size !== nombres.length) {
+      throw Error(
+        "Hay nombres repetidos entre los seleccionados."
+      );
+    }
+
+    const versionInicial = versionSeleccion;
+
+    mensaje(
+      "estadoEquipos",
+      "Buscando la mejor combinación..."
+    );
+
+    await permitirActualizarPantalla();
+
+    const resultado = await generarEquipos(
+      lista,
+      versionInicial
+    );
+
+    if (versionInicial !== versionSeleccion) {
+      throw Error(
+        "La selección ha cambiado. Genera los equipos de nuevo."
+      );
+    }
+
+    equiposActuales = resultado;
+    mostrarEquipos(resultado);
+
+  } catch(e) {
+    mensaje(
+      "estadoEquipos",
+      e.message,
+      true
+    );
+
+  } finally {
+    generacionEnCurso = false;
+    boton.disabled = false;
+  }
+});
+
+// ======================================
+// COPIAR EQUIPOS
+// ======================================
+
+function textoEquipo(nombre,equipo,alineacion) {
+  const ordenados =
+    jugadoresOrdenados(equipo,alineacion);
+
+  const lineas = [
+    nombre,
+    "Formación: " +
+      nombreFormacion(equipo,alineacion),
+    ""
+  ];
+
+  for (const j of ordenados)
+    lineas.push(j.nombre);
+
+  return lineas.join("\n");
+}
+
+$("copiar").addEventListener("click",async()=>{
+  if (!equiposActuales) {
+    mensaje(
+      "estadoEquipos",
+      "Primero debes generar los equipos.",
+      true
+    );
+    return;
+  }
+
+  const r = equiposActuales;
+
+  const texto = [
+    "⚽ EQUIPOS MÍTICOS PACHANGUEROS",
+    "",
+    textoEquipo(
+      "🔴 EQUIPO ROJO",
+      r.rojo,
+      r.alineacionRojo
+    ),
+    "",
+    textoEquipo(
+      "⚪ EQUIPO BLANCO",
+      r.blanco,
+      r.alineacionBlanco
+    )
+  ].join("\n");
+
+  try {
+    await navigator.clipboard.writeText(texto);
+
+    mensaje(
+      "estadoEquipos",
+      "Equipos copiados correctamente."
+    );
+
+  } catch(e) {
+    const area = document.createElement("textarea");
+
+    area.value = texto;
+    area.style.position = "absolute";
+    area.style.left = "-9999px";
+
+    document.body.appendChild(area);
+    area.select();
+
+    const copiado = document.execCommand("copy");
+
+    area.remove();
+
+    mensaje(
+      "estadoEquipos",
+      copiado
+        ? "Equipos copiados correctamente."
+        : "No se pudieron copiar los equipos.",
+      !copiado
+    );
+  }
+});
+
+</script>
+</body>
+</html>
