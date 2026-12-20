@@ -870,32 +870,83 @@ $("salir").addEventListener("click",()=>{
 // ======================================
 // FORMACIONES
 // ======================================
+//
+// 6 JUGADORES:
+// Siempre 2-3-1.
+//
+// 7 JUGADORES:
+// Formación habitual 3-3-1.
+//
+// Se incorpora 2-4-1 como alternativa
+// exclusivamente cuando permita
+// reducir incompatibilidades.
+//
+// 8 JUGADORES:
+// Se mantienen 3-3-2 y 3-4-1.
+//
+// ======================================
 
 const ESQUEMAS = {
-  6:[{
-    nombre:"2-3-1",
-    puestos:[
-      [30,77,"DEF"],
-      [70,77,"DEF"],
-      [20,49,"EX"],
-      [50,49,"CC"],
-      [80,49,"EX"],
-      [50,20,"DC"]
-    ]
-  }],
 
-  7:[{
-    nombre:"3-3-1",
-    puestos:[
-      [20,77,"LAT"],
-      [50,80,"CT"],
-      [80,77,"LAT"],
-      [20,49,"EX"],
-      [50,49,"CC"],
-      [80,49,"EX"],
-      [50,20,"DC"]
-    ]
-  }],
+  6:[
+    {
+      nombre:"2-3-1",
+      puestos:[
+        [30,77,"DEF"],
+        [70,77,"DEF"],
+        [20,49,"EX"],
+        [50,49,"CC"],
+        [80,49,"EX"],
+        [50,20,"DC"]
+      ]
+    }
+  ],
+
+  7:[
+    {
+      nombre:"3-3-1",
+      puestos:[
+        [20,77,"LAT"],
+        [50,80,"CT"],
+        [80,77,"LAT"],
+        [20,49,"EX"],
+        [50,49,"CC"],
+        [80,49,"EX"],
+        [50,20,"DC"]
+      ]
+    },
+
+    // ==================================
+    // NUEVA FORMACIÓN ALTERNATIVA
+    // ==================================
+    //
+    // 2 defensas:
+    // Aceptan centrales o laterales.
+    //
+    // 4 centrocampistas:
+    // 2 extremos y 2 medios.
+    //
+    // 1 delantero.
+    //
+    // Solo se utilizará cuando
+    // reduzca las incompatibilidades
+    // respecto a 3-3-1.
+    //
+    // ==================================
+
+    {
+      nombre:"2-4-1",
+      puestos:[
+        [30,77,"DEF"],
+        [70,77,"DEF"],
+        [15,49,"EX"],
+        [38,52,"CC"],
+        [62,52,"CC"],
+        [85,49,"EX"],
+        [50,20,"DC"]
+      ]
+    }
+  ],
 
   8:[
     {
@@ -911,6 +962,7 @@ const ESQUEMAS = {
         [65,22,"DC"]
       ]
     },
+
     {
       nombre:"3-4-1",
       puestos:[
@@ -938,7 +990,8 @@ const ESQUEMAS = {
 // CC y EX son puestos diferentes.
 // CT y LAT son puestos diferentes.
 //
-// En 2-3-1, DEF acepta CT o LAT.
+// En 2-3-1 y 2-4-1:
+// DEF acepta CT o LAT.
 //
 // Los invitados son flexibles.
 
@@ -963,7 +1016,7 @@ function nivelTactico(j,puesto) {
 }
 
 // ======================================
-// NUEVO CRITERIO DE ESPECIALIZACIÓN
+// CRITERIO DE ESPECIALIZACIÓN
 // ======================================
 
 // Este criterio solo interviene después
@@ -1002,10 +1055,6 @@ function costeEspecializacion(j,puesto) {
   // PRIORIDAD DEFENSIVA
   // ==================================
 
-  // Un central prioritario debe
-  // permanecer en defensa cuando
-  // exista una solución equivalente.
-
   if (principales.includes("CT")) {
 
     if (defensa) {
@@ -1019,14 +1068,6 @@ function costeEspecializacion(j,puesto) {
   // ==================================
   // DEFENSAS LATERALES
   // ==================================
-
-  // Un lateral puro tiene preferencia
-  // por permanecer en defensa.
-  //
-  // Si también puede jugar de extremo,
-  // se permite aprovechar esa
-  // versatilidad para mantener
-  // a un central en defensa.
 
   if (
     principales.includes("LAT") &&
@@ -1050,10 +1091,6 @@ function costeEspecializacion(j,puesto) {
   // MEDIOCAMPISTAS
   // ==================================
 
-  // Favorecer el centro del campo
-  // para jugadores cuya posición
-  // principal incluye CC.
-
   if (principales.includes("CC")) {
 
     if (puesto === "CC") {
@@ -1065,9 +1102,6 @@ function costeEspecializacion(j,puesto) {
   // ==================================
   // EXTREMOS
   // ==================================
-
-  // Favorecer la posición de extremo
-  // cuando es la única principal.
 
   if (
     principales.includes("EX") &&
@@ -1262,11 +1296,108 @@ function asignacionTactica(equipo,esquema) {
 // ======================================
 // ELEGIR MEJOR FORMACIÓN
 // ======================================
+//
+// NUEVA LÓGICA PARA 7 JUGADORES:
+//
+// 1. Calcular primero la 3-3-1.
+//
+// 2. Si no tiene incompatibilidades,
+//    conservarla directamente.
+//
+// 3. Si tiene incompatibilidades,
+//    calcular la alternativa 2-4-1.
+//
+// 4. Cambiar a 2-4-1 únicamente
+//    cuando reduzca incompatibilidades.
+//
+// 5. Si empatan en incompatibilidades,
+//    mantener siempre 3-3-1.
+//
+// Para 6 y 8 jugadores se conserva
+// el funcionamiento anterior.
+//
+// ======================================
 
 function mejorAlineacion(equipo) {
 
   const esquemas =
     ESQUEMAS[equipo.length] || [];
+
+  if (!esquemas.length) {
+    return null;
+  }
+
+  // ==================================
+  // EXCEPCIÓN PARA 7 JUGADORES
+  // ==================================
+
+  if (equipo.length === 7) {
+
+    const esquemaPrincipal =
+      esquemas.find(
+        e=>e.nombre==="3-3-1"
+      );
+
+    const esquemaAlternativo =
+      esquemas.find(
+        e=>e.nombre==="2-4-1"
+      );
+
+    // Primero calcular la formación
+    // habitual 3-3-1.
+
+    const principal = asignacionTactica(
+      equipo,
+      esquemaPrincipal
+    );
+
+    // Si todos los jugadores pueden
+    // ocupar una posición principal
+    // o secundaria, no se cambia
+    // la formación.
+
+    if (principal.incompatibles === 0) {
+      return principal;
+    }
+
+    // Solo se estudia la alternativa
+    // cuando existen incompatibilidades.
+
+    const alternativa = asignacionTactica(
+      equipo,
+      esquemaAlternativo
+    );
+
+    // El cambio debe reducir
+    // estrictamente las incompatibilidades.
+    //
+    // Ejemplos:
+    //
+    // 3-3-1: 2 incompatibles
+    // 2-4-1: 0 incompatibles
+    // Resultado: 2-4-1.
+    //
+    // 3-3-1: 1 incompatible
+    // 2-4-1: 1 incompatible
+    // Resultado: 3-3-1.
+    //
+    // 3-3-1: 0 incompatibles
+    // Resultado: 3-3-1.
+
+    if (
+      alternativa.incompatibles <
+      principal.incompatibles
+    ) {
+      return alternativa;
+    }
+
+    return principal;
+  }
+
+  // ==================================
+  // FUNCIONAMIENTO ORIGINAL
+  // PARA 6 Y 8 JUGADORES
+  // ==================================
 
   let mejor = null;
 
@@ -1456,7 +1587,7 @@ function generarEquipos(lista) {
   // MEJOR ESPECIALIZACIÓN TÁCTICA
   // ==================================
 
-  // Se utiliza el nuevo criterio
+  // Se utiliza el criterio
   // para favorecer distribuciones
   // más naturales.
   //
