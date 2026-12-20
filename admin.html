@@ -6,503 +6,139 @@
 <title>Equipos Míticos Pachangueros - Administración</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f7f4;color:#18382c}
+header{background:#08734f;color:white;text-align:center;padding:24px}
+header h1{margin:0;font-size:30px}
+main{max-width:1050px;margin:auto;padding:18px}
+.card{background:white;border:1px solid #d6e9dc;border-radius:14px;padding:20px;margin-bottom:18px}
+.oculto{display:none!important}
+input[type=email],input[type=password],input[type=text]{padding:12px;border:1px solid #b9d1c3;border-radius:8px;font-size:15px}
+input[type=email],input[type=password]{width:100%;margin-bottom:12px}
+button{background:#087c56;color:white;border:0;border-radius:8px;padding:12px 16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.secundario{background:#45665a}
+.error{color:#b42318}
+.muted{color:#66786d;line-height:1.5}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}
+.tabla{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px;border-bottom:1px solid #e0e9e2;text-align:left}
+th{background:#e8f4ed}
+.filaJugador,.filaInvitado{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #e5eee7}
+.filaJugador input[type=checkbox],.filaInvitado input[type=checkbox]{width:20px;height:20px;flex-shrink:0}
+.filaJugador span,.filaInvitado input[type=text]{flex:1;min-width:0}
+.zonaInvitados,.resumen,.comparativa{background:#e8f4ed;border-radius:12px;padding:18px;margin-top:18px}
+.equipos,.pizarras{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.equipo,.pizarraEquipo{background:white;border:1px solid #d6e9dc;border-radius:14px;padding:18px;min-width:0}
+.equipoRojo h3,.pizarraRoja h3,.cabeceraRojo{color:#dc2626}
+.equipoBlanco h3,.pizarraBlanca h3,.cabeceraBlanco{color:#111}
+.equipo ol{padding-left:25px}
+.equipo li{padding:7px 0;border-bottom:1px solid #e0e9e2}
+.circuloEquipo{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px}
+.circuloRojo{background:#dc2626}
+.circuloBlanco{background:white;border:1px solid #777}
+.comparativa th:not(:first-child),.comparativa td:not(:first-child){text-align:center}
+.filaGlobal{background:#dcefe3;font-weight:bold}
+.pizarraEquipo{text-align:center}
+.campoFutbol{
+position:relative;width:100%;aspect-ratio:.76;overflow:hidden;
+border:3px solid white;border-radius:5px;
+background:repeating-linear-gradient(to bottom,#258b4c 0%,#258b4c 12.5%,#218047 12.5%,#218047 25%);
 }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f2f7f4;
-  color: #18382c;
-}
-
-header {
-  background: #08734f;
-  color: white;
-  text-align: center;
-  padding: 24px;
-}
-
-main {
-  max-width: 1050px;
-  margin: auto;
-  padding: 18px;
-}
-
-.card,
-.pizarraEquipo {
-  background: white;
-  border: 1px solid #d6e9dc;
-  border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 18px;
-}
-
-.oculto {
-  display: none !important;
-}
-
-input[type=email],
-input[type=password],
-input[type=text] {
-  padding: 12px;
-  border: 1px solid #b9d1c3;
-  border-radius: 8px;
-  font-size: 15px;
-}
-
-input[type=email],
-input[type=password] {
-  width: 100%;
-  margin-bottom: 12px;
-}
-
-button {
-  background: #087c56;
-  color: white;
-  border: 0;
-  border-radius: 8px;
-  padding: 12px 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.5;
-}
-
-.secundario {
-  background: #45665a;
-}
-
-.error {
-  color: #b42318;
-}
-
-.muted,
-.notaPizarra {
-  color: #66786d;
-  line-height: 1.5;
-}
-
-.acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 15px 0;
-}
-
-.tabla {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-th,
-td {
-  padding: 10px;
-  border-bottom: 1px solid #e0e9e2;
-  text-align: left;
-}
-
-th {
-  background: #e8f4ed;
-}
-
-.filaJugador,
-.filaInvitado {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  border-bottom: 1px solid #e5eee7;
-}
-
-.filaJugador input,
-.filaInvitado input[type=checkbox] {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.filaJugador span,
-.filaInvitado input[type=text] {
-  flex: 1;
-  min-width: 0;
-}
-
-.zonaInvitados,
-.resumen,
-.comparativa {
-  background: #e8f4ed;
-  border-radius: 12px;
-  padding: 18px;
-  margin-top: 18px;
-}
-
-.pizarras {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.pizarraEquipo {
-  min-width: 0;
-  text-align: center;
-}
-
-.pizarraRoja h3,
-.cabeceraRojo {
-  color: #dc2626;
-}
-
-.pizarraBlanca h3,
-.cabeceraBlanco {
-  color: #111;
-}
-
-.cabeceraRojo,
-.cabeceraBlanco {
-  background: white;
-}
-
-.circuloEquipo {
-  display: inline-block;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  margin-right: 6px;
-}
-
-.circuloRojo {
-  background: #dc2626;
-}
-
-.circuloBlanco {
-  background: white;
-  border: 1px solid #777;
-}
-
-.campoFutbol {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 0.76;
-  overflow: hidden;
-  border: 3px solid white;
-  border-radius: 5px;
-  background: repeating-linear-gradient(
-    to bottom,
-    #258b4c 0%,
-    #258b4c 12.5%,
-    #218047 12.5%,
-    #218047 25%
-  );
-}
-
-.lineasCampo {
-  position: absolute;
-  inset: 4%;
-  border: 2px solid #ffffffb8;
-}
-
-.lineaCentral {
-  position: absolute;
-  top: 50%;
-  width: 100%;
-  border-top: 2px solid #ffffffb8;
-}
-
-.circuloCentral {
-  position: absolute;
-  width: 26%;
-  aspect-ratio: 1;
-  border: 2px solid #ffffffb8;
-  border-radius: 50%;
-  left: 37%;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.areaSuperior,
-.areaInferior {
-  position: absolute;
-  left: 24%;
-  width: 52%;
-  height: 15%;
-  border: 2px solid #ffffffb8;
-}
-
-.areaSuperior {
-  top: 0;
-  border-top: 0;
-}
-
-.areaInferior {
-  bottom: 0;
-  border-bottom: 0;
-}
-
-.areaPequenaSuperior,
-.areaPequenaInferior {
-  position: absolute;
-  left: 36%;
-  width: 28%;
-  height: 6%;
-  border: 2px solid #ffffffb8;
-}
-
-.areaPequenaSuperior {
-  top: 0;
-  border-top: 0;
-}
-
-.areaPequenaInferior {
-  bottom: 0;
-  border-bottom: 0;
-}
-
-.marcadorJugador {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 30%;
-  max-width: 130px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  z-index: 2;
-}
-
-.fichaJugador {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  box-shadow: 0 2px 5px #0004;
-}
-
-.pizarraRoja .fichaJugador {
-  background: #dc2626;
-  border: 2px solid white;
-}
-
-.pizarraBlanca .fichaJugador {
-  background: white;
-  border: 2px solid #333;
-}
-
-.etiquetaJugador {
-  background: #123d2fe8;
-  color: white;
-  border-radius: 5px;
-  padding: 4px;
-  font-size: 11px;
-  font-weight: bold;
-  width: 100%;
-  overflow-wrap: anywhere;
-  margin-top: 4px;
-}
-
-.notaPizarra {
-  font-size: 12px;
-}
-
-.mejor {
-  color: #08734f;
-  font-weight: bold;
-}
-
-.filaGlobal {
-  background: #dcefe3;
-  font-weight: bold;
-}
-
-@media(max-width: 750px) {
-  .pizarras {
-    grid-template-columns: 1fr;
-  }
-
-  .campoFutbol {
-    max-width: 480px;
-    margin: auto;
-  }
-
-  .comparativa th,
-  .comparativa td {
-    padding: 8px;
-    font-size: 12px;
-  }
-}
-
-@media(max-width: 380px) {
-  .card {
-    padding: 12px;
-  }
-
-  .etiquetaJugador {
-    font-size: 10px;
-  }
+.lineasCampo{position:absolute;inset:4%;border:2px solid #ffffffb8;pointer-events:none}
+.lineaCentral{position:absolute;left:0;right:0;top:50%;border-top:2px solid #ffffffb8}
+.circuloCentral{position:absolute;width:26%;aspect-ratio:1;border:2px solid #ffffffb8;border-radius:50%;left:37%;top:50%;transform:translateY(-50%)}
+.areaSuperior,.areaInferior{position:absolute;left:24%;width:52%;height:15%;border:2px solid #ffffffb8}
+.areaSuperior{top:0;border-top:0}
+.areaInferior{bottom:0;border-bottom:0}
+.marcadorJugador{position:absolute;transform:translate(-50%,-50%);width:31%;max-width:130px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px}
+.fichaJugador{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;box-shadow:0 2px 5px #0005}
+.pizarraRoja .fichaJugador{background:#dc2626;color:white;border:2px solid white}
+.pizarraBlanca .fichaJugador{background:white;color:#111;border:2px solid #333}
+.etiquetaJugador{background:#123d2fe8;color:white;border-radius:5px;padding:4px 5px;font-size:11px;font-weight:bold;line-height:1.2;width:100%;overflow-wrap:anywhere}
+.notaPizarra{font-size:12px;color:#66786d;line-height:1.5}
+.nombreFormacion{font-weight:bold;color:#45665a;margin-bottom:12px}
+@media(max-width:750px){
+.equipos,.pizarras{grid-template-columns:1fr}
+.campoFutbol{max-width:480px;margin:auto}
 }
 </style>
 </head>
 
 <body>
-
 <header>
-  <h1>⚽ Equipos Míticos Pachangueros</h1>
-  <p>Panel de administración</p>
+<h1>⚽ Equipos Míticos Pachangueros</h1>
+<p>Panel de administración</p>
 </header>
 
 <main>
-
 <section id="login" class="card">
-  <h2>🔐 Acceso administrador</h2>
-
-  <form id="formLogin">
-    <input
-      id="email"
-      type="email"
-      placeholder="Correo electrónico"
-      autocomplete="username"
-      required
-    >
-
-    <input
-      id="password"
-      type="password"
-      placeholder="Contraseña"
-      autocomplete="current-password"
-      required
-    >
-
-    <button type="submit">Entrar</button>
-  </form>
-
-  <p id="estadoLogin" role="status"></p>
+<h2>🔐 Acceso administrador</h2>
+<form id="formLogin">
+<input id="email" type="email" placeholder="Correo electrónico" autocomplete="username" required>
+<input id="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+<button type="submit">Entrar</button>
+</form>
+<p id="estadoLogin" role="status"></p>
 </section>
 
 <div id="panel" class="oculto">
 
 <section class="card">
-  <h2>📊 Resumen de votaciones</h2>
-
-  <div class="resumen">
-    <p id="totalJugadores"></p>
-    <p id="totalSesiones"></p>
-  </div>
-
-  <div class="acciones">
-    <button id="actualizar" type="button">
-      Actualizar resultados
-    </button>
-
-    <button id="salir" class="secundario" type="button">
-      Cerrar sesión
-    </button>
-  </div>
+<h2>📊 Resumen de votaciones</h2>
+<div class="resumen">
+<p id="totalJugadores"></p>
+<p id="totalSesiones"></p>
+</div>
+<div class="acciones">
+<button id="actualizar" type="button">Actualizar resultados</button>
+<button id="salir" class="secundario" type="button">Cerrar sesión</button>
+</div>
 </section>
 
 <section class="card">
-  <h2>📈 Puntuaciones medias</h2>
-
-  <p class="muted">
-    Ranking por puntuación global obtenido de Supabase.
-  </p>
-
-  <div class="tabla">
-    <table>
-      <thead>
-        <tr>
-          <th>N.º</th>
-          <th>Jugador</th>
-          <th>Global</th>
-          <th>Votos</th>
-        </tr>
-      </thead>
-      <tbody id="tablaResultados"></tbody>
-    </table>
-  </div>
+<h2>📈 Puntuaciones medias</h2>
+<p class="muted">Resultados obtenidos de las votaciones guardadas en Supabase.</p>
+<div class="tabla">
+<table>
+<thead><tr><th>Jugador</th><th>Posición</th><th>Global</th><th>Votos</th></tr></thead>
+<tbody id="tablaResultados"></tbody>
+</table>
+</div>
 </section>
 
 <section class="card">
-  <h2>✅ Jugadores disponibles</h2>
-
-  <p class="muted">
-    Selecciona 12, 14 o 16 jugadores de campo,
-    incluyendo invitados.
-    Los porteros no participan.
-  </p>
-
-  <div class="acciones">
-    <button id="todos" type="button">
-      Seleccionar todos
-    </button>
-
-    <button id="ninguno" class="secundario" type="button">
-      Deseleccionar todos
-    </button>
-  </div>
-
-  <div id="listaJugadores"></div>
-
-  <div class="zonaInvitados">
-    <h3>⚽ Jugadores invitados</h3>
-
-    <p class="muted">
-      Introduce su nombre y marca la casilla.
-      No tienen puntuaciones ni posiciones declaradas.
-    </p>
-
-    <div id="listaInvitados"></div>
-  </div>
-
-  <h3 id="contador"></h3>
+<h2>✅ Jugadores disponibles</h2>
+<p class="muted">Selecciona exactamente 12, 14 o 16 jugadores de campo, incluyendo invitados. Los porteros no participan.</p>
+<div class="acciones">
+<button id="todos" type="button">Seleccionar todos</button>
+<button id="ninguno" class="secundario" type="button">Deseleccionar todos</button>
+</div>
+<div id="listaJugadores"></div>
+<div class="zonaInvitados">
+<h3>Jugadores invitados</h3>
+<p class="muted">Puedes incluir hasta cuatro invitados sin puntuaciones.</p>
+<div id="listaInvitados"></div>
+</div>
+<h3 id="contador"></h3>
 </section>
 
 <section class="card">
-  <h2>⚽ Generador de equipos</h2>
+<h2>⚽ Generador de equipos</h2>
+<p class="muted">El generador prioriza las posiciones y busca equilibrar las ocho características de ambos equipos.</p>
+<div class="acciones">
+<button id="generar" type="button">Generar equipos</button>
+<button id="copiar" class="secundario" type="button">Copiar equipos</button>
+</div>
+<p id="estadoEquipos" role="status"></p>
+<div id="resultadoEquipos" class="equipos"></div>
+<div id="comparativaEquipos" class="comparativa oculto"></div>
+</section>
 
-  <p class="muted">
-    6 contra 6: 2-3-1.<br>
-    7 contra 7: 3-3-1.<br>
-    8 contra 8: 3-3-2 o 3-4-1.
-    <br><br>
-    Primero se evitan posiciones incompatibles,
-    después se priorizan las habituales
-    y finalmente se equilibran las puntuaciones.
-  </p>
-
-  <div class="acciones">
-    <button id="generar" type="button">
-      Generar equipos
-    </button>
-
-    <button id="copiar" class="secundario" type="button">
-      Copiar equipos
-    </button>
-  </div>
-
-  <p id="estadoEquipos" role="status"></p>
-
-  <div id="zonaPizarras" class="oculto">
-    <h2>⚽ Pizarras tácticas</h2>
-
-    <p class="muted">
-      Vista desde arriba.
-      Ataque hacia la parte superior.
-    </p>
-
-    <div id="pizarras" class="pizarras"></div>
-  </div>
-
-  <div
-    id="comparativaEquipos"
-    class="comparativa oculto"
-  ></div>
+<section id="zonaPizarras" class="card oculto">
+<h2>⚽ Pizarras tácticas</h2>
+<div id="pizarras" class="pizarras"></div>
 </section>
 
 </div>
@@ -511,1636 +147,581 @@ th {
 <script>
 "use strict";
 
-// ======================================
-// CONFIGURACION SUPABASE
-// ======================================
+// CONFIGURACIÓN SUPABASE
+const URL_SUPABASE="https://cjldyqsxplvedvtggwmc.supabase.co";
+const KEY="sb_publishable_El-pz7EO6sgmzC1myqVldg_NJePT19G";
+const FUNCION=URL_SUPABASE+"/functions/v1/admin-resultados";
 
-const URL_SUPABASE =
-  "https://cjldyqsxplvedvtggwmc.supabase.co";
+const $=id=>document.getElementById(id);
+let accessToken="";
+let jugadores=[];
+let equiposActuales=null;
 
-const KEY =
-  "sb_publishable_El-pz7EO6sgmzC1myqVldg_NJePT19G";
-
-const FUNCION =
-  URL_SUPABASE + "/functions/v1/admin-resultados";
-
-const $ = id => document.getElementById(id);
-
-let accessToken = "";
-let jugadores = [];
-let equiposActuales = null;
-
-// ======================================
-// CARACTERISTICAS
-// ======================================
-
-const CARACTERISTICAS = [
-  ["ataque", "Ataque"],
-  ["defensa", "Defensa"],
-  ["tecnica", "Técnica"],
-  ["pase_vision", "Pase/visión de juego"],
-  ["colocacion_inteligencia", "Colocación/inteligencia"],
-  ["resistencia", "Resistencia física"],
-  ["velocidad", "Velocidad"],
-  ["intensidad", "Empaque/Intensidad"]
+const CARACTERISTICAS=[
+["ataque","Ataque"],
+["defensa","Defensa"],
+["tecnica","Técnica"],
+["pase_vision","Pase/Visión de juego"],
+["colocacion_inteligencia","Colocación/Inteligencia"],
+["resistencia","Resistencia física"],
+["velocidad","Velocidad"],
+["intensidad","Empaque/Intensidad"]
 ];
 
-// ======================================
 // POSICIONES DEFINITIVAS
-// ======================================
+// CT: Central, LAT: Lateral, CC: Medio, EX: Extremo, DC: Delantero
+// p: prioritarias equivalentes; s: secundarias
 
-// P = Posiciones prioritarias equivalentes.
-// S = Posiciones secundarias.
-//
-// CT = Defensa central
-// LAT = Defensa lateral
-// CC = Medio
-// EX = Extremo
-// DC = Delantero
-
-const POSICIONES_JUGADORES = {
-  "ADRI": {
-    p: ["CT"],
-    s: ["CC"]
-  },
-  "ANDRES": {
-    p: ["CC", "EX"],
-    s: []
-  },
-  "BORJA": {
-    p: ["DC"],
-    s: []
-  },
-  "CHARLY": {
-    p: ["CC"],
-    s: []
-  },
-  "CHRISTIAN": {
-    p: ["CC", "EX"],
-    s: []
-  },
-  "CHUS": {
-    p: ["LAT"],
-    s: []
-  },
-  "COSTY": {
-    p: ["CT", "LAT"],
-    s: ["EX"]
-  },
-  "CUCHI": {
-    p: ["DC"],
-    s: ["EX"]
-  },
-  "DIMAS": {
-    p: ["CC"],
-    s: ["EX"]
-  },
-  "EDU": {
-    p: ["CT"],
-    s: ["CC"]
-  },
-  "FER": {
-    p: ["CT", "LAT"],
-    s: []
-  },
-  "GRIGORAS": {
-    p: ["LAT"],
-    s: ["CT"]
-  },
-  "HECTOR": {
-    p: ["CC", "EX"],
-    s: []
-  },
-  "HUGO (MEDIO)": {
-    p: ["CC", "EX"],
-    s: []
-  },
-  "IVAN": {
-    p: ["EX"],
-    s: ["LAT"]
-  },
-  "JOSUCU": {
-    p: ["LAT"],
-    s: ["EX"]
-  },
-  "JUANJO": {
-    p: ["DC"],
-    s: []
-  },
-  "JUANMA": {
-    p: ["CT", "LAT"],
-    s: []
-  },
-  "KILLER": {
-    p: ["DC"],
-    s: ["EX"]
-  },
-  "LUISMI": {
-    p: ["EX"],
-    s: ["DC"]
-  },
-  "MIKI": {
-    p: ["DC"],
-    s: []
-  },
-  "MORALES": {
-    p: ["CT", "LAT"],
-    s: []
-  },
-  "VALEIRO": {
-    p: ["EX"],
-    s: ["CC"]
-  },
-  "VITI": {
-    p: ["LAT"],
-    s: ["CT"]
-  },
-  "WILL": {
-    p: ["EX"],
-    s: ["LAT"]
-  }
+const POSICIONES_JUGADORES={
+"ADRI":{p:["CT"],s:["CC"]},
+"ANDRES":{p:["CC","EX"],s:[]},
+"BORJA":{p:["DC"],s:[]},
+"CHARLY":{p:["CC"],s:[]},
+"CHRISTIAN":{p:["CC","EX"],s:[]},
+"CHUS":{p:["LAT"],s:[]},
+"COSTY":{p:["CT","LAT"],s:["EX"]},
+"CUCHI":{p:["DC"],s:["EX"]},
+"DIMAS":{p:["CC"],s:["EX"]},
+"EDU":{p:["CT"],s:["CC"]},
+"FER":{p:["CT","LAT"],s:[]},
+"GRIGORAS":{p:["LAT"],s:["CT"]},
+"HECTOR":{p:["CC","EX"],s:[]},
+"HUGO (MEDIO)":{p:["CC","EX"],s:[]},
+"IVAN":{p:["EX"],s:["LAT"]},
+"JOSUCU":{p:["LAT"],s:["EX"]},
+"JUANJO":{p:["DC"],s:[]},
+"JUANMA":{p:["CT","LAT"],s:[]},
+"KILLER":{p:["DC"],s:["EX"]},
+"LUISMI":{p:["EX"],s:["DC"]},
+"MIKI":{p:["DC"],s:[]},
+"MORALES":{p:["CT","LAT"],s:[]},
+"VALEIRO":{p:["EX"],s:["CC"]},
+"VITI":{p:["LAT"],s:["CT"]},
+"WILL":{p:["EX"],s:["LAT"]}
 };
 
-// ======================================
-// NORMALIZAR TEXTO
-// ======================================
-
-function normalizar(t) {
-  return String(t ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .toUpperCase();
+function normalizar(t){
+return String(t??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase();
 }
 
-// ======================================
-// POSICIONES DE JUGADOR
-// ======================================
-
-function posicionesJugador(j) {
-  if (j.invitado) {
-    return { p: [], s: [] };
-  }
-
-  const nombre = normalizar(j.nombre);
-
-  if (POSICIONES_JUGADORES[nombre]) {
-    return POSICIONES_JUGADORES[nombre];
-  }
-
-  const p = new Set();
-
-  for (
-    const x of normalizar(j.posicion)
-      .split(/[\/,;|+]/)
-  ) {
-    if (
-      x.includes("CENTRAL") ||
-      x === "CT"
-    ) {
-      p.add("CT");
-    }
-
-    if (
-      x.includes("LATERAL") ||
-      x === "LAT"
-    ) {
-      p.add("LAT");
-    }
-
-    if (
-      x.includes("MEDIO") ||
-      x.includes("CENTROCAMPISTA") ||
-      x === "CC"
-    ) {
-      p.add("CC");
-    }
-
-    if (
-      x.includes("EXTREMO") ||
-      x === "EX"
-    ) {
-      p.add("EX");
-    }
-
-    if (
-      x.includes("DELANTERO") ||
-      x === "DC"
-    ) {
-      p.add("DC");
-    }
-
-    if (x.trim() === "DEFENSA") {
-      p.add("CT");
-      p.add("LAT");
-    }
-  }
-
-  return {
-    p: [...p],
-    s: []
-  };
+function posicionesJugador(j){
+if(j.invitado)return {p:[],s:[]};
+const n=normalizar(j.nombre);
+if(POSICIONES_JUGADORES[n])return POSICIONES_JUGADORES[n];
+const p=new Set();
+for(const x of normalizar(j.posicion).split(/[\/,;|+]/)){
+if(x.includes("CENTRAL")||x==="CT")p.add("CT");
+if(x.includes("LATERAL")||x==="LAT")p.add("LAT");
+if(x.includes("MEDIO")||x==="CC")p.add("CC");
+if(x.includes("EXTREMO")||x==="EX")p.add("EX");
+if(x.includes("DELANTERO")||x==="DC")p.add("DC");
+if(x==="DEFENSA"){p.add("CT");p.add("LAT");}
+}
+return {p:[...p],s:[]};
 }
 
-// ======================================
-// IDENTIFICAR PORTEROS
-// ======================================
-
-function esPortero(j) {
-  return [
-    "PORTERO",
-    "PORTERIA",
-    "ARQUERO",
-    "GUARDAMETA",
-    "POR",
-    "PT",
-    "GK"
-  ].includes(normalizar(j.posicion));
+function esPortero(j){
+return ["PORTERO","PORTERIA","ARQUERO","GUARDAMETA","POR","PT","GK"].includes(normalizar(j.posicion));
 }
 
-// ======================================
-// ORDEN TACTICO PARA COPIAR
-// ======================================
-
-function ordenVisual(j) {
-  if (j.invitado) return 5;
-
-  const p = posicionesJugador(j).p;
-
-  if (
-    p.includes("CT") ||
-    p.includes("LAT")
-  ) {
-    return 0;
-  }
-
-  if (p.includes("CC")) return 1;
-  if (p.includes("EX")) return 2;
-  if (p.includes("DC")) return 3;
-
-  return 4;
+function valorReal(v){
+if(v===null||v===undefined||v==="")return null;
+const n=Number(v);
+return Number.isFinite(n)?n:null;
 }
 
-function ordenarParaMostrar(l) {
-  return [...l].sort((a, b) =>
-    ordenVisual(a) - ordenVisual(b) ||
-    String(a.nombre).localeCompare(
-      String(b.nombre),
-      "es"
-    )
-  );
+function numero(v){
+const n=valorReal(v);
+return n===null?"-":n.toFixed(2);
 }
 
-// ======================================
-// VALORES NUMERICOS
-// ======================================
-
-function valorReal(v) {
-  if (
-    v === null ||
-    v === undefined ||
-    v === ""
-  ) {
-    return null;
-  }
-
-  const n = Number(v);
-
-  return Number.isFinite(n) ? n : null;
+function mensaje(id,texto,error=false){
+$(id).textContent=texto;
+$(id).classList.toggle("error",error);
 }
 
-function numero(v) {
-  const n = valorReal(v);
-
-  return n === null ? "-" : n.toFixed(2);
+async function iniciarSesion(email,password){
+const r=await fetch(URL_SUPABASE+"/auth/v1/token?grant_type=password",{
+method:"POST",
+headers:{"Content-Type":"application/json",apikey:KEY},
+body:JSON.stringify({email,password})
+});
+const d=await r.json();
+if(!r.ok||!d.access_token)throw Error(d.error_description||d.msg||"No se pudo iniciar sesión");
+return d.access_token;
 }
 
-// ======================================
-// MENSAJES
-// ======================================
-
-function mensaje(id, texto, error = false) {
-  $(id).textContent = texto;
-  $(id).classList.toggle("error", error);
+async function consultarResultados(){
+const r=await fetch(FUNCION,{
+method:"POST",
+headers:{"Content-Type":"application/json",apikey:KEY,Authorization:"Bearer "+accessToken},
+body:JSON.stringify({accion:"resultados"})
+});
+const d=await r.json();
+if(!r.ok||d.error)throw Error(d.error||"Error al consultar resultados");
+jugadores=Array.isArray(d.jugadores)?d.jugadores:[];
+$("totalJugadores").textContent="Jugadores registrados: "+jugadores.length;
+$("totalSesiones").textContent="Sesiones de votación creadas: "+(d.total_sesiones??0);
+mostrarResultados();
+mostrarSeleccion();
+limpiarEquipos();
 }
 
-// ======================================
-// INICIAR SESION
-// ======================================
-
-async function iniciarSesion(email, password) {
-  const r = await fetch(
-    URL_SUPABASE + "/auth/v1/token?grant_type=password",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: KEY
-      },
-      body: JSON.stringify({
-        email,
-        password
-      })
-    }
-  );
-
-  const d = await r.json();
-
-  if (!r.ok || !d.access_token) {
-    throw Error(
-      d.error_description ||
-      d.msg ||
-      "No se pudo iniciar sesión"
-    );
-  }
-
-  return d.access_token;
-}
-
-// ======================================
-// LIMPIAR EQUIPOS
-// ======================================
-
-function limpiarEquipos() {
-  equiposActuales = null;
-
-  $("comparativaEquipos").replaceChildren();
-  $("comparativaEquipos").classList.add("oculto");
-
-  $("pizarras").replaceChildren();
-  $("zonaPizarras").classList.add("oculto");
-}
-
-// ======================================
-// CONSULTAR RESULTADOS
-// ======================================
-
-async function consultarResultados() {
-  const r = await fetch(FUNCION, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      apikey: KEY,
-      Authorization: "Bearer " + accessToken
-    },
-    body: JSON.stringify({
-      accion: "resultados"
-    })
-  });
-
-  const d = await r.json();
-
-  if (!r.ok || d.error) {
-    throw Error(
-      d.error || "Error al consultar resultados"
-    );
-  }
-
-  jugadores = Array.isArray(d.jugadores)
-    ? d.jugadores
-    : [];
-
-  $("totalJugadores").textContent =
-    "Jugadores registrados: " + jugadores.length;
-
-  $("totalSesiones").textContent =
-    "Sesiones de votación creadas: " +
-    (d.total_sesiones ?? 0);
-
-  mostrarResultados();
-  mostrarSeleccion();
-  limpiarEquipos();
-}
-
-// ======================================
-// ACCESO ADMINISTRADOR
-// ======================================
-
-$("formLogin").addEventListener(
-  "submit",
-  async e => {
-    e.preventDefault();
-
-    const b = e.target.querySelector("button");
-    b.disabled = true;
-
-    mensaje("estadoLogin", "Conectando...");
-
-    try {
-      accessToken = await iniciarSesion(
-        $("email").value.trim(),
-        $("password").value
-      );
-
-      await consultarResultados();
-
-      $("login").classList.add("oculto");
-      $("panel").classList.remove("oculto");
-
-      $("password").value = "";
-
-    } catch (err) {
-      accessToken = "";
-
-      mensaje(
-        "estadoLogin",
-        err.message,
-        true
-      );
-
-    } finally {
-      b.disabled = false;
-    }
-  }
-);
-
-// ======================================
-// RANKING
-// ======================================
-
-function mostrarResultados() {
-  const t = $("tablaResultados");
-  t.replaceChildren();
-
-  const l = [...jugadores].sort((a, b) => {
-    const x = valorReal(a.puntuacion_global);
-    const y = valorReal(b.puntuacion_global);
-
-    if (x === null) {
-      return y === null
-        ? String(a.nombre).localeCompare(
-            String(b.nombre), "es"
-          )
-        : 1;
-    }
-
-    if (y === null) return -1;
-
-    return y - x ||
-      String(a.nombre).localeCompare(
-        String(b.nombre), "es"
-      );
-  });
-
-  let rank = 0;
-
-  for (const j of l) {
-    const tr = document.createElement("tr");
-    const p = valorReal(j.puntuacion_global);
-
-    const valores = [
-      p === null ? "-" : ++rank,
-      j.nombre,
-      numero(j.puntuacion_global),
-      j.numero_valoraciones ?? 0
-    ];
-
-    for (const v of valores) {
-      const td = document.createElement("td");
-      td.textContent = v;
-      tr.appendChild(td);
-    }
-
-    t.appendChild(tr);
-  }
-}
-
-// ======================================
-// SELECCION ALFABETICA
-// ======================================
-
-function mostrarSeleccion() {
-  const l = $("listaJugadores");
-
-  const prev = new Set(
-    [...l.querySelectorAll("input:checked")]
-      .map(x => x.value)
-  );
-
-  const primera = l.children.length === 0;
-
-  l.replaceChildren();
-
-  const disponibles = [...jugadores]
-    .filter(x => !esPortero(x))
-    .sort((a, b) =>
-      String(a.nombre).localeCompare(
-        String(b.nombre),
-        "es"
-      )
-    );
-
-  for (const j of disponibles) {
-    const label = document.createElement("label");
-    const c = document.createElement("input");
-    const s = document.createElement("span");
-
-    label.className = "filaJugador";
-
-    c.type = "checkbox";
-    c.value = j.id;
-
-    c.checked =
-      !primera && prev.has(String(j.id));
-
-    c.addEventListener(
-      "change",
-      actualizarContador
-    );
-
-    s.textContent = j.nombre;
-
-    label.append(c, s);
-    l.appendChild(label);
-  }
-
-  actualizarContador();
-}
-
-// ======================================
-// CREAR INVITADOS
-// ======================================
-
-function crearCamposInvitados() {
-  const l = $("listaInvitados");
-  l.replaceChildren();
-
-  for (let i = 1; i <= 4; i++) {
-    const fila = document.createElement("div");
-    const c = document.createElement("input");
-    const n = document.createElement("input");
-
-    fila.className = "filaInvitado";
-
-    c.type = "checkbox";
-    c.id = "invitadoCheck" + i;
-    c.disabled = true;
-
-    n.type = "text";
-    n.id = "invitadoNombre" + i;
-    n.placeholder = "Nombre del invitado " + i;
-    n.maxLength = 60;
-
-    n.setAttribute(
-      "aria-label",
-      n.placeholder
-    );
-
-    n.addEventListener("input", () => {
-      c.disabled = !n.value.trim();
-
-      if (c.disabled) {
-        c.checked = false;
-      }
-
-      actualizarContador();
-    });
-
-    c.addEventListener(
-      "change",
-      actualizarContador
-    );
-
-    fila.append(c, n);
-    l.appendChild(fila);
-  }
-}
-
-// ======================================
-// INVITADOS SELECCIONADOS
-// ======================================
-
-function invitadosSeleccionados() {
-  const r = [];
-
-  for (let i = 1; i <= 4; i++) {
-    const c = $("invitadoCheck" + i);
-    const n = $("invitadoNombre" + i);
-
-    if (c.checked && n.value.trim()) {
-      const j = {
-        id: "invitado-" + i,
-        nombre: n.value.trim(),
-        invitado: true,
-        puntuacion_global: null
-      };
-
-      for (const [campo] of CARACTERISTICAS) {
-        j[campo] = null;
-      }
-
-      r.push(j);
-    }
-  }
-
-  return r;
-}
-
-// ======================================
-// REGISTRADOS SELECCIONADOS
-// ======================================
-
-function registradosSeleccionados() {
-  const ids = new Set(
-    [...document.querySelectorAll(
-      "#listaJugadores input:checked"
-    )].map(x => x.value)
-  );
-
-  return jugadores.filter(j =>
-    !esPortero(j) &&
-    ids.has(String(j.id))
-  );
-}
-
-function seleccionados() {
-  return [
-    ...registradosSeleccionados(),
-    ...invitadosSeleccionados()
-  ];
-}
-
-// ======================================
-// CONTADOR
-// ======================================
-
-function actualizarContador() {
-  const r = registradosSeleccionados().length;
-  const i = invitadosSeleccionados().length;
-
-  $("contador").textContent =
-    `Jugadores seleccionados: ${r + i} ` +
-    `(${r} registrados, ${i} invitados)`;
-
-  limpiarEquipos();
-  mensaje("estadoEquipos", "");
-}
-
-// ======================================
-// SELECCIONAR TODOS
-// ======================================
-
-$("todos").addEventListener("click", () => {
-  document.querySelectorAll(
-    "#listaJugadores input"
-  ).forEach(x => x.checked = true);
-
-  actualizarContador();
+$("formLogin").addEventListener("submit",async e=>{
+e.preventDefault();
+const b=e.target.querySelector("button");
+b.disabled=true;
+mensaje("estadoLogin","Conectando...");
+try{
+accessToken=await iniciarSesion($("email").value.trim(),$("password").value);
+await consultarResultados();
+$("login").classList.add("oculto");
+$("panel").classList.remove("oculto");
+$("password").value="";
+}catch(err){
+accessToken="";
+mensaje("estadoLogin",err.message,true);
+}finally{b.disabled=false;}
 });
 
-// ======================================
-// DESELECCIONAR TODOS
-// ======================================
+function mostrarResultados(){
+const t=$("tablaResultados");
+t.replaceChildren();
+const lista=[...jugadores].sort((a,b)=>{
+const x=valorReal(a.puntuacion_global),y=valorReal(b.puntuacion_global);
+return (y??-1)-(x??-1);
+});
+for(const j of lista){
+const tr=document.createElement("tr");
+for(const v of [j.nombre,j.posicion??"-",numero(j.puntuacion_global),j.numero_valoraciones??0]){
+const td=document.createElement("td");
+td.textContent=String(v);
+tr.appendChild(td);
+}
+t.appendChild(tr);
+}
+}
 
-$("ninguno").addEventListener("click", () => {
-  document.querySelectorAll(
-    "#listaJugadores input, " +
-    "#listaInvitados input[type=checkbox]"
-  ).forEach(x => x.checked = false);
+function mostrarSeleccion(){
+const l=$("listaJugadores");
+l.replaceChildren();
+for(const j of [...jugadores].filter(x=>!esPortero(x)).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"))){
+const label=document.createElement("label");
+label.className="filaJugador";
+const c=document.createElement("input");
+c.type="checkbox";
+c.className="checkJugador";
+c.value=String(j.id);
+c.addEventListener("change",actualizarContador);
+const s=document.createElement("span");
+s.textContent=j.nombre;
+label.append(c,s);
+l.appendChild(label);
+}
+const inv=$("listaInvitados");
+inv.replaceChildren();
+for(let i=0;i<4;i++){
+const div=document.createElement("div");
+div.className="filaInvitado";
+const c=document.createElement("input");
+c.type="checkbox";
+c.className="checkInvitado";
+const t=document.createElement("input");
+t.type="text";
+t.placeholder="Nombre del invitado "+(i+1);
+t.maxLength=50;
+c.addEventListener("change",actualizarContador);
+t.addEventListener("input",actualizarContador);
+div.append(c,t);
+inv.appendChild(div);
+}
+actualizarContador();
+}
 
-  actualizarContador();
+function seleccionados(){
+const ids=new Set([...document.querySelectorAll(".checkJugador:checked")].map(x=>String(x.value)));
+const lista=jugadores.filter(j=>ids.has(String(j.id)));
+for(const fila of document.querySelectorAll(".filaInvitado")){
+const c=fila.querySelector("input[type=checkbox]");
+const t=fila.querySelector("input[type=text]");
+if(c.checked&&t.value.trim()){
+lista.push({
+id:"invitado-"+lista.length,
+nombre:t.value.trim().toUpperCase(),
+posicion:"INVITADO",
+invitado:true,
+puntuacion_global:null
+});
+}
+}
+return lista;
+}
+
+function actualizarContador(){
+const n=seleccionados().length;
+$("contador").textContent="Jugadores seleccionados: "+n+" (12, 14 o 16)";
+}
+
+$("todos").addEventListener("click",()=>{
+document.querySelectorAll(".checkJugador").forEach(c=>c.checked=true);
+actualizarContador();
+});
+$("ninguno").addEventListener("click",()=>{
+document.querySelectorAll(".checkJugador,.checkInvitado").forEach(c=>c.checked=false);
+actualizarContador();
+});
+$("actualizar").addEventListener("click",async()=>{
+try{
+await consultarResultados();
+mensaje("estadoEquipos","Resultados actualizados");
+}catch(e){mensaje("estadoEquipos",e.message,true);}
+});
+$("salir").addEventListener("click",()=>{
+accessToken="";
+jugadores=[];
+limpiarEquipos();
+$("panel").classList.add("oculto");
+$("login").classList.remove("oculto");
 });
 
-// ======================================
-// MEDIAS
-// ======================================
+// FORMACIONES
+// Coordenadas: x horizontal, y vertical.
+// Los puestos DEF admiten centrales o laterales.
 
-function jugadoresValorados(e) {
-  return e.filter(j =>
-    !j.invitado &&
-    valorReal(j.puntuacion_global) !== null
-  );
+const ESQUEMAS={
+6:[{
+nombre:"2-3-1",
+puestos:[
+[30,77,"DEF"],[70,77,"DEF"],
+[20,49,"EX"],[50,49,"CC"],[80,49,"EX"],
+[50,20,"DC"]
+]}],
+7:[{
+nombre:"3-3-1",
+puestos:[
+[20,77,"LAT"],[50,80,"CT"],[80,77,"LAT"],
+[20,49,"EX"],[50,49,"CC"],[80,49,"EX"],
+[50,20,"DC"]
+]}],
+8:[
+{
+nombre:"3-3-2",
+puestos:[
+[20,78,"LAT"],[50,80,"CT"],[80,78,"LAT"],
+[20,51,"EX"],[50,53,"CC"],[80,51,"EX"],
+[35,22,"DC"],[65,22,"DC"]
+]
+},
+{
+nombre:"3-4-1",
+puestos:[
+[20,78,"LAT"],[50,80,"CT"],[80,78,"LAT"],
+[15,49,"EX"],[38,52,"CC"],[62,52,"CC"],[85,49,"EX"],
+[50,20,"DC"]
+]
 }
-
-function mediaGlobal(e) {
-  const l = jugadoresValorados(e);
-
-  if (!l.length) return null;
-
-  return l.reduce(
-    (s, j) =>
-      s + valorReal(j.puntuacion_global),
-    0
-  ) / l.length;
-}
-
-function mediaCaracteristica(e, c) {
-  const l = e
-    .filter(j => !j.invitado)
-    .map(j => valorReal(j[c]))
-    .filter(x => x !== null);
-
-  if (!l.length) return null;
-
-  return l.reduce(
-    (a, b) => a + b,
-    0
-  ) / l.length;
-}
-
-// ======================================
-// ESQUEMAS TACTICOS
-// ======================================
-
-const ESQUEMAS = {
-  "2-3-1": [
-    [30, 78, "CT"],
-    [70, 78, "CT"],
-    [18, 49, "EX"],
-    [50, 53, "CC"],
-    [82, 49, "EX"],
-    [50, 19, "DC"]
-  ],
-
-  "3-3-1": [
-    [18, 79, "LAT"],
-    [50, 82, "CT"],
-    [82, 79, "LAT"],
-    [18, 49, "EX"],
-    [50, 52, "CC"],
-    [82, 49, "EX"],
-    [50, 19, "DC"]
-  ],
-
-  "3-3-2": [
-    [18, 80, "LAT"],
-    [50, 83, "CT"],
-    [82, 80, "LAT"],
-    [18, 51, "EX"],
-    [50, 54, "CC"],
-    [82, 51, "EX"],
-    [33, 20, "DC"],
-    [67, 20, "DC"]
-  ],
-
-  "3-4-1": [
-    [18, 80, "LAT"],
-    [50, 83, "CT"],
-    [82, 80, "LAT"],
-    [16, 51, "EX"],
-    [39, 56, "CC"],
-    [61, 56, "CC"],
-    [84, 51, "EX"],
-    [50, 19, "DC"]
-  ]
+]
 };
 
-// ======================================
-// PRIORIDAD TACTICA
-// ======================================
+// NIVEL 0: PRIORITARIA
+// NIVEL 1: SECUNDARIA
+// NIVEL 2: INCOMPATIBLE
 
-// Nivel 0: Posicion prioritaria.
-// Nivel 1: Posicion secundaria.
-// Nivel 2: Posicion incompatible.
-//
-// Invitados: nivel neutro porque
-// no tienen posiciones declaradas.
+function nivelTactico(j,puesto){
+if(j.invitado)return 0;
+const pos=posicionesJugador(j);
+let permitidas=[puesto];
 
-function nivelTactico(j, puesto) {
-  if (j.invitado) return 0;
+if(puesto==="DEF")permitidas=["CT","LAT"];
+if(puesto==="LAT")permitidas=["LAT","CT"];
+if(puesto==="EX")permitidas=["EX","CC"];
 
-  const p = posicionesJugador(j);
-
-  if (p.p.includes(puesto)) {
-    return 0;
-  }
-
-  if (p.s.includes(puesto)) {
-    return 1;
-  }
-
-  return 2;
+if(pos.p.some(x=>permitidas.includes(x)))return 0;
+if(pos.s.some(x=>permitidas.includes(x)))return 1;
+return 2;
 }
 
-// ======================================
-// ASIGNACION TACTICA OPTIMA
-// ======================================
-
-// La asignacion minimiza primero
-// posiciones incompatibles.
-//
-// Despues minimiza secundarias.
-//
-// No utiliza penalizaciones blandas
-// que puedan favorecer una posicion
-// incompatible frente a una valida.
-
-function asignacionTactica(lista, esquema) {
-  const puestos = ESQUEMAS[esquema];
-  const n = lista.length;
-
-  if (!puestos || puestos.length !== n) {
-    return null;
-  }
-
-  const size = 1 << n;
-
-  const dp = Array(size).fill(null);
-  const prev = Array(size).fill(null);
-  const bits = Array(size).fill(0);
-
-  for (let m = 1; m < size; m++) {
-    bits[m] = bits[m >> 1] + (m & 1);
-  }
-
-  dp[0] = [0, 0];
-
-  for (let m = 0; m < size; m++) {
-    if (!dp[m]) continue;
-
-    const i = bits[m];
-
-    if (i >= n) continue;
-
-    for (let j = 0; j < n; j++) {
-      if (m & (1 << j)) continue;
-
-      const k = m | (1 << j);
-
-      const nivel = nivelTactico(
-        lista[j],
-        puestos[i][2]
-      );
-
-      const v = [
-        dp[m][0] + (nivel === 2 ? 1 : 0),
-        dp[m][1] + (nivel === 1 ? 1 : 0)
-      ];
-
-      if (
-        !dp[k] ||
-        v[0] < dp[k][0] ||
-        (
-          v[0] === dp[k][0] &&
-          v[1] < dp[k][1]
-        )
-      ) {
-        dp[k] = v;
-        prev[k] = [m, j];
-      }
-    }
-  }
-
-  const fin = size - 1;
-
-  if (!dp[fin]) return null;
-
-  const asignados = Array(n);
-
-  let m = fin;
-
-  for (let i = n - 1; i >= 0; i--) {
-    const [ant, j] = prev[m];
-    const p = puestos[i];
-
-    asignados[i] = {
-      jugador: lista[j],
-      x: p[0],
-      y: p[1],
-      puesto: p[2],
-      nivel: nivelTactico(
-        lista[j],
-        p[2]
-      )
-    };
-
-    m = ant;
-  }
-
-  return {
-    esquema,
-    incompatibles: dp[fin][0],
-    secundarias: dp[fin][1],
-    asignados
-  };
+function compararCostes(a,b){
+if(!b)return -1;
+if(a.incompatibles!==b.incompatibles)return a.incompatibles-b.incompatibles;
+return a.secundarias-b.secundarias;
 }
 
-// ======================================
-// FORMACIONES DISPONIBLES
-// ======================================
+// ASIGNACIÓN EXACTA MEDIANTE PROGRAMACIÓN DINÁMICA
+// Evalúa todas las colocaciones posibles de los jugadores
+// antes de declarar una incompatibilidad.
 
-function opcionesFormacion(n) {
-  if (n === 6) {
-    return ["2-3-1"];
-  }
+function asignacionTactica(equipo,esquema){
+const n=equipo.length;
+const puestos=esquema.puestos;
+const memo=new Map();
 
-  if (n === 7) {
-    return ["3-3-1"];
-  }
+function resolver(mask){
+if(mask===(1<<n)-1)return {incompatibles:0,secundarias:0,orden:[]};
+if(memo.has(mask))return memo.get(mask);
+const k=contarBits(mask);
+let mejor=null;
 
-  return ["3-3-2", "3-4-1"];
+for(let i=0;i<n;i++){
+if(mask&(1<<i))continue;
+const nivel=nivelTactico(equipo[i],puestos[k][2]);
+const resto=resolver(mask|(1<<i));
+const candidato={
+incompatibles:resto.incompatibles+(nivel===2?1:0),
+secundarias:resto.secundarias+(nivel===1?1:0),
+orden:[i,...resto.orden]
+};
+if(compararCostes(candidato,mejor)<0)mejor=candidato;
+}
+memo.set(mask,mejor);
+return mejor;
 }
 
-// ======================================
-// EQUILIBRIO DE CARACTERISTICAS
-// ======================================
-
-function equilibrio(a, b) {
-  let dif = 0;
-  let cuenta = 0;
-
-  for (const [c] of CARACTERISTICAS) {
-    const x = mediaCaracteristica(a, c);
-    const y = mediaCaracteristica(b, c);
-
-    if (x !== null && y !== null) {
-      dif += (x - y) ** 2;
-      cuenta++;
-    }
-  }
-
-  const x = mediaGlobal(a);
-  const y = mediaGlobal(b);
-
-  return {
-    caracteristicas:
-      cuenta ? dif / cuenta : 0,
-
-    global:
-      x === null || y === null
-        ? 0
-        : Math.abs(x - y)
-  };
+return {...resolver(0),esquema};
 }
 
-// ======================================
-// EVALUAR EQUIPOS Y FORMACIONES
-// ======================================
-
-function evaluar(a, b) {
-  let mejor = null;
-
-  for (
-    const esquema of opcionesFormacion(a.length)
-  ) {
-    const ta = asignacionTactica(a, esquema);
-    const tb = asignacionTactica(b, esquema);
-
-    if (!ta || !tb) continue;
-
-    const eq = equilibrio(a, b);
-
-    const v = {
-      esquema,
-      ta,
-      tb,
-
-      incompatibles:
-        ta.incompatibles + tb.incompatibles,
-
-      secundarias:
-        ta.secundarias + tb.secundarias,
-
-      invitados: Math.abs(
-        a.filter(j => j.invitado).length -
-        b.filter(j => j.invitado).length
-      ),
-
-      ...eq
-    };
-
-    if (
-      !mejor ||
-      compararCostes(v, mejor) < 0
-    ) {
-      mejor = v;
-    }
-  }
-
-  return mejor;
+function contarBits(n){
+let c=0;
+while(n){n&=n-1;c++;}
+return c;
 }
 
-// ======================================
-// COMPARACION LEXICOGRAFICA
-// ======================================
-
-function compararCostes(a, b) {
-  const criterios = [
-    "incompatibles",
-    "secundarias",
-    "invitados",
-    "caracteristicas",
-    "global"
-  ];
-
-  for (const c of criterios) {
-    const d = a[c] - b[c];
-
-    if (Math.abs(d) > 0.000000001) {
-      return d;
-    }
-  }
-
-  return 0;
+function mejorAlineacion(equipo){
+const esquemas=ESQUEMAS[equipo.length]||[];
+let mejor=null;
+for(const esquema of esquemas){
+const r=asignacionTactica(equipo,esquema);
+if(compararCostes(r,mejor)<0)mejor=r;
+}
+return mejor;
 }
 
-// ======================================
-// MEZCLAR JUGADORES
-// ======================================
+// EQUILIBRIO DE CARACTERÍSTICAS
 
-function mezclar(l) {
-  const a = [...l];
-
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(
-      Math.random() * (i + 1)
-    );
-
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-
-  return a;
+function valorCaracteristica(j,campo){
+if(j.invitado)return null;
+return valorReal(j[campo]);
 }
 
-// ======================================
-// GENERADOR DE EQUIPOS
-// ======================================
-
-// Busqueda acotada para evitar
-// bloquear excesivamente el navegador.
-//
-// Se evaluan conjuntamente las
-// particiones y asignaciones tacticas.
-
-function crearEquipos(lista) {
-  let mejor = null;
-
-  for (let intento = 0; intento < 12; intento++) {
-    const l = mezclar(lista);
-
-    const a = l.slice(0, l.length / 2);
-    const b = l.slice(l.length / 2);
-
-    let actual = evaluar(a, b);
-
-    for (let paso = 0; paso < 4; paso++) {
-      let candidato = null;
-
-      for (let i = 0; i < a.length; i++) {
-        for (let j = 0; j < b.length; j++) {
-          [a[i], b[j]] = [b[j], a[i]];
-
-          const v = evaluar(a, b);
-
-          [a[i], b[j]] = [b[j], a[i]];
-
-          if (
-            v &&
-            compararCostes(v, actual) < 0 &&
-            (
-              !candidato ||
-              compararCostes(
-                v,
-                candidato.v
-              ) < 0
-            )
-          ) {
-            candidato = {
-              i,
-              j,
-              v
-            };
-          }
-        }
-      }
-
-      if (!candidato) break;
-
-      [
-        a[candidato.i],
-        b[candidato.j]
-      ] = [
-        b[candidato.j],
-        a[candidato.i]
-      ];
-
-      actual = candidato.v;
-    }
-
-    if (
-      !mejor ||
-      compararCostes(
-        actual,
-        mejor.evaluacion
-      ) < 0
-    ) {
-      mejor = {
-        a: [...a],
-        b: [...b],
-        evaluacion: actual
-      };
-    }
-  }
-
-  return mejor;
+function mediaEquipo(equipo,campo){
+const v=equipo.map(j=>valorCaracteristica(j,campo)).filter(x=>x!==null);
+return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
 }
 
-// ======================================
-// LINEAS DEL CAMPO
-// ======================================
-
-function crearLineasCampo() {
-  const d = document.createElement("div");
-  d.className = "lineasCampo";
-
-  const clases = [
-    "lineaCentral",
-    "circuloCentral",
-    "areaSuperior",
-    "areaInferior",
-    "areaPequenaSuperior",
-    "areaPequenaInferior"
-  ];
-
-  for (const c of clases) {
-    const x = document.createElement("div");
-    x.className = c;
-    d.appendChild(x);
-  }
-
-  return d;
+function costeEquilibrio(a,b){
+let total=0;
+let usados=0;
+for(const [campo] of CARACTERISTICAS){
+const x=mediaEquipo(a,campo),y=mediaEquipo(b,campo);
+if(x!==null&&y!==null){
+total+=(x-y)**2;
+usados++;
+}
+}
+const ga=mediaEquipo(a,"puntuacion_global");
+const gb=mediaEquipo(b,"puntuacion_global");
+if(ga!==null&&gb!==null){total+=(ga-gb)**2;usados++;}
+return usados?total/usados:0;
 }
 
-// ======================================
-// CREAR PIZARRA
-// ======================================
-
-function crearPizarra(nombre, resultado, clase) {
-  const caja = document.createElement("div");
-  caja.className = "pizarraEquipo " + clase;
-
-  const titulo = document.createElement("h3");
-  titulo.textContent = nombre;
-
-  const formacion = document.createElement("div");
-  formacion.className = "nombreFormacion";
-  formacion.textContent =
-    "Formación " + resultado.esquema;
-
-  const campo = document.createElement("div");
-  campo.className = "campoFutbol";
-
-  campo.appendChild(crearLineasCampo());
-
-  for (const p of resultado.asignados) {
-    const marcador = document.createElement("div");
-    const ficha = document.createElement("div");
-    const etiqueta = document.createElement("div");
-
-    marcador.className = "marcadorJugador";
-
-    marcador.style.left = p.x + "%";
-    marcador.style.top = p.y + "%";
-
-    ficha.className = "fichaJugador";
-
-    ficha.setAttribute(
-      "aria-hidden",
-      "true"
-    );
-
-    etiqueta.className = "etiquetaJugador";
-    etiqueta.textContent = p.jugador.nombre;
-
-    marcador.title = p.jugador.nombre;
-
-    marcador.append(ficha, etiqueta);
-    campo.appendChild(marcador);
-  }
-
-  const nota = document.createElement("p");
-  nota.className = "notaPizarra";
-
-  const fuera = resultado.asignados
-    .filter(x => x.nivel === 2)
-    .map(x => x.jugador.nombre);
-
-  if (fuera.length) {
-    nota.textContent =
-      "⚠ Posiciones incompatibles inevitables " +
-      "en este equipo: " +
-      fuera.join(", ");
-  } else {
-    nota.textContent =
-      "Distribución respetando posiciones " +
-      "prioritarias y secundarias.";
-  }
-
-  caja.append(
-    titulo,
-    formacion,
-    campo,
-    nota
-  );
-
-  return caja;
+function evaluarDivision(a,b){
+const ta=mejorAlineacion(a);
+const tb=mejorAlineacion(b);
+return {
+a,b,ta,tb,
+incompatibles:ta.incompatibles+tb.incompatibles,
+secundarias:ta.secundarias+tb.secundarias,
+equilibrio:costeEquilibrio(a,b)
+};
 }
 
-// ======================================
-// MOSTRAR PIZARRAS
-// ======================================
-
-function mostrarPizarras(e) {
-  const d = $("pizarras");
-
-  d.replaceChildren(
-    crearPizarra(
-      "EQUIPO ROJO",
-      e.evaluacion.ta,
-      "pizarraRoja"
-    ),
-
-    crearPizarra(
-      "EQUIPO BLANCO",
-      e.evaluacion.tb,
-      "pizarraBlanca"
-    )
-  );
-
-  $("zonaPizarras").classList.remove("oculto");
-
-  return e.evaluacion.esquema;
+function mejorDivision(x,y){
+if(!y)return true;
+if(x.incompatibles!==y.incompatibles)return x.incompatibles<y.incompatibles;
+if(x.secundarias!==y.secundarias)return x.secundarias<y.secundarias;
+return x.equilibrio<y.equilibrio;
 }
 
-// ======================================
-// DATOS DE COMPARATIVA
-// ======================================
+function generarEquipos(lista){
+const n=lista.length;
+const mitad=n/2;
+let mejor=null;
 
-function datosComparativa(e) {
-  return [
-    ...CARACTERISTICAS.map(([c, n]) => ({
-      nombre: n,
-      a: mediaCaracteristica(e.a, c),
-      b: mediaCaracteristica(e.b, c),
-      global: false
-    })),
-
-    {
-      nombre: "GLOBAL",
-      a: mediaGlobal(e.a),
-      b: mediaGlobal(e.b),
-      global: true
-    }
-  ];
+// Búsqueda aleatoria reproducible en estructura.
+// Se evalúan primero posiciones y después puntuaciones.
+for(let intento=0;intento<3500;intento++){
+const mezcla=[...lista];
+for(let i=n-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[mezcla[i],mezcla[j]]=[mezcla[j],mezcla[i]];
+}
+const a=mezcla.slice(0,mitad);
+const b=mezcla.slice(mitad);
+const r=evaluarDivision(a,b);
+if(mejorDivision(r,mejor))mejor=r;
+if(mejor&&mejor.incompatibles===0&&mejor.secundarias===0&&mejor.equilibrio<.01)break;
+}
+return mejor;
 }
 
-// ======================================
-// MOSTRAR COMPARATIVA
-// ======================================
-
-function mostrarComparativa(e) {
-  const d = $("comparativaEquipos");
-
-  d.replaceChildren();
-  d.classList.remove("oculto");
-
-  const h = document.createElement("h3");
-  h.textContent =
-    "📊 Comparativa general de equipos";
-
-  d.appendChild(h);
-
-  const wrap = document.createElement("div");
-  wrap.className = "tabla";
-
-  const tabla = document.createElement("table");
-  const thead = document.createElement("thead");
-  const tr = document.createElement("tr");
-
-  const cabeceras = [
-    ["Característica", "", ""],
-    ["Equipo Rojo", "cabeceraRojo", "circuloRojo"],
-    ["Equipo Blanco", "cabeceraBlanco", "circuloBlanco"]
-  ];
-
-  for (const [texto, clase, circulo] of cabeceras) {
-    const th = document.createElement("th");
-    th.className = clase;
-
-    if (circulo) {
-      const s = document.createElement("span");
-
-      s.className =
-        "circuloEquipo " + circulo;
-
-      s.setAttribute(
-        "aria-hidden",
-        "true"
-      );
-
-      th.appendChild(s);
-    }
-
-    th.appendChild(
-      document.createTextNode(texto)
-    );
-
-    tr.appendChild(th);
-  }
-
-  thead.appendChild(tr);
-  tabla.appendChild(thead);
-
-  const tbody = document.createElement("tbody");
-
-  for (const dato of datosComparativa(e)) {
-    const fila = document.createElement("tr");
-
-    if (dato.global) {
-      fila.className = "filaGlobal";
-    }
-
-    const valores = [
-      dato.nombre,
-      numero(dato.a),
-      numero(dato.b)
-    ];
-
-    valores.forEach((v, i) => {
-      const td = document.createElement("td");
-      td.textContent = v;
-
-      if (
-        dato.a !== null &&
-        dato.b !== null &&
-        (
-          (i === 1 && dato.a > dato.b) ||
-          (i === 2 && dato.b > dato.a)
-        )
-      ) {
-        td.classList.add("mejor");
-      }
-
-      fila.appendChild(td);
-    });
-
-    tbody.appendChild(fila);
-  }
-
-  tabla.appendChild(tbody);
-  wrap.appendChild(tabla);
-  d.appendChild(wrap);
-
-  const nota = document.createElement("p");
-  nota.className = "muted";
-
-  nota.textContent =
-    "Medias calculadas con " +
-    jugadoresValorados(e.a).length +
-    " jugadores valorados del Equipo Rojo y " +
-    jugadoresValorados(e.b).length +
-    " del Equipo Blanco. " +
-    "Los invitados no se incluyen.";
-
-  d.appendChild(nota);
+function ordenarPorPizarra(equipo,tactica){
+return tactica.orden.map((indice,k)=>({
+jugador:equipo[indice],
+puesto:tactica.esquema.puestos[k][2],
+nivel:nivelTactico(equipo[indice],tactica.esquema.puestos[k][2])
+}));
 }
 
-// ======================================
-// VALIDAR NOMBRES
-// ======================================
-
-function validarInvitados(lista) {
-  const nombres = new Set();
-
-  for (const j of lista) {
-    const n = normalizar(j.nombre);
-
-    if (!n) {
-      return "Hay un jugador sin nombre.";
-    }
-
-    if (nombres.has(n)) {
-      return (
-        "Hay jugadores seleccionados " +
-        "con el mismo nombre: " +
-        j.nombre
-      );
-    }
-
-    nombres.add(n);
-  }
-
-  return null;
+function limpiarEquipos(){
+equiposActuales=null;
+$("resultadoEquipos").replaceChildren();
+$("comparativaEquipos").replaceChildren();
+$("comparativaEquipos").classList.add("oculto");
+$("pizarras").replaceChildren();
+$("zonaPizarras").classList.add("oculto");
 }
 
-// ======================================
-// GENERAR EQUIPOS
-// ======================================
-
-function generar() {
-  const lista = seleccionados();
-
-  if (![12, 14, 16].includes(lista.length)) {
-    mensaje(
-      "estadoEquipos",
-      "Debes seleccionar exactamente " +
-      "12, 14 o 16 jugadores, incluyendo invitados.",
-      true
-    );
-
-    return;
-  }
-
-  const error = validarInvitados(lista);
-
-  if (error) {
-    mensaje(
-      "estadoEquipos",
-      error,
-      true
-    );
-
-    return;
-  }
-
-  const b = $("generar");
-  b.disabled = true;
-
-  mensaje(
-    "estadoEquipos",
-    "Calculando equipos..."
-  );
-
-  setTimeout(() => {
-    try {
-      const e = crearEquipos(lista);
-
-      if (!e) {
-        throw Error(
-          "No se pudieron generar los equipos."
-        );
-      }
-
-      equiposActuales = e;
-
-      const esquema = mostrarPizarras(e);
-
-      mostrarComparativa(e);
-
-      mensaje(
-        "estadoEquipos",
-        "Equipos generados: " +
-        (lista.length / 2) +
-        " contra " +
-        (lista.length / 2) +
-        ". Formación: " +
-        esquema +
-        ". Invitados: " +
-        invitadosSeleccionados().length +
-        ". Posiciones incompatibles: " +
-        e.evaluacion.incompatibles +
-        "."
-      );
-
-    } catch (err) {
-      limpiarEquipos();
-
-      mensaje(
-        "estadoEquipos",
-        err.message,
-        true
-      );
-
-    } finally {
-      b.disabled = false;
-    }
-  }, 30);
+function crearEquipo(nombre,clase,lista){
+const div=document.createElement("div");
+div.className="equipo "+clase;
+const h=document.createElement("h3");
+h.textContent=nombre;
+div.appendChild(h);
+const ol=document.createElement("ol");
+for(const j of lista){
+const li=document.createElement("li");
+li.textContent=j.jugador.nombre;
+ol.appendChild(li);
+}
+div.appendChild(ol);
+return div;
 }
 
-$("generar").addEventListener(
-  "click",
-  generar
+function mostrarComparativa(a,b){
+const zona=$("comparativaEquipos");
+zona.replaceChildren();
+const h=document.createElement("h3");
+h.textContent="Comparativa de equipos";
+zona.appendChild(h);
+const tabla=document.createElement("table");
+const cab=document.createElement("thead");
+cab.innerHTML='<tr><th>Característica</th><th class="cabeceraRojo">🔴 Equipo Rojo</th><th class="cabeceraBlanco">⚪ Equipo Blanco</th></tr>';
+tabla.appendChild(cab);
+const cuerpo=document.createElement("tbody");
+for(const [campo,nombre] of [...CARACTERISTICAS,["puntuacion_global","Puntuación global"]]){
+const tr=document.createElement("tr");
+if(campo==="puntuacion_global")tr.className="filaGlobal";
+const x=mediaEquipo(a,campo),y=mediaEquipo(b,campo);
+for(const texto of [nombre,numero(x),numero(y)]){
+const td=document.createElement("td");
+td.textContent=texto;
+tr.appendChild(td);
+}
+cuerpo.appendChild(tr);
+}
+tabla.appendChild(cuerpo);
+zona.appendChild(tabla);
+zona.classList.remove("oculto");
+}
+
+function crearPizarra(nombre,clase,equipo,tactica){
+const div=document.createElement("div");
+div.className="pizarraEquipo "+clase;
+const h=document.createElement("h3");
+h.textContent=nombre;
+div.appendChild(h);
+const f=document.createElement("div");
+f.className="nombreFormacion";
+f.textContent="Formación "+tactica.esquema.nombre;
+div.appendChild(f);
+const campo=document.createElement("div");
+campo.className="campoFutbol";
+campo.innerHTML='<div class="lineasCampo"><div class="lineaCentral"></div><div class="circuloCentral"></div><div class="areaSuperior"></div><div class="areaInferior"></div></div>';
+
+let avisos=[];
+tactica.orden.forEach((indice,k)=>{
+const j=equipo[indice];
+const [x,y,tipo]=tactica.esquema.puestos[k];
+const nivel=nivelTactico(j,tipo);
+const marca=document.createElement("div");
+marca.className="marcadorJugador";
+marca.style.left=x+"%";
+marca.style.top=y+"%";
+const ficha=document.createElement("div");
+ficha.className="fichaJugador";
+ficha.textContent=String(k+1);
+const etiqueta=document.createElement("div");
+etiqueta.className="etiquetaJugador";
+etiqueta.textContent=j.nombre;
+marca.append(ficha,etiqueta);
+campo.appendChild(marca);
+if(nivel===2)avisos.push(j.nombre+" (incompatible)");
+});
+div.appendChild(campo);
+const nota=document.createElement("p");
+nota.className="notaPizarra";
+nota.textContent=avisos.length?"Incompatibilidades: "+avisos.join(", "):"Sin incompatibilidades tácticas.";
+div.appendChild(nota);
+return div;
+}
+
+function mostrarEquipos(resultado){
+equiposActuales=resultado;
+const {a,b,ta,tb}=resultado;
+const rojo=ordenarPorPizarra(a,ta);
+const blanco=ordenarPorPizarra(b,tb);
+const zona=$("resultadoEquipos");
+zona.replaceChildren(
+crearEquipo("EQUIPO ROJO","equipoRojo",rojo),
+crearEquipo("EQUIPO BLANCO","equipoBlanco",blanco)
 );
-
-// ======================================
-// TEXTO PARA COPIAR
-// ======================================
-
-function textoEquipo(nombre, lista) {
-  return [
-    nombre,
-    "",
-    ...ordenarParaMostrar(lista).map(
-      (j, i) =>
-        (i + 1) + ". " + j.nombre
-    )
-  ].join("\n");
+mostrarComparativa(a,b);
+$("pizarras").replaceChildren(
+crearPizarra("EQUIPO ROJO","pizarraRoja",a,ta),
+crearPizarra("EQUIPO BLANCO","pizarraBlanca",b,tb)
+);
+$("zonaPizarras").classList.remove("oculto");
+mensaje("estadoEquipos",
+"Equipos generados. Incompatibilidades: "+resultado.incompatibles+
+". Posiciones secundarias utilizadas: "+resultado.secundarias+".");
 }
 
-// ======================================
-// COPIAR EQUIPOS
-// ======================================
+$("generar").addEventListener("click",()=>{
+const lista=seleccionados();
+if(![12,14,16].includes(lista.length)){
+mensaje("estadoEquipos","Selecciona exactamente 12, 14 o 16 jugadores.",true);
+return;
+}
+const nombres=lista.map(j=>normalizar(j.nombre));
+if(new Set(nombres).size!==nombres.length){
+mensaje("estadoEquipos","Hay nombres duplicados en la selección.",true);
+return;
+}
+mensaje("estadoEquipos","Calculando equipos...");
+setTimeout(()=>{
+try{
+const r=generarEquipos(lista);
+mostrarEquipos(r);
+}catch(e){mensaje("estadoEquipos",e.message,true);}
+},30);
+});
 
-$("copiar").addEventListener(
-  "click",
-  async () => {
-    if (!equiposActuales) {
-      mensaje(
-        "estadoEquipos",
-        "Primero debes generar los equipos.",
-        true
-      );
-
-      return;
-    }
-
-    const e = equiposActuales;
-
-    const lineas = [
-      textoEquipo("EQUIPO ROJO", e.a),
-      "",
-      "--------------------",
-      "",
-      textoEquipo("EQUIPO BLANCO", e.b),
-      "",
-      "COMPARATIVA GENERAL"
-    ];
-
-    for (const d of datosComparativa(e)) {
-      lineas.push(
-        d.nombre +
-        ": ROJO " + numero(d.a) +
-        " | BLANCO " + numero(d.b)
-      );
-    }
-
-    lineas.push("");
-
-    lineas.push(
-      "Medias calculadas únicamente " +
-      "con los jugadores que tienen puntuaciones."
-    );
-
-    try {
-      await navigator.clipboard.writeText(
-        lineas.join("\n")
-      );
-
-      mensaje(
-        "estadoEquipos",
-        "Equipos copiados correctamente."
-      );
-
-    } catch {
-      mensaje(
-        "estadoEquipos",
-        "No se pudieron copiar automáticamente.",
-        true
-      );
-    }
-  }
-);
-
-// ======================================
-// ACTUALIZAR RESULTADOS
-// ======================================
-
-$("actualizar").addEventListener(
-  "click",
-  async () => {
-    try {
-      await consultarResultados();
-
-      mensaje(
-        "estadoEquipos",
-        "Resultados actualizados."
-      );
-
-    } catch (e) {
-      mensaje(
-        "estadoEquipos",
-        e.message,
-        true
-      );
-    }
-  }
-);
-
-// ======================================
-// CERRAR SESION
-// ======================================
-
-$("salir").addEventListener(
-  "click",
-  () => {
-    accessToken = "";
-    jugadores = [];
-
-    limpiarEquipos();
-
-    $("panel").classList.add("oculto");
-    $("login").classList.remove("oculto");
-
-    mensaje("estadoLogin", "");
-  }
-);
-
-// ======================================
-// INICIALIZACION
-// ======================================
-
-crearCamposInvitados();
-
+$("copiar").addEventListener("click",async()=>{
+if(!equiposActuales){
+mensaje("estadoEquipos","Primero genera los equipos.",true);
+return;
+}
+const r=equiposActuales;
+const a=ordenarPorPizarra(r.a,r.ta).map(x=>x.jugador.nombre);
+const b=ordenarPorPizarra(r.b,r.tb).map(x=>x.jugador.nombre);
+const texto="EQUIPO ROJO\n"+a.join("\n")+"\n\nEQUIPO BLANCO\n"+b.join("\n");
+try{
+await navigator.clipboard.writeText(texto);
+mensaje("estadoEquipos","Equipos copiados al portapapeles.");
+}catch(e){
+mensaje("estadoEquipos","No se pudieron copiar automáticamente.",true);
+}
+});
 </script>
 </body>
 </html>
