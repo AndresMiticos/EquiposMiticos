@@ -533,7 +533,7 @@ const POSICIONES_JUGADORES = {
   "JUANJO": {p:["DC"],s:[]},
   "JUANMA": {p:["CT","LAT"],s:[]},
   "KILLER": {p:["DC"],s:["EX"]},
-  "LUISMI": {p:["EX"],s:["DC"]},
+  "LUISMI": {p:["EX","DC"],s:[]},
   "MIKI": {p:["DC"],s:[]},
   "MORALES": {p:["CT","LAT"],s:[]},
   "VALEIRO": {p:["EX"],s:["CC"]},
@@ -928,31 +928,30 @@ const ESQUEMAS = {
 };
 
 // ======================================
-// COMPATIBILIDAD TÁCTICA
+// COMPATIBILIDAD TÁCTICA CORREGIDA
 // ======================================
 
-// Nivel 0: Posición prioritaria
-// Nivel 1: Posición secundaria
-// Nivel 2: Incompatible
+// Nivel 0: Posición prioritaria exacta
+// Nivel 1: Posición secundaria declarada
+// Nivel 2: Posición incompatible
+//
+// EX y CC NO son intercambiables.
+// LAT y CT NO son intercambiables
+// salvo en puestos defensivos genéricos.
+//
+// En 2-3-1, DEF admite CT o LAT.
+//
+// Los invitados no tienen posiciones
+// declaradas y se consideran flexibles.
 
 function nivelTactico(j,puesto) {
   if (j.invitado) return 0;
 
   const pos = posicionesJugador(j);
 
-  let permitidas = [puesto];
-
-  if (puesto === "DEF") {
-    permitidas = ["CT","LAT"];
-  }
-
-  if (puesto === "LAT") {
-    permitidas = ["LAT","CT"];
-  }
-
-  if (puesto === "EX") {
-    permitidas = ["EX","CC"];
-  }
+  const permitidas = puesto === "DEF"
+    ? ["CT","LAT"]
+    : [puesto];
 
   if (pos.p.some(x=>permitidas.includes(x))) {
     return 0;
@@ -989,6 +988,16 @@ function contarBits(n) {
 // ======================================
 // ASIGNACIÓN EXACTA DE POSICIONES
 // ======================================
+
+// Evalúa todas las asignaciones posibles
+// dentro de cada equipo.
+//
+// No coloca jugadores de forma aislada.
+// Busca la mejor combinación conjunta.
+//
+// Prioridades:
+// 1. Minimizar incompatibilidades.
+// 2. Minimizar posiciones secundarias.
 
 function asignacionTactica(equipo,esquema) {
   const n = equipo.length;
@@ -1204,8 +1213,6 @@ function generarEquipos(lista) {
   );
 
   // Tolerancia del 10 %.
-  // El margen absoluto evita que una
-  // solución casi perfecta impida toda variedad.
   const tolerancia = Math.max(
     mejorEquilibrio*0.10,
     0.02
@@ -1225,9 +1232,6 @@ function generarEquipos(lista) {
     validas = alternativas;
   }
 
-  // Elegir aleatoriamente entre las
-  // combinaciones tácticamente válidas
-  // y suficientemente equilibradas.
   const elegido = validas[
     Math.floor(Math.random()*validas.length)
   ];
@@ -1413,11 +1417,8 @@ function mostrarEquipos(resultado) {
 
   const {a,b,ta,tb} = resultado;
 
-  // Mostrar la comparativa.
   mostrarComparativa(a,b);
 
-  // Mostrar exclusivamente las pizarras.
-  // Ya no se generan listas numeradas.
   $("pizarras").replaceChildren(
     crearPizarra(
       "EQUIPO ROJO",
