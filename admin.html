@@ -189,6 +189,10 @@ th {
   font-weight: bold;
 }
 
+/* ======================================
+   CAMPO DE FÚTBOL
+====================================== */
+
 .campoFutbol {
   position: relative;
   width: 100%;
@@ -250,6 +254,10 @@ th {
   border-bottom: 0;
 }
 
+/* ======================================
+   JUGADORES EN LA PIZARRA
+====================================== */
+
 .marcadorJugador {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -269,20 +277,16 @@ th {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: bold;
   box-shadow: 0 2px 5px #0005;
 }
 
 .pizarraRoja .fichaJugador {
   background: #dc2626;
-  color: white;
   border: 2px solid white;
 }
 
 .pizarraBlanca .fichaJugador {
   background: white;
-  color: #111;
   border: 2px solid #333;
 }
 
@@ -298,27 +302,81 @@ th {
   overflow-wrap: anywhere;
 }
 
-.notaPizarra {
-  font-size: 12px;
-  color: #66786d;
-  line-height: 1.5;
-}
-
 .nombreFormacion {
   font-weight: bold;
   color: #45665a;
   margin-bottom: 12px;
 }
 
-.listaEquipo {
+/* ======================================
+   RESUMEN TÁCTICO
+====================================== */
+
+.resumenTactico {
+  margin-top: 15px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f4f8f5;
   text-align: left;
-  line-height: 1.7;
-  padding-left: 25px;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-.listaEquipo li {
-  padding: 3px 0;
+.resumenTactico h4 {
+  margin: 0 0 10px;
+  font-size: 15px;
 }
+
+.resumenTactico p {
+  margin: 6px 0;
+}
+
+.resumenTactico ul {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.resumenTactico li {
+  margin-bottom: 5px;
+}
+
+.estadoCorrecto {
+  color: #08734f;
+  font-weight: bold;
+}
+
+.estadoAdvertencia {
+  color: #b42318;
+  font-weight: bold;
+}
+
+.avisoIncompatibilidad {
+  background: #fff0ee;
+  border: 1px solid #f2b8b3;
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 10px;
+}
+
+.avisoSecundaria {
+  background: #fff8e8;
+  border: 1px solid #ead9a5;
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 10px;
+}
+
+.resumenGeneralTactico {
+  margin-top: 15px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #e8f4ed;
+  line-height: 1.6;
+}
+
+/* ======================================
+   ADAPTACIÓN MÓVIL
+====================================== */
 
 @media(max-width:750px) {
   .pizarras {
@@ -476,10 +534,10 @@ th {
   <h2>⚽ Generador de equipos</h2>
 
   <p class="muted">
-    El generador prioriza las posiciones y busca equilibrar
-    las ocho características de ambos equipos.
-    Los porteros se distribuyen por separado y no
-    participan en las medias.
+    El generador prioriza las posiciones principales,
+    minimiza las incompatibilidades y las posiciones
+    secundarias utilizadas y busca equilibrar las
+    ocho características de ambos equipos.
   </p>
 
   <div class="acciones">
@@ -493,6 +551,11 @@ th {
   </div>
 
   <p id="estadoEquipos" role="status"></p>
+
+  <div
+    id="resumenGeneralTactico"
+    class="resumenGeneralTactico oculto"
+  ></div>
 
   <div
     id="comparativaEquipos"
@@ -919,9 +982,6 @@ function mostrarSeleccion() {
   const lp = $("listaPorteros");
   lp.replaceChildren();
 
-  // Los tres porteros aparecen una sola vez,
-  // aunque alguno exista también en Supabase.
-
   for (const p of PORTEROS) {
     lp.appendChild(
       crearFilaSeleccion(p,"checkPortero")
@@ -1066,27 +1126,6 @@ $("salir").addEventListener("click",()=>{
 // FORMACIONES
 // ======================================
 
-// Las formaciones de campo se calculan
-// sin incluir al portero.
-//
-// 6 jugadores de campo: 2-3-1.
-//
-// 7 jugadores de campo:
-// 3-3-1 habitual.
-// 2-4-1 solamente si reduce
-// las incompatibilidades.
-//
-// 8 jugadores de campo:
-// 3-3-2 o 3-4-1.
-//
-// 9 jugadores de campo:
-// 3-4-2.
-//
-// Con portero se añade el prefijo 1-.
-//
-// Ejemplo:
-// 6 de campo + portero = 1-2-3-1.
-
 const ESQUEMAS = {
 
   6:[
@@ -1183,16 +1222,13 @@ const ESQUEMAS = {
 // COMPATIBILIDAD TÁCTICA
 // ======================================
 
-// 0: Posición principal.
-// 1: Posición secundaria.
-// 2: Posición incompatible.
+// Nivel 0: Posición principal.
+// Nivel 1: Posición secundaria.
+// Nivel 2: Incompatibilidad.
 //
 // Los invitados son flexibles.
 //
 // DEF acepta CT y LAT.
-//
-// Las preferencias de banda no
-// modifican la compatibilidad.
 
 function nivelTactico(j,puesto) {
   if (j.invitado) return 0;
@@ -1223,14 +1259,32 @@ function nivelTactico(j,puesto) {
 }
 
 // ======================================
-// PREFERENCIA DE BANDA
+// NOMBRES DE POSICIONES
 // ======================================
 
-// No es incompatibilidad.
-// No es posición secundaria.
+// Se utilizan solamente para explicar
+// incompatibilidades y secundarias.
 //
-// Se utiliza para desempatar
-// asignaciones tácticamente equivalentes.
+// No se muestran en las fichas
+// de los jugadores.
+
+const NOMBRES_POSICIONES = {
+  POR:"Portero",
+  CT:"Defensa central",
+  LAT:"Defensa lateral",
+  DEF:"Defensa",
+  CC:"Medio",
+  EX:"Extremo",
+  DC:"Delantero"
+};
+
+function nombrePuesto(puesto) {
+  return NOMBRES_POSICIONES[puesto] || puesto;
+}
+
+// ======================================
+// PREFERENCIA DE BANDA
+// ======================================
 
 function costeBanda(j,puesto,x) {
   if (j.invitado || esPortero(j)) {
@@ -1271,12 +1325,6 @@ function costeBanda(j,puesto,x) {
 // ======================================
 // ESPECIALIZACIÓN
 // ======================================
-
-// Favorece mantener centrales
-// y medios en sus zonas naturales.
-//
-// Se aplica después de compatibilidad,
-// secundarias y preferencias de banda.
 
 function costeEspecializacion(j,puesto) {
   if (j.invitado || esPortero(j)) {
@@ -1372,13 +1420,6 @@ function costePuesto(j,puesto) {
 // ASIGNACIÓN ÓPTIMA DE POSICIONES
 // ======================================
 
-// Programación dinámica por máscaras.
-//
-// Busca la mejor colocación posible
-// de los jugadores en los puestos.
-//
-// No incluye porteros.
-
 function asignarPuestos(lista,esquema) {
   const n = lista.length;
 
@@ -1465,12 +1506,12 @@ function contarBits(n) {
 // ======================================
 
 // Para 7 jugadores:
-// 2-4-1 solamente sustituye a
-// 3-3-1 si reduce estrictamente
-// el número de incompatibilidades.
 //
-// No basta con mejorar banda,
-// especialización o equilibrio.
+// 3-3-1 es la formación habitual.
+//
+// 2-4-1 solamente se utiliza
+// si reduce estrictamente el número
+// de incompatibilidades.
 
 function mejorAlineacion(lista) {
   const esquemas = ESQUEMAS[lista.length];
@@ -1522,17 +1563,6 @@ function mejorAlineacion(lista) {
 // ======================================
 // PUNTUACIONES DE EQUIPO
 // ======================================
-
-// Los porteros no participan.
-//
-// Los invitados no tienen notas.
-//
-// Para calcular el equilibrio,
-// las características sin puntuación
-// se consideran neutrales (5,5).
-//
-// No se inventan valoraciones ni
-// se guardan puntuaciones en Supabase.
 
 const VALOR_NEUTRAL = 5.5;
 
@@ -1618,19 +1648,6 @@ function diferenciaEquipos(a,b) {
 // DISTRIBUCIÓN DE PORTEROS
 // ======================================
 
-// 0 porteros:
-// Ambos equipos tienen solamente campo.
-//
-// 1 portero:
-// Un equipo recibe al portero.
-// El otro recibe un jugador de campo más.
-//
-// 2 porteros:
-// Uno para cada equipo.
-//
-// Ambos equipos tienen siempre
-// el mismo número total de jugadores.
-
 function distribucionesPorteros(porteros) {
   if (porteros.length === 0) {
     return [
@@ -1711,19 +1728,6 @@ function compararCandidatos(a,b) {
 // GENERAR EQUIPOS
 // ======================================
 
-// El algoritmo busca combinaciones
-// aleatorias y evalúa las alineaciones.
-//
-// Prioridad:
-// 1. Menos incompatibilidades.
-// 2. Menos posiciones secundarias.
-// 3. Preferencias de banda.
-// 4. Especialización.
-// 5. Equilibrio de características.
-//
-// Se mantiene la posibilidad de
-// obtener distintas combinaciones.
-
 function generarEquipos(lista) {
   const total = lista.length;
 
@@ -1750,10 +1754,6 @@ function generarEquipos(lista) {
   let mejor = null;
 
   const intentos = 1200;
-
-  // Caché de alineaciones para evitar
-  // recalcular repetidamente los mismos
-  // grupos de jugadores.
 
   const cache = new Map();
 
@@ -1872,14 +1872,10 @@ function generarEquipos(lista) {
 // ORDEN DE LOS JUGADORES
 // ======================================
 
-// Portero primero.
-// Después defensas.
-// Después medios.
-// Después extremos.
-// Finalmente delanteros.
+// Este orden se utiliza para copiar.
 //
-// No se muestran posiciones
-// ni puntuaciones junto al nombre.
+// No se muestra una lista duplicada
+// debajo de las pizarras.
 
 function ordenPuesto(puesto) {
   const orden = {
@@ -1935,10 +1931,69 @@ function nombreFormacion(equipo,alineacion) {
 }
 
 // ======================================
+// ANÁLISIS DE INCOMPATIBILIDADES
+// ======================================
+
+// Se analizan las asignaciones finales.
+//
+// No se vuelve a calcular una
+// alineación distinta.
+//
+// Nivel 2 = incompatibilidad.
+// Nivel 1 = posición secundaria.
+//
+// Los porteros quedan excluidos
+// porque ocupan su puesto específico.
+
+function analizarAlineacion(alineacion) {
+  const incompatibilidades = [];
+  const secundarias = [];
+
+  for (const a of alineacion.asignaciones) {
+    const nivel = nivelTactico(
+      a.jugador,
+      a.puesto[2]
+    );
+
+    const detalle = {
+      jugador:a.jugador,
+      puesto:a.puesto[2],
+      nombrePuesto:nombrePuesto(a.puesto[2]),
+      nivel
+    };
+
+    if (nivel === 2) {
+      incompatibilidades.push(detalle);
+    }
+
+    if (nivel === 1) {
+      secundarias.push(detalle);
+    }
+  }
+
+  return {
+    incompatibilidades,
+    secundarias,
+    numeroIncompatibilidades:
+      incompatibilidades.length,
+    numeroSecundarias:
+      secundarias.length
+  };
+}
+
+// ======================================
 // CREAR MARCADOR DE JUGADOR
 // ======================================
 
-function crearMarcador(j,x,y,puesto) {
+// IMPORTANTE:
+//
+// Los círculos no muestran
+// abreviaturas de posiciones.
+//
+// Solo se muestra el círculo
+// y debajo el nombre.
+
+function crearMarcador(j,x,y) {
   const div = document.createElement("div");
 
   div.className = "marcadorJugador";
@@ -1949,8 +2004,8 @@ function crearMarcador(j,x,y,puesto) {
   const ficha = document.createElement("div");
   ficha.className = "fichaJugador";
 
-  ficha.textContent =
-    puesto === "POR" ? "POR" : puesto;
+  // Círculo vacío.
+  ficha.textContent = "";
 
   const etiqueta = document.createElement("div");
   etiqueta.className = "etiquetaJugador";
@@ -1959,6 +2014,142 @@ function crearMarcador(j,x,y,puesto) {
   div.append(ficha,etiqueta);
 
   return div;
+}
+
+// ======================================
+// RESUMEN TÁCTICO POR EQUIPO
+// ======================================
+
+function crearResumenTactico(alineacion) {
+  const analisis =
+    analizarAlineacion(alineacion);
+
+  const caja = document.createElement("div");
+  caja.className = "resumenTactico";
+
+  const titulo = document.createElement("h4");
+  titulo.textContent = "Resumen táctico";
+
+  caja.appendChild(titulo);
+
+  // ==================================
+  // NÚMERO DE INCOMPATIBILIDADES
+  // ==================================
+
+  const pIncompatibles =
+    document.createElement("p");
+
+  pIncompatibles.textContent =
+    "Incompatibilidades: " +
+    analisis.numeroIncompatibilidades;
+
+  pIncompatibles.className =
+    analisis.numeroIncompatibilidades > 0
+      ? "estadoAdvertencia"
+      : "estadoCorrecto";
+
+  caja.appendChild(pIncompatibles);
+
+  // ==================================
+  // NÚMERO DE SECUNDARIAS
+  // ==================================
+
+  const pSecundarias =
+    document.createElement("p");
+
+  pSecundarias.textContent =
+    "Posiciones secundarias utilizadas: " +
+    analisis.numeroSecundarias;
+
+  caja.appendChild(pSecundarias);
+
+  // ==================================
+  // AVISO DE INCOMPATIBILIDADES
+  // ==================================
+
+  if (
+    analisis.numeroIncompatibilidades > 0
+  ) {
+    const aviso = document.createElement("div");
+    aviso.className = "avisoIncompatibilidad";
+
+    const encabezado =
+      document.createElement("strong");
+
+    encabezado.textContent =
+      "⚠️ Incompatibilidades detectadas";
+
+    aviso.appendChild(encabezado);
+
+    const lista = document.createElement("ul");
+
+    for (
+      const item of analisis.incompatibilidades
+    ) {
+      const li = document.createElement("li");
+
+      li.textContent =
+        item.jugador.nombre +
+        " está colocado como " +
+        item.nombrePuesto +
+        ", fuera de sus posiciones " +
+        "principales y secundarias.";
+
+      lista.appendChild(li);
+    }
+
+    aviso.appendChild(lista);
+    caja.appendChild(aviso);
+
+  } else {
+    const correcto = document.createElement("p");
+
+    correcto.className = "estadoCorrecto";
+
+    correcto.textContent =
+      "✓ Ningún jugador está colocado " +
+      "en una posición incompatible.";
+
+    caja.appendChild(correcto);
+  }
+
+  // ==================================
+  // DETALLE DE POSICIONES SECUNDARIAS
+  // ==================================
+
+  if (analisis.numeroSecundarias > 0) {
+    const aviso = document.createElement("div");
+    aviso.className = "avisoSecundaria";
+
+    const encabezado =
+      document.createElement("strong");
+
+    encabezado.textContent =
+      "Posiciones secundarias utilizadas";
+
+    aviso.appendChild(encabezado);
+
+    const lista = document.createElement("ul");
+
+    for (
+      const item of analisis.secundarias
+    ) {
+      const li = document.createElement("li");
+
+      li.textContent =
+        item.jugador.nombre +
+        " juega como " +
+        item.nombrePuesto +
+        ".";
+
+      lista.appendChild(li);
+    }
+
+    aviso.appendChild(lista);
+    caja.appendChild(aviso);
+  }
+
+  return caja;
 }
 
 // ======================================
@@ -2013,25 +2204,27 @@ function crearPizarra(
 
   campo.appendChild(lineas);
 
-  // Colocar jugadores de campo.
+  // ==================================
+  // JUGADORES DE CAMPO
+  // ==================================
 
   for (
     const asignacion of alineacion.asignaciones
   ) {
-    const [x,y,puesto] =
-      asignacion.puesto;
+    const [x,y] = asignacion.puesto;
 
     campo.appendChild(
       crearMarcador(
         asignacion.jugador,
         x,
-        y,
-        puesto
+        y
       )
     );
   }
 
-  // Colocar portero, si existe.
+  // ==================================
+  // PORTERO
+  // ==================================
 
   const portero = equipo.find(esPortero);
 
@@ -2040,37 +2233,26 @@ function crearPizarra(
       crearMarcador(
         portero,
         50,
-        94,
-        "POR"
+        94
       )
     );
   }
 
-  const nota = document.createElement("p");
-  nota.className = "notaPizarra";
+  // ==================================
+  // RESUMEN TÁCTICO
+  // ==================================
 
-  nota.textContent =
-    "Jugadores colocados según sus posiciones " +
-    "principales y secundarias.";
+  const resumen =
+    crearResumenTactico(alineacion);
 
-  const lista = document.createElement("ol");
-  lista.className = "listaEquipo";
-
-  const ordenados =
-    jugadoresOrdenados(equipo,alineacion);
-
-  for (const j of ordenados) {
-    const li = document.createElement("li");
-    li.textContent = j.nombre;
-    lista.appendChild(li);
-  }
+  // No se añade ningún listado
+  // duplicado de jugadores.
 
   caja.append(
     titulo,
     formacion,
     campo,
-    nota,
-    lista
+    resumen
   );
 
   return caja;
@@ -2176,6 +2358,83 @@ function crearComparativa(resultado) {
 }
 
 // ======================================
+// RESUMEN GENERAL DE INCOMPATIBILIDADES
+// ======================================
+
+function mostrarResumenGeneral(resultado) {
+  const zona = $("resumenGeneralTactico");
+
+  zona.replaceChildren();
+
+  const rojo =
+    analizarAlineacion(resultado.alineacionRojo);
+
+  const blanco =
+    analizarAlineacion(resultado.alineacionBlanco);
+
+  const totalIncompatibilidades =
+    rojo.numeroIncompatibilidades +
+    blanco.numeroIncompatibilidades;
+
+  const totalSecundarias =
+    rojo.numeroSecundarias +
+    blanco.numeroSecundarias;
+
+  const titulo = document.createElement("strong");
+
+  titulo.textContent =
+    "Resumen táctico de los dos equipos";
+
+  zona.appendChild(titulo);
+
+  const p1 = document.createElement("p");
+
+  p1.textContent =
+    "Incompatibilidades totales: " +
+    totalIncompatibilidades;
+
+  p1.className =
+    totalIncompatibilidades > 0
+      ? "estadoAdvertencia"
+      : "estadoCorrecto";
+
+  zona.appendChild(p1);
+
+  const p2 = document.createElement("p");
+
+  p2.textContent =
+    "Posiciones secundarias utilizadas: " +
+    totalSecundarias;
+
+  zona.appendChild(p2);
+
+  if (totalIncompatibilidades > 0) {
+    const aviso = document.createElement("p");
+
+    aviso.className = "estadoAdvertencia";
+
+    aviso.textContent =
+      "⚠️ Hay jugadores fuera de sus " +
+      "posiciones admitidas. Consulta " +
+      "el detalle debajo de cada pizarra.";
+
+    zona.appendChild(aviso);
+  } else {
+    const correcto = document.createElement("p");
+
+    correcto.className = "estadoCorrecto";
+
+    correcto.textContent =
+      "✓ Ambos equipos están libres " +
+      "de incompatibilidades tácticas.";
+
+    zona.appendChild(correcto);
+  }
+
+  zona.classList.remove("oculto");
+}
+
+// ======================================
 // MOSTRAR EQUIPOS
 // ======================================
 
@@ -2204,6 +2463,7 @@ function mostrarEquipos(resultado) {
   $("zonaPizarras").classList.remove("oculto");
 
   crearComparativa(resultado);
+  mostrarResumenGeneral(resultado);
 
   const n = resultado.rojo.length;
 
@@ -2239,6 +2499,10 @@ function limpiarEquipos() {
 
   $("comparativaEquipos").classList.add("oculto");
 
+  $("resumenGeneralTactico").replaceChildren();
+
+  $("resumenGeneralTactico").classList.add("oculto");
+
   mensaje("estadoEquipos","");
 }
 
@@ -2269,8 +2533,6 @@ $("generar").addEventListener("click",()=>{
         "No puedes seleccionar más de dos porteros."
       );
     }
-
-    // Comprobar nombres repetidos.
 
     const nombres = lista.map(j=>
       normalizar(j.nombre)
@@ -2366,9 +2628,6 @@ $("copiar").addEventListener("click",async()=>{
     );
 
   } catch(e) {
-    // Alternativa para navegadores que
-    // no permiten Clipboard API.
-
     const area = document.createElement("textarea");
 
     area.value = texto;
