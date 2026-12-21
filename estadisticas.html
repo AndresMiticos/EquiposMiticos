@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Equipos Míticos Pachangueros - Estadísticas</title>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f7f4;
+  color: #18382c;
+}
+
+header {
+  background: #08734f;
+  color: white;
+  text-align: center;
+  padding: 25px 12px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 29px;
+}
+
+header p {
+  margin-bottom: 0;
+}
+
+main {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 18px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #d6e9dc;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+.muted {
+  color: #66786d;
+  line-height: 1.5;
+}
+
+.error {
+  color: #b42318;
+}
+
+.oculto {
+  display: none !important;
+}
+
+/* =====================================
+   TABLAS
+===================================== */
+
+.tabla {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 11px 10px;
+  border-bottom: 1px solid #e0e9e2;
+  text-align: left;
+}
+
+th {
+  background: #e8f4ed;
+}
+
+td:not(:first-child),
+th:not(:first-child) {
+  text-align: center;
+}
+
+tbody tr:nth-child(even) {
+  background: #f8fbf9;
+}
+
+/* =====================================
+   RESULTADOS DE EQUIPOS
+===================================== */
+
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dato {
+  background: #e8f4ed;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+}
+
+.dato strong {
+  display: block;
+  font-size: 32px;
+  margin-top: 8px;
+}
+
+.rojo {
+  color: #dc2626;
+}
+
+.blanco {
+  color: #333;
+}
+
+/* =====================================
+   BOTONES Y BUSCADOR
+===================================== */
+
+button {
+  background: #087c56;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+input[type=search] {
+  padding: 11px;
+  border: 1px solid #b9d1c3;
+  border-radius: 8px;
+  min-width: 200px;
+  max-width: 100%;
+}
+
+/* =====================================
+   MÓVIL
+===================================== */
+
+@media(max-width:600px) {
+
+  .resumen {
+    grid-template-columns: 1fr;
+  }
+
+  th,
+  td {
+    padding: 9px 6px;
+    font-size: 12px;
+  }
+
+  .card {
+    padding: 13px;
+  }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>⚽ Equipos Míticos Pachangueros</h1>
+
+<p>🏆 Estadísticas de partidos · Temporada 2027</p>
+
+</header>
+
+<main>
+
+<!-- =====================================
+     RESULTADOS DE EQUIPOS
+===================================== -->
+
+<section class="card">
+
+<div class="toolbar">
+
+<h2 style="margin:0">
+Resultados de los equipos
+</h2>
+
+<button id="actualizar" type="button">
+Actualizar
+</button>
+
+</div>
+
+<p class="muted">
+Solo cuentan los partidos con resultado registrado.
+Los pendientes y cancelados no se contabilizan.
+</p>
+
+<div class="resumen">
+
+<div class="dato">
+
+<span>🔴 Victorias Rojo</span>
+
+<strong id="rojo" class="rojo">0</strong>
+
+</div>
+
+<div class="dato">
+
+<span>⚪ Victorias Blanco</span>
+
+<strong id="blanco" class="blanco">0</strong>
+
+</div>
+
+<div class="dato">
+
+<span>🤝 Empates</span>
+
+<strong id="empates">0</strong>
+
+</div>
+
+</div>
+
+<p id="total" class="muted"></p>
+
+</section>
+
+<!-- =====================================
+     ESTADÍSTICAS INDIVIDUALES
+===================================== -->
+
+<section class="card">
+
+<div class="toolbar">
+
+<h2 style="margin:0">
+Estadísticas por jugador
+</h2>
+
+<input
+  id="buscar"
+  type="search"
+  placeholder="Buscar jugador"
+  aria-label="Buscar jugador"
+>
+
+</div>
+
+<p class="muted">
+PJ: jugados · PG: ganados · PE: empatados ·
+PP: perdidos · % victorias: PG / PJ.
+Los jugadores sin partidos registrados aparecen con cero.
+</p>
+
+<div class="tabla">
+
+<table>
+
+<thead>
+
+<tr>
+<th>Jugador</th>
+<th>PJ</th>
+<th>PG</th>
+<th>PE</th>
+<th>PP</th>
+<th>% victorias</th>
+</tr>
+
+</thead>
+
+<tbody id="filas">
+
+<tr>
+<td colspan="6">
+Cargando estadísticas...
+</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</section>
+
+<p id="estado" role="status" class="muted"></p>
+
+</main>
+
+<script>
+
+"use strict";
+
+/* =====================================
+   CONFIGURACIÓN SUPABASE
+===================================== */
+
+const URL_SUPABASE =
+  "https://cjldyqsxplvedvtggwmc.supabase.co";
+
+const KEY =
+  "sb_publishable_El-pz7EO6sgmzC1myqVldg_NJePT19G";
+
+const $ = id => document.getElementById(id);
+
+let registros = [];
+
+
+/* =====================================
+   NORMALIZAR NOMBRES
+===================================== */
+
+function normalizar(t) {
+
+  return String(t ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toUpperCase();
+
+}
+
+
+/* =====================================
+   CONSULTAR SUPABASE
+===================================== */
+
+async function obtener(url, opciones = {}) {
+
+  const r = await fetch(url, {
+
+    ...opciones,
+
+    headers: {
+      apikey: KEY,
+      ...opciones.headers
+    }
+
+  });
+
+  const texto = await r.text();
+
+  let d = null;
+
+  try {
+
+    d = texto ? JSON.parse(texto) : null;
+
+  } catch {
+
+    throw Error(
+      "La respuesta de Supabase no es válida."
+    );
+
+  }
+
+  if (!r.ok || d?.error) {
+
+    throw Error(
+      d?.message ||
+      d?.error_description ||
+      d?.error ||
+      "Error de conexión con Supabase"
+    );
+
+  }
+
+  return d;
+
+}
+
+
+/* =====================================
+   MOSTRAR ESTADÍSTICAS
+===================================== */
+
+function render() {
+
+  const filtro = normalizar(
+    $("buscar").value
+  );
+
+  const lista = registros.filter(
+    j => normalizar(j.nombre).includes(filtro)
+  );
+
+  const cuerpo = $("filas");
+
+  cuerpo.replaceChildren();
+
+  if (!lista.length) {
+
+    const tr = document.createElement("tr");
+
+    const td = document.createElement("td");
+
+    td.colSpan = 6;
+
+    td.textContent =
+      "No hay jugadores que coincidan.";
+
+    tr.append(td);
+
+    cuerpo.append(tr);
+
+    return;
+
+  }
+
+  for (const j of lista) {
+
+    const tr = document.createElement("tr");
+
+    const porcentaje = j.pj
+      ? (100 * j.pg / j.pj).toFixed(2) + " %"
+      : "0,00 %";
+
+    const valores = [
+
+      j.nombre,
+      j.pj,
+      j.pg,
+      j.pe,
+      j.pp,
+      porcentaje
+
+    ];
+
+    for (const valor of valores) {
+
+      const td = document.createElement("td");
+
+      td.textContent = valor;
+
+      tr.append(td);
+
+    }
+
+    cuerpo.append(tr);
+
+  }
+
+}
+
+
+/* =====================================
+   CARGAR ESTADÍSTICAS
+===================================== */
+
+async function cargar() {
+
+  $("actualizar").disabled = true;
+
+  $("estado").textContent =
+    "Consultando estadísticas...";
+
+  try {
+
+    const [
+      estadisticas,
+      partidos,
+      publicos
+    ] = await Promise.all([
+
+      obtener(
+        URL_SUPABASE +
+        "/rest/v1/estadisticas_jugadores" +
+        "?select=nombre_jugador," +
+        "partidos_jugados," +
+        "partidos_ganados," +
+        "partidos_empatados," +
+        "partidos_perdidos," +
+        "porcentaje_victorias"
+      ),
+
+      obtener(
+        URL_SUPABASE +
+        "/rest/v1/partidos" +
+        "?select=estado,resultado" +
+        "&estado=eq.jugado" +
+        "&fecha=gte.2027-01-13" +
+        "&fecha=lte.2027-12-31"
+      ),
+
+      obtener(
+        URL_SUPABASE +
+        "/functions/v1/resultados-publicos",
+
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+            accion: "resultados"
+          })
+        }
+      )
+
+    ]);
+
+    /* COMPROBAR RESPUESTAS */
+
+    if (
+      !Array.isArray(estadisticas) ||
+      !Array.isArray(partidos) ||
+      !Array.isArray(publicos?.jugadores)
+    ) {
+
+      throw Error(
+        "Supabase no ha devuelto los datos esperados."
+      );
+
+    }
+
+
+    /* CREAR LISTADO DE JUGADORES */
+
+    const mapa = new Map();
+
+    for (const j of publicos.jugadores) {
+
+      const nombre = normalizar(j.nombre);
+
+      if (nombre && !mapa.has(nombre)) {
+
+        mapa.set(nombre, {
+
+          nombre,
+          pj: 0,
+          pg: 0,
+          pe: 0,
+          pp: 0
+
+        });
+
+      }
+
+    }
+
+
+    /* INCORPORAR ESTADÍSTICAS */
+
+    for (const e of estadisticas) {
+
+      const nombre = normalizar(
+        e.nombre_jugador
+      );
+
+      if (!nombre) continue;
+
+      mapa.set(nombre, {
+
+        nombre,
+
+        pj: Number(e.partidos_jugados) || 0,
+
+        pg: Number(e.partidos_ganados) || 0,
+
+        pe: Number(e.partidos_empatados) || 0,
+
+        pp: Number(e.partidos_perdidos) || 0
+
+      });
+
+    }
+
+
+    /* ORDENAR ALFABÉTICAMENTE */
+
+    registros = [...mapa.values()].sort(
+      (a, b) => a.nombre.localeCompare(
+        b.nombre,
+        "es"
+      )
+    );
+
+
+    /* VICTORIAS DEL EQUIPO ROJO */
+
+    $("rojo").textContent = partidos.filter(
+      p => p.resultado === "rojo"
+    ).length;
+
+
+    /* VICTORIAS DEL EQUIPO BLANCO */
+
+    $("blanco").textContent = partidos.filter(
+      p => p.resultado === "blanco"
+    ).length;
+
+
+    /* EMPATES */
+
+    $("empates").textContent = partidos.filter(
+      p => p.resultado === "empate"
+    ).length;
+
+
+    /* TOTAL DE PARTIDOS */
+
+    $("total").textContent =
+      "Partidos disputados registrados: " +
+      partidos.length;
+
+
+    /* MOSTRAR TABLA */
+
+    $("estado").textContent =
+      "Datos actualizados correctamente.";
+
+    $("estado").className = "muted";
+
+    render();
+
+  } catch (e) {
+
+    $("estado").textContent =
+      "No se pudieron cargar las estadísticas: " +
+      e.message;
+
+    $("estado").className = "error";
+
+    $("filas").replaceChildren();
+
+    const tr = document.createElement("tr");
+
+    const td = document.createElement("td");
+
+    td.colSpan = 6;
+
+    td.textContent = "Error al cargar datos.";
+
+    tr.append(td);
+
+    $("filas").append(tr);
+
+  } finally {
+
+    $("actualizar").disabled = false;
+
+  }
+
+}
+
+
+/* =====================================
+   BOTONES
+===================================== */
+
+$("actualizar").addEventListener(
+  "click",
+  cargar
+);
+
+$("buscar").addEventListener(
+  "input",
+  render
+);
+
+
+/* =====================================
+   INICIO AUTOMÁTICO
+===================================== */
+
+cargar();
+
+</script>
+
+</body>
+</html>
