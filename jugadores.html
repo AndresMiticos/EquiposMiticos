@@ -137,6 +137,95 @@ button:disabled {
   color: #08734f;
 }
 
+/* RESUMEN DE VOTACIONES */
+
+.resumenVotaciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.datoVotaciones {
+  background: #e8f4ed;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.datoVotaciones strong {
+  display: block;
+  font-size: 32px;
+  color: #08734f;
+  margin-bottom: 8px;
+}
+
+.datoVotaciones span {
+  color: #45665a;
+  font-size: 14px;
+}
+
+/* RANKING */
+
+.tablaRanking {
+  overflow-x: auto;
+}
+
+.tablaRanking table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tablaRanking th {
+  background: #e8f4ed;
+  color: #18382c;
+  padding: 13px;
+  text-align: left;
+}
+
+.tablaRanking td {
+  padding: 12px 13px;
+  border-bottom: 1px solid #e0e9e2;
+}
+
+.tablaRanking th:first-child,
+.tablaRanking td:first-child {
+  width: 90px;
+  text-align: center;
+}
+
+.tablaRanking th:last-child,
+.tablaRanking td:last-child {
+  width: 110px;
+  text-align: center;
+}
+
+.tablaRanking tbody tr:nth-child(even) {
+  background: #f7faf8;
+}
+
+.tablaRanking tbody tr:first-child {
+  background: #fff6d8;
+  font-weight: bold;
+}
+
+.tablaRanking tbody tr:nth-child(2) {
+  background: #f0f2f4;
+}
+
+.tablaRanking tbody tr:nth-child(3) {
+  background: #f8ede2;
+}
+
+.notaRanking {
+  font-weight: bold;
+  color: #08734f;
+}
+
+.posicionRanking {
+  font-weight: bold;
+}
+
 /* HEXAGONO Y POSICIONES */
 
 .zonaJugador {
@@ -242,10 +331,6 @@ button:disabled {
 
 /* VISTA GENERAL */
 
-#vistaGeneral {
-  display: block;
-}
-
 #listaFichas {
   display: flex;
   flex-direction: column;
@@ -302,6 +387,24 @@ button:disabled {
   .acciones button {
     flex: 1;
   }
+
+  .resumenVotaciones {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .datoVotaciones {
+    padding: 14px 8px;
+  }
+
+  .datoVotaciones strong {
+    font-size: 26px;
+  }
+
+  .tablaRanking th,
+  .tablaRanking td {
+    padding: 10px 7px;
+    font-size: 13px;
+  }
 }
 </style>
 </head>
@@ -310,7 +413,7 @@ button:disabled {
 
 <header>
   <h1>⚽ Equipos Míticos Pachangueros</h1>
-  <p>Fichas de jugadores</p>
+  <p>Fichas y ranking de jugadores</p>
 </header>
 
 <main>
@@ -348,6 +451,54 @@ button:disabled {
 </section>
 
 <div id="panel" class="oculto">
+
+<!-- RESUMEN DE VOTACIONES -->
+
+<section class="card">
+  <h2>📊 Resumen de votaciones</h2>
+
+  <div class="resumenVotaciones">
+
+    <div class="datoVotaciones">
+      <strong id="totalJugadores">0</strong>
+      <span>Jugadores registrados</span>
+    </div>
+
+    <div class="datoVotaciones">
+      <strong id="totalSesiones">0</strong>
+      <span>Sesiones de votación creadas</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- RANKING -->
+
+<section class="card">
+  <h2>🏆 Ranking de jugadores</h2>
+
+  <p class="muted">
+    Clasificación ordenada por puntuación global,
+    de mayor a menor.
+    Los porteros no participan en el ranking.
+  </p>
+
+  <div class="tablaRanking">
+    <table>
+      <thead>
+        <tr>
+          <th>Ranking</th>
+          <th>Jugador</th>
+          <th>Nota</th>
+        </tr>
+      </thead>
+
+      <tbody id="tablaRanking"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- FICHAS -->
 
 <section class="card">
   <h2>⚽ Fichas de jugadores</h2>
@@ -466,7 +617,9 @@ button:disabled {
 <script>
 "use strict";
 
+// ======================================
 // CONFIGURACION SUPABASE
+// ======================================
 
 const URL_SUPABASE =
   "https://cjldyqsxplvedvtggwmc.supabase.co";
@@ -483,7 +636,39 @@ let accessToken = "";
 let jugadores = [];
 let vistaActual = "individual";
 
+// ======================================
+// PORTEROS EXCLUIDOS DEL RANKING
+// ======================================
+
+const NOMBRES_PORTEROS = [
+  "HUGO",
+  "SORIN",
+  "SERGIO"
+];
+
+function esPortero(jugador) {
+  const nombre = normalizarNombre(jugador.nombre);
+
+  if (jugador.portero === true)
+    return true;
+
+  if (NOMBRES_PORTEROS.includes(nombre))
+    return true;
+
+  return [
+    "PORTERO",
+    "PORTERIA",
+    "ARQUERO",
+    "GUARDAMETA",
+    "POR",
+    "PT",
+    "GK"
+  ].includes(normalizarNombre(jugador.posicion));
+}
+
+// ======================================
 // POSICIONES DE LOS 25 JUGADORES
+// ======================================
 
 const POSICIONES_JUGADORES = {
   "MORALES": ["CT", "CA", "LIB"],
@@ -528,7 +713,9 @@ const GRUPOS_POSICIONES = [
   }
 ];
 
+// ======================================
 // SEIS CARACTERISTICAS
+// ======================================
 
 const CARACTERISTICAS = [
   { campo: "ataque", sigla: "ATQ", nombre: "Ataque" },
@@ -538,6 +725,10 @@ const CARACTERISTICAS = [
   { campo: "resistencia", sigla: "RES", nombre: "Resistencia" },
   { campo: "velocidad", sigla: "VCD", nombre: "Velocidad" }
 ];
+
+// ======================================
+// FUNCIONES GENERALES
+// ======================================
 
 function normalizarNombre(nombre) {
   return String(nombre || "")
@@ -579,7 +770,78 @@ function numeroVotos(jugador) {
     : "0";
 }
 
-// CREAR POSICIONES EN CUALQUIER CONTENEDOR
+// ======================================
+// MOSTRAR RESUMEN DE VOTACIONES
+// ======================================
+
+function mostrarResumenVotaciones(datos) {
+
+  $("totalJugadores").textContent =
+    jugadores.length;
+
+  $("totalSesiones").textContent =
+    datos.total_sesiones ?? 0;
+}
+
+// ======================================
+// MOSTRAR RANKING
+// ======================================
+
+function mostrarRanking() {
+
+  const tabla = $("tablaRanking");
+  tabla.replaceChildren();
+
+  const lista = [...jugadores]
+    .filter(j => !esPortero(j))
+    .sort((a,b) => {
+
+      const notaA = valorReal(a.puntuacion_global);
+      const notaB = valorReal(b.puntuacion_global);
+
+      if (notaA === null && notaB === null) {
+        return String(a.nombre || "").localeCompare(
+          String(b.nombre || ""),
+          "es"
+        );
+      }
+
+      if (notaA === null) return 1;
+      if (notaB === null) return -1;
+
+      if (notaB !== notaA) {
+        return notaB - notaA;
+      }
+
+      return String(a.nombre || "").localeCompare(
+        String(b.nombre || ""),
+        "es"
+      );
+    });
+
+  lista.forEach((jugador,indice) => {
+
+    const fila = document.createElement("tr");
+
+    const ranking = document.createElement("td");
+    ranking.className = "posicionRanking";
+    ranking.textContent = indice + 1;
+
+    const nombre = document.createElement("td");
+    nombre.textContent = jugador.nombre || "Jugador";
+
+    const nota = document.createElement("td");
+    nota.className = "notaRanking";
+    nota.textContent = numero(jugador.puntuacion_global);
+
+    fila.append(ranking,nombre,nota);
+    tabla.appendChild(fila);
+  });
+}
+
+// ======================================
+// CREAR POSICIONES
+// ======================================
 
 function crearPosiciones(jugador, contenedor) {
   contenedor.replaceChildren();
@@ -622,7 +884,9 @@ function crearPosiciones(jugador, contenedor) {
   }
 }
 
+// ======================================
 // SVG
+// ======================================
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -653,7 +917,9 @@ function puntoHexagono(indice, valor) {
   };
 }
 
-// DIBUJAR HEXAGONO EN CUALQUIER SVG
+// ======================================
+// DIBUJAR HEXAGONO
+// ======================================
 
 function dibujarHexagonoEn(jugador, svg) {
   svg.replaceChildren();
@@ -746,7 +1012,9 @@ function dibujarHexagonoEn(jugador, svg) {
   });
 }
 
+// ======================================
 // CREAR ESTADISTICAS
+// ======================================
 
 function crearEstadisticas(jugador, contenedor) {
   contenedor.replaceChildren();
@@ -766,7 +1034,9 @@ function crearEstadisticas(jugador, contenedor) {
   }
 }
 
+// ======================================
 // CREAR FICHA COMPLETA
+// ======================================
 
 function crearFicha(jugador) {
   const ficha = document.createElement("section");
@@ -855,7 +1125,9 @@ function crearFicha(jugador) {
   return ficha;
 }
 
+// ======================================
 // ORDEN ALFABETICO
+// ======================================
 
 function ordenarJugadores() {
   jugadores.sort((a, b) =>
@@ -866,7 +1138,9 @@ function ordenarJugadores() {
   );
 }
 
+// ======================================
 // MOSTRAR SELECTOR
+// ======================================
 
 function mostrarSelector() {
   const selector = $("selectorJugador");
@@ -892,7 +1166,9 @@ function mostrarSelector() {
   mostrarJugador();
 }
 
+// ======================================
 // MOSTRAR FICHA INDIVIDUAL
+// ======================================
 
 function mostrarJugador() {
   const selector = $("selectorJugador");
@@ -936,7 +1212,9 @@ function mostrarJugador() {
   crearPosiciones(jugador, $("posicionesJugador"));
 }
 
+// ======================================
 // MOSTRAR TODOS LOS JUGADORES
+// ======================================
 
 function mostrarTodos() {
   const contenedor = $("listaFichas");
@@ -953,7 +1231,9 @@ function mostrarTodos() {
   }
 }
 
+// ======================================
 // CAMBIAR ENTRE VISTAS
+// ======================================
 
 function cambiarVista(vista) {
   vistaActual = vista;
@@ -1012,7 +1292,9 @@ function cambiarVista(vista) {
   }
 }
 
+// ======================================
 // INICIAR SESION
+// ======================================
 
 async function iniciarSesion(email, password) {
   const respuesta = await fetch(
@@ -1040,7 +1322,9 @@ async function iniciarSesion(email, password) {
   return datos.access_token;
 }
 
+// ======================================
 // CONSULTAR RESULTADOS
+// ======================================
 
 async function consultarResultados() {
   const respuesta = await fetch(FUNCION, {
@@ -1072,6 +1356,13 @@ async function consultarResultados() {
 
   jugadores = datos.jugadores;
 
+  // NUEVO: RESUMEN DE VOTACIONES
+  mostrarResumenVotaciones(datos);
+
+  // NUEVO: RANKING
+  mostrarRanking();
+
+  // FICHAS EXISTENTES
   mostrarSelector();
 
   if (vistaActual === "general") {
@@ -1079,7 +1370,9 @@ async function consultarResultados() {
   }
 }
 
+// ======================================
 // LOGIN
+// ======================================
 
 $("formLogin").addEventListener(
   "submit",
@@ -1127,7 +1420,9 @@ $("formLogin").addEventListener(
   }
 );
 
+// ======================================
 // EVENTOS
+// ======================================
 
 $("selectorJugador").addEventListener(
   "change",
@@ -1144,7 +1439,9 @@ $("botonTodos").addEventListener(
   () => cambiarVista("general")
 );
 
+// ======================================
 // ACTUALIZAR
+// ======================================
 
 $("actualizar").addEventListener(
   "click",
@@ -1175,7 +1472,9 @@ $("actualizar").addEventListener(
   }
 );
 
+// ======================================
 // CERRAR SESION
+// ======================================
 
 $("salir").addEventListener(
   "click",
@@ -1190,6 +1489,11 @@ $("salir").addEventListener(
 
     $("estadoLogin").textContent = "";
     $("estadoResultados").textContent = "";
+
+    $("totalJugadores").textContent = "0";
+    $("totalSesiones").textContent = "0";
+
+    $("tablaRanking").replaceChildren();
 
     $("selectorJugador").replaceChildren();
     $("hexagono").replaceChildren();
