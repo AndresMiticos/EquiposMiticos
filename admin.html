@@ -3,486 +3,423 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <title>Equipos Míticos Pachangueros - Creación de equipos</title>
 
 <style>
-
-* {
-  box-sizing: border-box;
-}
-
+* { box-sizing:border-box; }
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f2f7f4;
-  color: #18382c;
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f2f7f4;
+  color:#18382c;
 }
-
 header {
-  background: #08734f;
-  color: white;
-  text-align: center;
-  padding: 24px;
+  background:#08734f;
+  color:white;
+  text-align:center;
+  padding:24px;
 }
-
-header h1 {
-  margin: 0;
-  font-size: 30px;
-}
-
-main {
-  max-width: 1050px;
-  margin: auto;
-  padding: 18px;
-}
-
+header h1 { margin:0; font-size:30px; }
+main { max-width:1050px; margin:auto; padding:18px; }
 .card {
-  background: white;
-  border: 1px solid #d6e9dc;
-  border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 18px;
+  background:white;
+  border:1px solid #d6e9dc;
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:18px;
 }
-
-.oculto {
-  display: none !important;
+.oculto { display:none !important; }
+input[type=text],input[type=email],input[type=password],select {
+  padding:12px;
+  border:1px solid #b9d1c3;
+  border-radius:8px;
+  font-size:15px;
+  max-width:100%;
 }
-
-input[type=text] {
-  padding: 12px;
-  border: 1px solid #b9d1c3;
-  border-radius: 8px;
-  font-size: 15px;
-}
-
 button {
-  background: #087c56;
-  color: white;
-  border: 0;
-  border-radius: 8px;
-  padding: 12px 16px;
-  font-weight: bold;
-  cursor: pointer;
+  background:#087c56;
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:12px 16px;
+  font-weight:bold;
+  cursor:pointer;
 }
-
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-.secundario {
-  background: #45665a;
-}
-
-.error {
-  color: #b42318;
-}
-
-.muted {
-  color: #66786d;
-  line-height: 1.5;
-}
-
+button:disabled { opacity:.5; cursor:not-allowed; }
+.secundario { background:#45665a; }
+.peligro { background:#b42318; }
+.error { color:#b42318; }
+.muted { color:#66786d; line-height:1.5; }
 .acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 15px 0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:15px 0;
 }
-
-.filaJugador,
-.filaInvitado {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  border-bottom: 1px solid #e5eee7;
+.filaJugador,.filaInvitado {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px;
+  border-bottom:1px solid #e5eee7;
 }
-
 .filaJugador input[type=checkbox],
 .filaInvitado input[type=checkbox] {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
+  width:20px;
+  height:20px;
+  flex-shrink:0;
 }
-
-.filaJugador span,
-.filaInvitado input[type=text] {
-  flex: 1;
-  min-width: 0;
+.filaJugador span,.filaInvitado input[type=text] {
+  flex:1;
+  min-width:0;
 }
-
-.zonaPorteros,
-.zonaInvitados,
-.comparativa {
-  background: #e8f4ed;
-  border-radius: 12px;
-  padding: 18px;
-  margin-top: 18px;
+.zonaPorteros,.zonaInvitados,.comparativa {
+  background:#e8f4ed;
+  border-radius:12px;
+  padding:18px;
+  margin-top:18px;
 }
-
-.zonaPorteros h3,
-.zonaInvitados h3 {
-  margin-top: 0;
+.zonaPorteros h3,.zonaInvitados h3 { margin-top:0; }
+.tabla { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th,td {
+  padding:10px;
+  border-bottom:1px solid #e0e9e2;
+  text-align:left;
 }
-
-.tabla {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-th, td {
-  padding: 10px;
-  border-bottom: 1px solid #e0e9e2;
-  text-align: left;
-}
-
-th {
-  background: #e8f4ed;
-}
-
+th { background:#e8f4ed; }
 .comparativa th:not(:first-child),
-.comparativa td:not(:first-child) {
-  text-align: center;
-}
-
-.filaGlobal {
-  background: #dcefe3;
-  font-weight: bold;
-}
-
-.cabeceraRojo {
-  color: #dc2626;
-}
-
-.cabeceraBlanco {
-  color: #111;
-}
-
-/* =====================================
-   PIZARRAS
-===================================== */
-
+.comparativa td:not(:first-child) { text-align:center; }
+.filaGlobal { background:#dcefe3; font-weight:bold; }
+.cabeceraRojo { color:#dc2626; }
+.cabeceraBlanco { color:#111; }
 .pizarras {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
 }
-
 .pizarraEquipo {
-  background: white;
-  border: 1px solid #d6e9dc;
-  border-radius: 14px;
-  padding: 18px;
-  min-width: 0;
-  text-align: center;
+  background:white;
+  border:1px solid #d6e9dc;
+  border-radius:14px;
+  padding:18px;
+  min-width:0;
+  text-align:center;
 }
-
-.pizarraRoja h3 {
-  color: #dc2626;
-}
-
-.pizarraBlanca h3 {
-  color: #111;
-}
-
-/* =====================================
-   NUEVA CABECERA DE ALINEACIONES
-===================================== */
-
+.pizarraRoja h3 { color:#dc2626; }
+.pizarraBlanca h3 { color:#111; }
 .cabeceraAlineaciones {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:20px;
 }
-
-.cabeceraAlineaciones h2 {
-  margin: 0;
-}
-
-.cabeceraAlineaciones button {
-  flex-shrink: 0;
-}
-
-/* =====================================
-   CAMPO DE FÚTBOL
-===================================== */
-
+.cabeceraAlineaciones h2 { margin:0; }
 .campoFutbol {
-  position: relative;
-  width: 100%;
-  aspect-ratio: .76;
-  overflow: hidden;
-  border: 3px solid white;
-  border-radius: 5px;
-  background: repeating-linear-gradient(
+  position:relative;
+  width:100%;
+  aspect-ratio:.76;
+  overflow:hidden;
+  border:3px solid white;
+  border-radius:5px;
+  background:repeating-linear-gradient(
     to bottom,
-    #258b4c 0%,
-    #258b4c 12.5%,
-    #218047 12.5%,
-    #218047 25%
+    #258b4c 0%,#258b4c 12.5%,
+    #218047 12.5%,#218047 25%
   );
 }
-
 .lineasCampo {
-  position: absolute;
-  inset: 4%;
-  border: 2px solid #ffffffb8;
-  pointer-events: none;
+  position:absolute;
+  inset:4%;
+  border:2px solid #ffffffb8;
+  pointer-events:none;
 }
-
 .lineaCentral {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  border-top: 2px solid #ffffffb8;
+  position:absolute;
+  left:0;right:0;top:50%;
+  border-top:2px solid #ffffffb8;
 }
-
 .circuloCentral {
-  position: absolute;
-  width: 26%;
-  aspect-ratio: 1;
-  border: 2px solid #ffffffb8;
-  border-radius: 50%;
-  left: 37%;
-  top: 50%;
-  transform: translateY(-50%);
+  position:absolute;
+  width:26%;
+  aspect-ratio:1;
+  border:2px solid #ffffffb8;
+  border-radius:50%;
+  left:37%;top:50%;
+  transform:translateY(-50%);
 }
-
-.areaSuperior,
-.areaInferior {
-  position: absolute;
-  left: 24%;
-  width: 52%;
-  height: 15%;
-  border: 2px solid #ffffffb8;
+.areaSuperior,.areaInferior {
+  position:absolute;
+  left:24%;
+  width:52%;
+  height:15%;
+  border:2px solid #ffffffb8;
 }
-
-.areaSuperior {
-  top: 0;
-  border-top: 0;
-}
-
-.areaInferior {
-  bottom: 0;
-  border-bottom: 0;
-}
-
-/* =====================================
-   JUGADORES EN EL CAMPO
-===================================== */
-
+.areaSuperior { top:0; border-top:0; }
+.areaInferior { bottom:0; border-bottom:0; }
 .marcadorJugador {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 31%;
-  max-width: 130px;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  position:absolute;
+  transform:translate(-50%,-50%);
+  width:31%;
+  max-width:130px;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
 }
-
 .fichaJugador {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 5px #0005;
+  width:34px;height:34px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 2px 5px #0005;
 }
-
 .pizarraRoja .fichaJugador {
-  background: #dc2626;
-  border: 2px solid white;
+  background:#dc2626;
+  border:2px solid white;
 }
-
 .pizarraBlanca .fichaJugador {
-  background: white;
-  border: 2px solid #333;
+  background:white;
+  border:2px solid #333;
 }
-
 .etiquetaJugador {
-  background: #123d2fe8;
-  color: white;
-  border-radius: 5px;
-  padding: 4px 5px;
-  font-size: 11px;
-  font-weight: bold;
-  line-height: 1.2;
-  width: 100%;
-  overflow-wrap: anywhere;
+  background:#123d2fe8;
+  color:white;
+  border-radius:5px;
+  padding:4px 5px;
+  font-size:11px;
+  font-weight:bold;
+  line-height:1.2;
+  width:100%;
+  overflow-wrap:anywhere;
 }
-
 .nombreFormacion {
-  font-weight: bold;
-  color: #45665a;
-  margin-bottom: 12px;
+  font-weight:bold;
+  color:#45665a;
+  margin-bottom:12px;
 }
-
-/* =====================================
-   RESUMEN TÁCTICO
-===================================== */
-
 .resumenTactico {
-  margin-top: 15px;
-  padding: 14px;
-  border-radius: 10px;
-  background: #f4f8f5;
-  text-align: left;
-  font-size: 13px;
-  line-height: 1.6;
+  margin-top:15px;
+  padding:14px;
+  border-radius:10px;
+  background:#f4f8f5;
+  text-align:left;
+  font-size:13px;
+  line-height:1.6;
 }
-
-.resumenTactico h4 {
-  margin: 0 0 10px;
-  font-size: 15px;
-}
-
-.resumenTactico p {
-  margin: 6px 0;
-}
-
-.resumenTactico ul {
-  margin: 8px 0;
-  padding-left: 20px;
-}
-
-.resumenTactico li {
-  margin-bottom: 5px;
-}
-
-.estadoCorrecto {
-  color: #08734f;
-  font-weight: bold;
-}
-
-.estadoAdvertencia {
-  color: #b42318;
-  font-weight: bold;
-}
-
+.resumenTactico h4 { margin:0 0 10px; font-size:15px; }
+.resumenTactico p { margin:6px 0; }
+.resumenTactico ul { margin:8px 0; padding-left:20px; }
+.resumenTactico li { margin-bottom:5px; }
+.estadoCorrecto { color:#08734f; font-weight:bold; }
+.estadoAdvertencia { color:#b42318; font-weight:bold; }
 .avisoIncompatibilidad {
-  background: #fff0ee;
-  border: 1px solid #f2b8b3;
-  border-radius: 8px;
-  padding: 10px;
-  margin-top: 10px;
+  background:#fff0ee;
+  border:1px solid #f2b8b3;
+  border-radius:8px;
+  padding:10px;
+  margin-top:10px;
 }
-
 .avisoSecundaria {
-  background: #fff8e8;
-  border: 1px solid #ead9a5;
-  border-radius: 8px;
-  padding: 10px;
-  margin-top: 10px;
+  background:#fff8e8;
+  border:1px solid #ead9a5;
+  border-radius:8px;
+  padding:10px;
+  margin-top:10px;
 }
-
 .resumenGeneralTactico {
-  margin-top: 15px;
-  padding: 14px;
-  border-radius: 10px;
-  background: #e8f4ed;
-  line-height: 1.6;
+  margin-top:15px;
+  padding:14px;
+  border-radius:10px;
+  background:#e8f4ed;
+  line-height:1.6;
 }
-
-/* =====================================
-   MÓVIL
-===================================== */
-
+.panelPartido {
+  background:#e8f4ed;
+  border-radius:12px;
+  padding:18px;
+}
+.panelPartido select { width:100%; }
+.estadoPartido {
+  display:inline-block;
+  border-radius:20px;
+  padding:7px 13px;
+  background:#dcefe3;
+  font-weight:bold;
+}
+.formLogin {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+}
+.formLogin input { flex:1; min-width:180px; }
+.resultadoGuardado {
+  padding:15px;
+  background:#f4f8f5;
+  border-radius:10px;
+  margin-top:15px;
+}
+.listaHistorial {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+  margin-top:15px;
+}
+.equipoHistorial {
+  padding:15px;
+  background:#f4f8f5;
+  border-radius:10px;
+}
+.equipoHistorial h4 { margin-top:0; }
+.equipoHistorial ul { padding-left:20px; line-height:1.7; }
+.aviso {
+  padding:12px;
+  border-radius:8px;
+  background:#fff8e8;
+  border:1px solid #ead9a5;
+  margin:12px 0;
+}
 @media(max-width:750px) {
-
-  .pizarras {
-    grid-template-columns: 1fr;
-  }
-
-  .campoFutbol {
-    max-width: 480px;
-    margin: auto;
-  }
+  .pizarras,.listaHistorial { grid-template-columns:1fr; }
+  .campoFutbol { max-width:480px; margin:auto; }
 }
-
 @media(max-width:380px) {
-
-  .card {
-    padding: 12px;
-  }
-
-  .etiquetaJugador {
-    font-size: 10px;
-  }
-
-  .fichaJugador {
-    width: 30px;
-    height: 30px;
-  }
-
-  .cabeceraAlineaciones button {
-    width: 100%;
-  }
+  .card { padding:12px; }
+  .etiquetaJugador { font-size:10px; }
+  .fichaJugador { width:30px;height:30px; }
+  .cabeceraAlineaciones button { width:100%; }
 }
-
 </style>
 </head>
 
 <body>
 
 <header>
-
   <h1>⚽ Equipos Míticos Pachangueros</h1>
-
   <p>Creación de equipos</p>
-
 </header>
 
 <main>
 
-<!-- PANTALLA DE CARGA -->
-
 <section id="pantallaCarga" class="card">
-
   <h2>⚽ Cargando jugadores...</h2>
-
-  <p class="muted">
-    Consultando las puntuaciones.
-  </p>
-
+  <p class="muted">Consultando las puntuaciones.</p>
 </section>
 
-<!-- PANTALLA DE ERROR -->
-
 <section id="pantallaError" class="card oculto">
-
   <h2>No se pudieron cargar los jugadores</h2>
-
   <p id="mensajeError" class="error"></p>
-
-  <button id="reintentar" type="button">
-    Reintentar
-  </button>
-
+  <button id="reintentar" type="button">Reintentar</button>
 </section>
 
 <div id="panel" class="oculto">
 
-<!-- =====================================
-     JUGADORES DISPONIBLES
-===================================== -->
+<!-- PARTIDOS -->
 
 <section class="card">
+  <h2>📅 Partidos de 2027</h2>
 
+  <div class="panelPartido">
+    <label for="selectorPartido">
+      <strong>Seleccionar miércoles</strong>
+    </label>
+
+    <select id="selectorPartido">
+      <option value="">Cargando calendario...</option>
+    </select>
+
+    <p id="estadoPartido" role="status"></p>
+
+    <div class="acciones">
+      <button id="consultarPartido" type="button">
+        Consultar partido
+      </button>
+    </div>
+  </div>
+
+  <div id="historialPartido" class="oculto">
+    <h3>Alineaciones oficiales guardadas</h3>
+    <div id="equiposGuardados" class="listaHistorial"></div>
+    <div id="resultadoGuardado" class="resultadoGuardado"></div>
+  </div>
+
+  <p id="mensajePartido" role="status"></p>
+</section>
+
+<!-- ADMINISTRADOR -->
+
+<section class="card">
+  <h2>🔐 Gestión de partidos</h2>
+
+  <div id="zonaLogin">
+    <p class="muted">
+      El generador es público. Para guardar equipos y resultados,
+      inicia sesión con tu cuenta de administrador.
+    </p>
+
+    <form id="formLogin" class="formLogin">
+      <input id="emailAdmin" type="email"
+        placeholder="Correo de administrador"
+        autocomplete="username" required>
+
+      <input id="passwordAdmin" type="password"
+        placeholder="Contraseña"
+        autocomplete="current-password" required>
+
+      <button type="submit">Iniciar sesión</button>
+    </form>
+  </div>
+
+  <div id="zonaAdmin" class="oculto">
+    <p class="estadoCorrecto">
+      ✓ Sesión de administrador iniciada
+    </p>
+
+    <p id="usuarioAdmin" class="muted"></p>
+
+    <div class="acciones">
+      <button id="guardarEquipos" type="button">
+        💾 Guardar equipos oficiales
+      </button>
+
+      <button id="cerrarSesionAdmin" class="secundario" type="button">
+        Cerrar sesión de administrador
+      </button>
+    </div>
+
+    <h3>🏆 Registrar o corregir resultado</h3>
+
+    <select id="selectorResultado">
+      <option value="">Selecciona el resultado</option>
+      <option value="rojo">Ganó el Equipo Rojo</option>
+      <option value="blanco">Ganó el Equipo Blanco</option>
+      <option value="empate">Empate</option>
+      <option value="cancelado">Partido cancelado</option>
+    </select>
+
+    <div class="acciones">
+      <button id="guardarResultado" type="button">
+        Guardar resultado
+      </button>
+    </div>
+
+    <p class="muted">
+      Las alineaciones pueden modificarse mientras el partido
+      esté pendiente. Los resultados registrados pueden corregirse.
+    </p>
+  </div>
+
+  <p id="mensajeAdmin" role="status"></p>
+</section>
+
+<!-- JUGADORES -->
+
+<section class="card">
   <h2>✅ Jugadores disponibles</h2>
 
   <p class="muted">
@@ -491,53 +428,31 @@ th {
   </p>
 
   <div class="acciones">
-
-    <button id="todos" type="button">
-      Seleccionar todos
-    </button>
-
+    <button id="todos" type="button">Seleccionar todos</button>
     <button id="ninguno" class="secundario" type="button">
       Deseleccionar todos
     </button>
-
   </div>
 
   <div id="listaJugadores"></div>
 
-  <!-- PORTEROS -->
-
   <div class="zonaPorteros">
-
     <h3>🧤 Porteros disponibles</h3>
-
-    <p class="muted">
-      Selecciona ninguno, uno o dos porteros.
-    </p>
-
+    <p class="muted">Selecciona ninguno, uno o dos porteros.</p>
     <div id="listaPorteros"></div>
-
   </div>
 
-  <!-- INVITADOS -->
-
   <div class="zonaInvitados">
-
     <h3>Jugadores invitados</h3>
-
     <div id="listaInvitados"></div>
-
   </div>
 
   <h3 id="contador"></h3>
-
 </section>
 
-<!-- =====================================
-     GENERADOR DE EQUIPOS
-===================================== -->
+<!-- GENERADOR -->
 
 <section class="card">
-
   <h2>⚽ Generador de equipos</h2>
 
   <p class="muted">
@@ -548,19 +463,13 @@ th {
   </p>
 
   <div class="acciones">
-
-    <button id="generar" type="button">
-      Generar equipos
-    </button>
-
+    <button id="generar" type="button">Generar equipos</button>
     <button id="copiar" class="secundario" type="button">
       Copiar equipos
     </button>
-
     <button id="borrarSeleccion" class="secundario" type="button">
       Borrar selección
     </button>
-
   </div>
 
   <p id="estadoEquipos" role="status"></p>
@@ -570,41 +479,30 @@ th {
 
   <div id="comparativaEquipos"
     class="comparativa oculto"></div>
-
 </section>
 
-<!-- =====================================
-     ALINEACIONES
-===================================== -->
+<!-- ALINEACIONES -->
 
 <section id="zonaPizarras" class="card oculto">
-
   <div class="cabeceraAlineaciones">
-
     <h2>⚽ Alineaciones</h2>
-
     <button id="generarAbajo" type="button">
       Generar equipos
     </button>
-
   </div>
 
   <p id="estadoGeneracionAbajo" role="status"></p>
-
   <div id="pizarras" class="pizarras"></div>
-
 </section>
 
 </div>
-
 </main>
 
 <script>
-
 "use strict";
 
 /* =====================================
-   CONFIGURACIÓN SUPABASE
+   CONFIGURACIÓN
 ===================================== */
 
 const URL_SUPABASE =
@@ -616,25 +514,29 @@ const KEY =
 const FUNCION =
   URL_SUPABASE + "/functions/v1/resultados-publicos";
 
+const REST = URL_SUPABASE + "/rest/v1";
+const AUTH = URL_SUPABASE + "/auth/v1";
+
 const $ = id => document.getElementById(id);
 
 let jugadores = [];
-
 let equiposActuales = null;
-
 let ultimaCombinacion = null;
-
 let generacionEnCurso = false;
-
 let versionSeleccion = 0;
 
+let partidos = [];
+let partidoActual = null;
+let participacionesActuales = [];
+
+let sesionAdmin = null;
+let operacionAdminEnCurso = false;
 
 /* =====================================
-   CARACTERÍSTICAS
+   DATOS DE JUGADORES
 ===================================== */
 
 const CARACTERISTICAS = [
-
   ["ataque","Ataque"],
   ["defensa","Defensa"],
   ["tecnica","Técnica"],
@@ -643,64 +545,45 @@ const CARACTERISTICAS = [
   ["resistencia","Resistencia física"],
   ["velocidad","Velocidad"],
   ["intensidad","Empaque/Intensidad"]
-
 ];
-
-
-/* =====================================
-   POSICIONES DEFINITIVAS
-===================================== */
 
 const POSICIONES_JUGADORES = {
-
-  "ADRI": {p:["CT"],s:["CC"]},
-  "ANDRES": {p:["CC","EX"],s:[]},
-  "BORJA": {p:["DC"],s:[]},
-  "CHARLY": {p:["CC"],s:[]},
-  "CHRISTIAN": {p:["CC","EX"],s:[]},
-  "CHUS": {p:["LAT"],s:[]},
-  "COSTY": {p:["CT","LAT"],s:["EX"]},
-  "CUCHI": {p:["DC"],s:["EX"]},
-  "DIMAS": {p:["CC"],s:["EX"]},
-  "EDU": {p:["CT"],s:["CC"]},
-  "FER": {p:["CT","LAT"],s:[]},
-  "GRIGORAS": {p:["LAT"],s:["CT"]},
-  "HECTOR": {p:["CC","EX"],s:[]},
-  "HUGO (MEDIO)": {p:["CC","EX"],s:[]},
-  "IVAN": {p:["EX"],s:["LAT"]},
-  "JOSUCU": {p:["LAT"],s:["EX"]},
-  "JUANJO": {p:["DC"],s:[]},
-  "JUANMA": {p:["CT","LAT"],s:[]},
-  "KILLER": {p:["DC"],s:["EX"]},
-  "LUISMI": {p:["EX","DC"],s:[]},
-  "MIKI": {p:["DC"],s:[]},
-  "MORALES": {p:["CT","LAT"],s:[]},
-  "VALEIRO": {p:["EX"],s:["CC"]},
-  "VITI": {p:["LAT"],s:["CT"]},
-  "WILL": {p:["EX"],s:["LAT"]}
-
+  "ADRI":{p:["CT"],s:["CC"]},
+  "ANDRES":{p:["CC","EX"],s:[]},
+  "BORJA":{p:["DC"],s:[]},
+  "CHARLY":{p:["CC"],s:[]},
+  "CHRISTIAN":{p:["CC","EX"],s:[]},
+  "CHUS":{p:["LAT"],s:[]},
+  "COSTY":{p:["CT","LAT"],s:["EX"]},
+  "CUCHI":{p:["DC"],s:["EX"]},
+  "DIMAS":{p:["CC"],s:["EX"]},
+  "EDU":{p:["CT"],s:["CC"]},
+  "FER":{p:["CT","LAT"],s:[]},
+  "GRIGORAS":{p:["LAT"],s:["CT"]},
+  "HECTOR":{p:["CC","EX"],s:[]},
+  "HUGO (MEDIO)":{p:["CC","EX"],s:[]},
+  "IVAN":{p:["EX"],s:["LAT"]},
+  "JOSUCU":{p:["LAT"],s:["EX"]},
+  "JUANJO":{p:["DC"],s:[]},
+  "JUANMA":{p:["CT","LAT"],s:[]},
+  "KILLER":{p:["DC"],s:["EX"]},
+  "LUISMI":{p:["EX","DC"],s:[]},
+  "MIKI":{p:["DC"],s:[]},
+  "MORALES":{p:["CT","LAT"],s:[]},
+  "VALEIRO":{p:["EX"],s:["CC"]},
+  "VITI":{p:["LAT"],s:["CT"]},
+  "WILL":{p:["EX"],s:["LAT"]}
 };
 
-
-/* =====================================
-   PORTEROS
-===================================== */
-
-const NOMBRES_PORTEROS = [
-  "HUGO",
-  "SORIN",
-  "SERGIO"
-];
+const NOMBRES_PORTEROS = ["HUGO","SORIN","SERGIO"];
 
 const PORTEROS = NOMBRES_PORTEROS.map(nombre=>({
-
-  id:"portero-local-" + nombre,
+  id:"portero-local-"+nombre,
   nombre,
   posicion:"PORTERO",
   portero:true,
   puntuacion_global:null,
   numero_valoraciones:0
-
 }));
 
 const PREFERENCIAS_BANDA = {
@@ -708,619 +591,820 @@ const PREFERENCIAS_BANDA = {
   "VITI":"IZQUIERDA"
 };
 
+const VALOR_NEUTRAL = 5.5;
 
 /* =====================================
-   FUNCIONES GENERALES
+   UTILIDADES
 ===================================== */
 
 function normalizar(t) {
-
   return String(t ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g,"")
     .trim()
     .toUpperCase();
+}
 
+function mensaje(id,texto,error=false) {
+  $(id).textContent = texto;
+  $(id).classList.toggle("error",error);
+}
+
+function valorReal(v) {
+  if(v===null || v===undefined || v==="") return null;
+  const n=Number(v);
+  return Number.isFinite(n)?n:null;
+}
+
+function numero(v) {
+  const n=valorReal(v);
+  return n===null?"-":n.toFixed(2);
 }
 
 function esPortero(j) {
-
-  if (j.portero === true) return true;
-
-  const nombre = normalizar(j.nombre);
-
-  if (NOMBRES_PORTEROS.includes(nombre)) {
-    return true;
-  }
-
+  if(j.portero===true) return true;
+  if(NOMBRES_PORTEROS.includes(normalizar(j.nombre))) return true;
   return [
     "PORTERO","PORTERIA","ARQUERO",
     "GUARDAMETA","POR","PT","GK"
   ].includes(normalizar(j.posicion));
-
 }
 
 function posicionesJugador(j) {
+  if(j.invitado) return {p:[],s:[]};
 
-  if (j.invitado) return {p:[],s:[]};
+  const n=normalizar(j.nombre);
+  if(POSICIONES_JUGADORES[n]) return POSICIONES_JUGADORES[n];
 
-  const n = normalizar(j.nombre);
+  const p=new Set();
 
-  if (POSICIONES_JUGADORES[n]) {
-    return POSICIONES_JUGADORES[n];
-  }
-
-  const p = new Set();
-
-  for (const x of normalizar(j.posicion)
-    .split(/[\/,;|+]/)) {
-
-    if (x.includes("CENTRAL") || x === "CT")
-      p.add("CT");
-
-    if (x.includes("LATERAL") || x === "LAT")
-      p.add("LAT");
-
-    if (x.includes("MEDIO") || x === "CC")
-      p.add("CC");
-
-    if (x.includes("EXTREMO") || x === "EX")
-      p.add("EX");
-
-    if (x.includes("DELANTERO") || x === "DC")
-      p.add("DC");
-
-    if (x === "DEFENSA") {
+  for(const x of normalizar(j.posicion).split(/[\/,;|+]/)) {
+    if(x.includes("CENTRAL") || x==="CT") p.add("CT");
+    if(x.includes("LATERAL") || x==="LAT") p.add("LAT");
+    if(x.includes("MEDIO") || x==="CC") p.add("CC");
+    if(x.includes("EXTREMO") || x==="EX") p.add("EX");
+    if(x.includes("DELANTERO") || x==="DC") p.add("DC");
+    if(x==="DEFENSA") {
       p.add("CT");
       p.add("LAT");
     }
-
   }
 
   return {p:[...p],s:[]};
-
 }
-
-function valorReal(v) {
-
-  if (v === null || v === undefined || v === "")
-    return null;
-
-  const n = Number(v);
-
-  return Number.isFinite(n) ? n : null;
-
-}
-
-function numero(v) {
-
-  const n = valorReal(v);
-
-  return n === null ? "-" : n.toFixed(2);
-
-}
-
-function mensaje(id,texto,error=false) {
-
-  $(id).textContent = texto;
-
-  $(id).classList.toggle("error",error);
-
-}
-
 
 /* =====================================
-   CONSULTAR SUPABASE
+   PETICIONES SUPABASE
 ===================================== */
+
+async function peticion(url,opciones={}) {
+  const headers={
+    apikey:KEY,
+    ...opciones.headers
+  };
+
+  const r=await fetch(url,{...opciones,headers});
+
+  const texto=await r.text();
+  let datos=null;
+
+  if(texto) {
+    try {
+      datos=JSON.parse(texto);
+    } catch {
+      throw Error("Respuesta no válida del servidor.");
+    }
+  }
+
+  if(!r.ok) {
+    throw Error(
+      datos?.message ||
+      datos?.msg ||
+      datos?.error_description ||
+      datos?.error ||
+      "Error de conexión con Supabase."
+    );
+  }
+
+  return datos;
+}
 
 async function consultarResultados() {
-
-  const r = await fetch(FUNCION, {
-
+  const d=await peticion(FUNCION,{
     method:"POST",
-
-    headers:{
-      "Content-Type":"application/json",
-      apikey:KEY
-    },
-
-    body:JSON.stringify({
-      accion:"resultados"
-    })
-
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({accion:"resultados"})
   });
 
-  let d;
-
-  try {
-    d = await r.json();
-  } catch {
-    throw Error(
-      "La respuesta del servidor no es válida."
-    );
+  if(!Array.isArray(d?.jugadores)) {
+    throw Error("La respuesta no contiene jugadores.");
   }
 
-  if (!r.ok || d.error) {
-    throw Error(
-      d.error || "Error al consultar resultados"
-    );
-  }
-
-  if (!Array.isArray(d.jugadores)) {
-    throw Error(
-      "La respuesta no contiene jugadores."
-    );
-  }
-
-  jugadores = d.jugadores;
-
+  jugadores=d.jugadores;
   mostrarSeleccion();
-
   limpiarEquipos();
-
 }
-
 
 /* =====================================
-   INICIO AUTOMÁTICO
+   AUTENTICACIÓN ADMINISTRADOR
 ===================================== */
 
-async function iniciar() {
+async function loginAdmin(email,password) {
+  const datos=await peticion(
+    AUTH+"/token?grant_type=password",
+    {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email,password})
+    }
+  );
 
-  $("pantallaCarga").classList.remove("oculto");
-
-  $("pantallaError").classList.add("oculto");
-
-  $("panel").classList.add("oculto");
-
-  try {
-
-    await consultarResultados();
-
-    $("pantallaCarga").classList.add("oculto");
-
-    $("panel").classList.remove("oculto");
-
-  } catch(error) {
-
-    $("pantallaCarga").classList.add("oculto");
-
-    $("mensajeError").textContent =
-      error.message || "Error de conexión";
-
-    $("pantallaError").classList.remove("oculto");
-
+  if(!datos?.access_token) {
+    throw Error("No se recibió una sesión válida.");
   }
 
+  sesionAdmin=datos;
+  await comprobarAdministrador();
+  actualizarInterfazAdmin();
 }
 
-$("reintentar").addEventListener("click",iniciar);
+async function comprobarAdministrador() {
+  if(!sesionAdmin?.access_token) {
+    throw Error("Debes iniciar sesión.");
+  }
 
+  const resultado=await peticion(
+    REST+"/rpc/es_admin_partidos",
+    {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        Authorization:"Bearer "+sesionAdmin.access_token
+      },
+      body:"{}"
+    }
+  );
+
+  if(resultado!==true) {
+    sesionAdmin=null;
+    throw Error("Tu usuario no está autorizado como administrador.");
+  }
+}
+
+async function renovarSesion() {
+  if(!sesionAdmin?.refresh_token) {
+    throw Error("Inicia sesión como administrador.");
+  }
+
+  const datos=await peticion(
+    AUTH+"/token?grant_type=refresh_token",
+    {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        refresh_token:sesionAdmin.refresh_token
+      })
+    }
+  );
+
+  if(!datos?.access_token) {
+    throw Error("No se pudo renovar la sesión.");
+  }
+
+  sesionAdmin=datos;
+}
+
+async function llamadaAdmin(funcion,datos) {
+  if(!sesionAdmin) {
+    throw Error("Debes iniciar sesión como administrador.");
+  }
+
+  // Renovamos antes de escribir para evitar tokens caducados.
+  await renovarSesion();
+
+  return peticion(REST+"/rpc/"+funcion,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      Authorization:"Bearer "+sesionAdmin.access_token
+    },
+    body:JSON.stringify(datos)
+  });
+}
+
+function actualizarInterfazAdmin() {
+  const conectado=Boolean(sesionAdmin);
+
+  $("zonaLogin").classList.toggle("oculto",conectado);
+  $("zonaAdmin").classList.toggle("oculto",!conectado);
+
+  $("usuarioAdmin").textContent=conectado
+    ? "Acceso autorizado."
+    : "";
+
+  actualizarBotonesPartido();
+}
+
+$("formLogin").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  mensaje("mensajeAdmin","Comprobando acceso...");
+
+  try {
+    await loginAdmin(
+      $("emailAdmin").value.trim(),
+      $("passwordAdmin").value
+    );
+
+    $("passwordAdmin").value="";
+    mensaje("mensajeAdmin","Acceso de administrador correcto.");
+  } catch(error) {
+    sesionAdmin=null;
+    actualizarInterfazAdmin();
+    mensaje("mensajeAdmin",error.message,true);
+  }
+});
+
+$("cerrarSesionAdmin").addEventListener("click",async()=>{
+  const token=sesionAdmin?.access_token;
+  sesionAdmin=null;
+  actualizarInterfazAdmin();
+
+  if(token) {
+    try {
+      await peticion(AUTH+"/logout",{
+        method:"POST",
+        headers:{Authorization:"Bearer "+token}
+      });
+    } catch(e) {
+      console.warn("No se pudo cerrar la sesión remota.",e);
+    }
+  }
+
+  mensaje("mensajeAdmin","Sesión cerrada.");
+});
+
+/* =====================================
+   CALENDARIO DE PARTIDOS
+===================================== */
+
+function fechaLegible(fecha) {
+  const [a,m,d]=fecha.split("-").map(Number);
+  return new Date(a,m-1,d).toLocaleDateString("es-ES",{
+    weekday:"long",
+    day:"2-digit",
+    month:"long",
+    year:"numeric"
+  });
+}
+
+function descripcionEstado(p) {
+  if(p.estado==="cancelado") return "Partido cancelado";
+  if(p.estado==="jugado") {
+    if(p.resultado==="rojo") return "Victoria del Equipo Rojo";
+    if(p.resultado==="blanco") return "Victoria del Equipo Blanco";
+    return "Empate";
+  }
+  return "Pendiente";
+}
+
+async function cargarCalendario() {
+  partidos=await peticion(
+    REST+"/partidos?select=id,fecha,estado,resultado"+
+    "&fecha=gte.2027-01-13&fecha=lte.2027-12-31"+
+    "&order=fecha.asc"
+  );
+
+  if(!Array.isArray(partidos)) {
+    throw Error("No se pudo cargar el calendario.");
+  }
+
+  const selector=$("selectorPartido");
+  const anterior=selector.value;
+  selector.replaceChildren();
+
+  for(const p of partidos) {
+    const opcion=document.createElement("option");
+    opcion.value=String(p.id);
+    opcion.textContent=
+      fechaLegible(p.fecha)+" | "+descripcionEstado(p);
+    selector.appendChild(opcion);
+  }
+
+  if(partidos.some(p=>String(p.id)===anterior)) {
+    selector.value=anterior;
+  }
+
+  if(!selector.value && partidos.length) {
+    selector.value=String(partidos[0].id);
+  }
+
+  await consultarPartido();
+}
+
+async function consultarPartido() {
+  const id=Number($("selectorPartido").value);
+
+  partidoActual=partidos.find(p=>p.id===id)||null;
+  participacionesActuales=[];
+
+  $("historialPartido").classList.add("oculto");
+  $("equiposGuardados").replaceChildren();
+  $("resultadoGuardado").replaceChildren();
+
+  if(!partidoActual) {
+    mensaje("estadoPartido","No hay partido seleccionado.");
+    actualizarBotonesPartido();
+    return;
+  }
+
+  participacionesActuales=await peticion(
+    REST+"/participaciones?select=nombre_jugador,equipo,tipo"+
+    "&partido_id=eq."+id+
+    "&order=nombre_jugador.asc"
+  );
+
+  mensaje(
+    "estadoPartido",
+    fechaLegible(partidoActual.fecha)+
+    " | "+descripcionEstado(partidoActual)
+  );
+
+  mostrarPartidoGuardado();
+  actualizarBotonesPartido();
+}
+
+function mostrarPartidoGuardado() {
+  const zona=$("equiposGuardados");
+  zona.replaceChildren();
+
+  if(!participacionesActuales.length) {
+    $("historialPartido").classList.remove("oculto");
+
+    const p=document.createElement("p");
+    p.className="muted";
+    p.textContent="Todavía no hay alineaciones oficiales guardadas.";
+    zona.appendChild(p);
+  } else {
+    for(const equipo of ["rojo","blanco"]) {
+      const caja=document.createElement("div");
+      caja.className="equipoHistorial";
+
+      const titulo=document.createElement("h4");
+      titulo.textContent=equipo==="rojo"
+        ? "🔴 Equipo Rojo"
+        : "⚪ Equipo Blanco";
+
+      const lista=document.createElement("ul");
+
+      const integrantes=participacionesActuales
+        .filter(p=>p.equipo===equipo)
+        .sort((a,b)=>{
+          const orden={portero:0,jugador:1,invitado:2};
+          return (orden[a.tipo]??3)-(orden[b.tipo]??3) ||
+            a.nombre_jugador.localeCompare(b.nombre_jugador,"es");
+        });
+
+      for(const j of integrantes) {
+        const li=document.createElement("li");
+        li.textContent=j.nombre_jugador+
+          (j.tipo==="portero"?" (portero)":
+           j.tipo==="invitado"?" (invitado)":"");
+        lista.appendChild(li);
+      }
+
+      caja.append(titulo,lista);
+      zona.appendChild(caja);
+    }
+
+    $("historialPartido").classList.remove("oculto");
+  }
+
+  const resultado=$("resultadoGuardado");
+  resultado.replaceChildren();
+
+  const texto=document.createElement("strong");
+  texto.textContent="Resultado: "+descripcionEstado(partidoActual);
+  resultado.appendChild(texto);
+
+  $("selectorResultado").value=
+    partidoActual.estado==="cancelado"
+      ? "cancelado"
+      : partidoActual.resultado||"";
+}
+
+function actualizarBotonesPartido() {
+  const admin=Boolean(sesionAdmin);
+  const pendiente=partidoActual?.estado==="pendiente";
+
+  $("guardarEquipos").disabled=
+    !admin || !pendiente || !equiposActuales ||
+    operacionAdminEnCurso;
+
+  $("guardarResultado").disabled=
+    !admin || !partidoActual || operacionAdminEnCurso;
+}
+
+$("selectorPartido").addEventListener("change",()=>{
+  consultarPartido().catch(e=>
+    mensaje("mensajePartido",e.message,true)
+  );
+});
+
+$("consultarPartido").addEventListener("click",()=>{
+  cargarCalendario().catch(e=>
+    mensaje("mensajePartido",e.message,true)
+  );
+});
+
+/* =====================================
+   GUARDAR ALINEACIONES OFICIALES
+===================================== */
+
+function participantesParaGuardar() {
+  if(!equiposActuales) {
+    throw Error("Primero debes generar los equipos.");
+  }
+
+  const participantes=[];
+
+  for(const equipo of ["rojo","blanco"]) {
+    for(const j of equiposActuales[equipo]) {
+      participantes.push({
+        nombre_jugador:normalizar(j.nombre),
+        equipo,
+        tipo:j.invitado
+          ? "invitado"
+          : esPortero(j)
+            ? "portero"
+            : "jugador"
+      });
+    }
+  }
+
+  return participantes;
+}
+
+$("guardarEquipos").addEventListener("click",async()=>{
+  if(operacionAdminEnCurso) return;
+
+  if(!partidoActual || !equiposActuales) {
+    mensaje("mensajeAdmin","Selecciona un partido y genera equipos.",true);
+    return;
+  }
+
+  if(partidoActual.estado!=="pendiente") {
+    mensaje(
+      "mensajeAdmin",
+      "Las alineaciones de un partido cerrado no pueden modificarse.",
+      true
+    );
+    return;
+  }
+
+  const participantes=participantesParaGuardar();
+
+  const confirmado=confirm(
+    "¿Guardar las alineaciones oficiales del "+
+    fechaLegible(partidoActual.fecha)+"?\n\n"+
+    "Si ya existen alineaciones, serán sustituidas."
+  );
+
+  if(!confirmado) return;
+
+  operacionAdminEnCurso=true;
+  actualizarBotonesPartido();
+
+  try {
+    mensaje("mensajeAdmin","Guardando alineaciones...");
+
+    await llamadaAdmin("guardar_equipos_partido",{
+      p_partido_id:partidoActual.id,
+      p_jugadores:participantes
+    });
+
+    await cargarCalendario();
+
+    mensaje(
+      "mensajeAdmin",
+      "✓ Alineaciones oficiales guardadas correctamente."
+    );
+  } catch(e) {
+    mensaje("mensajeAdmin",e.message,true);
+  } finally {
+    operacionAdminEnCurso=false;
+    actualizarBotonesPartido();
+  }
+});
+
+/* =====================================
+   REGISTRAR RESULTADO
+===================================== */
+
+$("guardarResultado").addEventListener("click",async()=>{
+  if(operacionAdminEnCurso) return;
+
+  if(!partidoActual) {
+    mensaje("mensajeAdmin","Selecciona un partido.",true);
+    return;
+  }
+
+  const resultado=$("selectorResultado").value;
+
+  if(!resultado) {
+    mensaje("mensajeAdmin","Selecciona un resultado.",true);
+    return;
+  }
+
+  const nombres={
+    rojo:"Victoria del Equipo Rojo",
+    blanco:"Victoria del Equipo Blanco",
+    empate:"Empate",
+    cancelado:"Partido cancelado"
+  };
+
+  if(!confirm(
+    "¿Confirmas el resultado del "+
+    fechaLegible(partidoActual.fecha)+"?\n\n"+
+    nombres[resultado]
+  )) return;
+
+  operacionAdminEnCurso=true;
+  actualizarBotonesPartido();
+
+  try {
+    mensaje("mensajeAdmin","Guardando resultado...");
+
+    await llamadaAdmin("registrar_resultado_partido",{
+      p_partido_id:partidoActual.id,
+      p_resultado:resultado
+    });
+
+    await cargarCalendario();
+
+    mensaje(
+      "mensajeAdmin",
+      "✓ Resultado guardado. Las estadísticas se recalcularán automáticamente."
+    );
+  } catch(e) {
+    mensaje("mensajeAdmin",e.message,true);
+  } finally {
+    operacionAdminEnCurso=false;
+    actualizarBotonesPartido();
+  }
+});
 
 /* =====================================
    SELECCIÓN DE JUGADORES
 ===================================== */
 
 function crearFilaSeleccion(j,clase) {
+  const label=document.createElement("label");
+  label.className="filaJugador";
 
-  const label = document.createElement("label");
+  const c=document.createElement("input");
+  c.type="checkbox";
+  c.className=clase;
+  c.value=String(j.id);
 
-  label.className = "filaJugador";
-
-  const c = document.createElement("input");
-
-  c.type = "checkbox";
-
-  c.className = clase;
-
-  c.value = String(j.id);
-
-  const s = document.createElement("span");
-
-  s.textContent = j.nombre;
+  const s=document.createElement("span");
+  s.textContent=j.nombre;
 
   c.addEventListener("change",()=>{
-
-    if (
-      clase === "checkPortero" &&
-      document.querySelectorAll(
-        ".checkPortero:checked"
-      ).length > 2
-    ) {
-
-      c.checked = false;
-
-      mensaje(
-        "estadoEquipos",
-        "Solo puedes seleccionar dos porteros.",
-        true
-      );
-
+    if(clase==="checkPortero" &&
+       document.querySelectorAll(".checkPortero:checked").length>2) {
+      c.checked=false;
+      mensaje("estadoEquipos","Solo puedes seleccionar dos porteros.",true);
     }
-
     actualizarContador();
-
   });
 
   label.append(c,s);
-
   return label;
-
 }
 
-
-/* =====================================
-   MOSTRAR SELECCIÓN
-===================================== */
-
 function mostrarSeleccion() {
-
-  const l = $("listaJugadores");
-
+  const l=$("listaJugadores");
   l.replaceChildren();
 
-  const disponibles = [...jugadores]
+  const disponibles=[...jugadores]
     .filter(j=>!esPortero(j))
-    .sort((a,b)=>
-      a.nombre.localeCompare(b.nombre,"es")
-    );
+    .sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
 
-  for (const j of disponibles) {
-
-    l.appendChild(
-      crearFilaSeleccion(j,"checkJugador")
-    );
-
+  for(const j of disponibles) {
+    l.appendChild(crearFilaSeleccion(j,"checkJugador"));
   }
 
-  const lp = $("listaPorteros");
-
+  const lp=$("listaPorteros");
   lp.replaceChildren();
 
-  for (const p of PORTEROS) {
-
-    lp.appendChild(
-      crearFilaSeleccion(p,"checkPortero")
-    );
-
+  for(const p of PORTEROS) {
+    lp.appendChild(crearFilaSeleccion(p,"checkPortero"));
   }
 
-  const inv = $("listaInvitados");
-
+  const inv=$("listaInvitados");
   inv.replaceChildren();
 
-  for (let i=0;i<4;i++) {
+  for(let i=0;i<4;i++) {
+    const div=document.createElement("div");
+    div.className="filaInvitado";
 
-    const div = document.createElement("div");
+    const c=document.createElement("input");
+    c.type="checkbox";
+    c.className="checkInvitado";
 
-    div.className = "filaInvitado";
-
-    const c = document.createElement("input");
-
-    c.type = "checkbox";
-
-    c.className = "checkInvitado";
-
-    const t = document.createElement("input");
-
-    t.type = "text";
-
-    t.placeholder = "Nombre del invitado " + (i+1);
-
-    t.maxLength = 50;
+    const t=document.createElement("input");
+    t.type="text";
+    t.placeholder="Nombre del invitado "+(i+1);
+    t.maxLength=50;
 
     c.addEventListener("change",actualizarContador);
-
     t.addEventListener("input",actualizarContador);
 
     div.append(c,t);
-
     inv.appendChild(div);
-
   }
 
   actualizarContador();
-
 }
 
-
-/* =====================================
-   OBTENER SELECCIONADOS
-===================================== */
-
 function seleccionados() {
-
-  const ids = new Set(
-    [...document.querySelectorAll(
-      ".checkJugador:checked"
-    )].map(x=>String(x.value))
+  const ids=new Set(
+    [...document.querySelectorAll(".checkJugador:checked")]
+      .map(x=>String(x.value))
   );
 
-  const lista = jugadores.filter(
+  const lista=jugadores.filter(
     j=>!esPortero(j) && ids.has(String(j.id))
   );
 
-  const idsPorteros = new Set(
-    [...document.querySelectorAll(
-      ".checkPortero:checked"
-    )].map(x=>String(x.value))
+  const idsPorteros=new Set(
+    [...document.querySelectorAll(".checkPortero:checked")]
+      .map(x=>String(x.value))
   );
 
-  for (const p of PORTEROS) {
-
-    if (idsPorteros.has(String(p.id))) {
-      lista.push({...p});
-    }
-
+  for(const p of PORTEROS) {
+    if(idsPorteros.has(String(p.id))) lista.push({...p});
   }
 
-  let numeroInvitado = 0;
+  let numeroInvitado=0;
 
-  for (const fila of document.querySelectorAll(
-    ".filaInvitado"
-  )) {
-
+  for(const fila of document.querySelectorAll(".filaInvitado")) {
     numeroInvitado++;
 
-    const c = fila.querySelector(
-      "input[type=checkbox]"
-    );
+    const c=fila.querySelector("input[type=checkbox]");
+    const t=fila.querySelector("input[type=text]");
 
-    const t = fila.querySelector(
-      "input[type=text]"
-    );
-
-    if (c.checked && t.value.trim()) {
-
+    if(c.checked && t.value.trim()) {
       lista.push({
-
-        id:"invitado-" + numeroInvitado,
+        id:"invitado-"+numeroInvitado,
         nombre:t.value.trim().toUpperCase(),
         posicion:"INVITADO",
         invitado:true,
         puntuacion_global:null
-
       });
-
     }
-
   }
 
   return lista;
-
 }
 
-
-/* =====================================
-   ACTUALIZAR CONTADOR
-===================================== */
-
 function actualizarContador() {
-
   versionSeleccion++;
 
-  const lista = seleccionados();
+  const lista=seleccionados();
+  const porteros=lista.filter(esPortero).length;
+  const campo=lista.length-porteros;
 
-  const porteros = lista.filter(esPortero).length;
-
-  const campo = lista.length - porteros;
-
-  $("contador").textContent =
-    "Asistentes: " + lista.length +
-    " | Campo: " + campo +
-    " | Porteros: " + porteros +
+  $("contador").textContent=
+    "Asistentes: "+lista.length+
+    " | Campo: "+campo+
+    " | Porteros: "+porteros+
     " (total permitido: 14, 16 o 18)";
 
   limpiarEquipos();
-
 }
 
-
-/* =====================================
-   SELECCIONAR TODOS
-===================================== */
-
 $("todos").addEventListener("click",()=>{
-
   document.querySelectorAll(".checkJugador")
     .forEach(c=>c.checked=true);
-
   actualizarContador();
-
 });
 
-
-/* =====================================
-   DESELECCIONAR TODOS
-===================================== */
-
 $("ninguno").addEventListener("click",()=>{
+  document.querySelectorAll(
+    ".checkJugador,.checkPortero,.checkInvitado"
+  ).forEach(c=>c.checked=false);
+  actualizarContador();
+});
 
+$("borrarSeleccion").addEventListener("click",()=>{
   document.querySelectorAll(
     ".checkJugador,.checkPortero,.checkInvitado"
   ).forEach(c=>c.checked=false);
 
-  actualizarContador();
-
-});
-
-
-/* =====================================
-   BORRAR SELECCIÓN COMPLETA
-===================================== */
-
-$("borrarSeleccion").addEventListener("click",()=>{
-
-  document.querySelectorAll(
-    ".checkJugador,.checkPortero,.checkInvitado"
-  ).forEach(c=>{
-    c.checked = false;
-  });
-
-  document.querySelectorAll(
-    ".filaInvitado input[type=text]"
-  ).forEach(input=>{
-    input.value = "";
-  });
+  document.querySelectorAll(".filaInvitado input[type=text]")
+    .forEach(input=>input.value="");
 
   actualizarContador();
-
 });
-
 
 /* =====================================
    FORMACIONES
 ===================================== */
 
-const ESQUEMAS = {
-
-  6:[
-    {
-      nombre:"2-3-1",
-      puestos:[
-        [30,77,"DEF"],
-        [70,77,"DEF"],
-        [20,49,"EX"],
-        [50,49,"CC"],
-        [80,49,"EX"],
-        [50,20,"DC"]
-      ]
-    }
-  ],
-
+const ESQUEMAS={
+  6:[{
+    nombre:"2-3-1",
+    puestos:[
+      [30,77,"DEF"],[70,77,"DEF"],
+      [20,49,"EX"],[50,49,"CC"],[80,49,"EX"],
+      [50,20,"DC"]
+    ]
+  }],
   7:[
     {
       nombre:"3-3-1",
       puestos:[
-        [20,77,"LAT"],
-        [50,80,"CT"],
-        [80,77,"LAT"],
-        [20,49,"EX"],
-        [50,49,"CC"],
-        [80,49,"EX"],
+        [20,77,"LAT"],[50,80,"CT"],[80,77,"LAT"],
+        [20,49,"EX"],[50,49,"CC"],[80,49,"EX"],
         [50,20,"DC"]
       ]
     },
-
     {
       nombre:"2-4-1",
       puestos:[
-        [30,77,"DEF"],
-        [70,77,"DEF"],
-        [15,49,"EX"],
-        [38,52,"CC"],
-        [62,52,"CC"],
-        [85,49,"EX"],
+        [30,77,"DEF"],[70,77,"DEF"],
+        [15,49,"EX"],[38,52,"CC"],
+        [62,52,"CC"],[85,49,"EX"],
         [50,20,"DC"]
       ]
     },
-
     {
       nombre:"2-3-2",
       puestos:[
-        [30,77,"DEF"],
-        [70,77,"DEF"],
-        [20,49,"EX"],
-        [50,49,"CC"],
-        [80,49,"EX"],
-        [35,20,"DC"],
-        [65,20,"DC"]
+        [30,77,"DEF"],[70,77,"DEF"],
+        [20,49,"EX"],[50,49,"CC"],[80,49,"EX"],
+        [35,20,"DC"],[65,20,"DC"]
       ]
     }
   ],
-
   8:[
     {
       nombre:"3-3-2",
       puestos:[
-        [20,78,"LAT"],
-        [50,80,"CT"],
-        [80,78,"LAT"],
-        [20,51,"EX"],
-        [50,53,"CC"],
-        [80,51,"EX"],
-        [35,22,"DC"],
-        [65,22,"DC"]
+        [20,78,"LAT"],[50,80,"CT"],[80,78,"LAT"],
+        [20,51,"EX"],[50,53,"CC"],[80,51,"EX"],
+        [35,22,"DC"],[65,22,"DC"]
       ]
     },
-
     {
       nombre:"3-4-1",
       puestos:[
-        [20,78,"LAT"],
-        [50,80,"CT"],
-        [80,78,"LAT"],
-        [15,49,"EX"],
-        [38,52,"CC"],
-        [62,52,"CC"],
-        [85,49,"EX"],
+        [20,78,"LAT"],[50,80,"CT"],[80,78,"LAT"],
+        [15,49,"EX"],[38,52,"CC"],
+        [62,52,"CC"],[85,49,"EX"],
         [50,20,"DC"]
       ]
     },
-
     {
       nombre:"2-4-2",
       puestos:[
-        [30,78,"DEF"],
-        [70,78,"DEF"],
-        [15,49,"EX"],
-        [38,52,"CC"],
-        [62,52,"CC"],
-        [85,49,"EX"],
-        [35,20,"DC"],
-        [65,20,"DC"]
+        [30,78,"DEF"],[70,78,"DEF"],
+        [15,49,"EX"],[38,52,"CC"],
+        [62,52,"CC"],[85,49,"EX"],
+        [35,20,"DC"],[65,20,"DC"]
       ]
     }
   ],
-
-  9:[
-    {
-      nombre:"3-4-2",
-      puestos:[
-        [20,79,"LAT"],
-        [50,81,"CT"],
-        [80,79,"LAT"],
-        [15,52,"EX"],
-        [38,54,"CC"],
-        [62,54,"CC"],
-        [85,52,"EX"],
-        [35,22,"DC"],
-        [65,22,"DC"]
-      ]
-    }
-  ]
+  9:[{
+    nombre:"3-4-2",
+    puestos:[
+      [20,79,"LAT"],[50,81,"CT"],[80,79,"LAT"],
+      [15,52,"EX"],[38,54,"CC"],
+      [62,54,"CC"],[85,52,"EX"],
+      [35,22,"DC"],[65,22,"DC"]
+    ]
+  }]
 };
-
 
 /* =====================================
    COMPATIBILIDAD TÁCTICA
 ===================================== */
 
 function nivelTactico(j,puesto) {
+  if(j.invitado) return 0;
+  if(esPortero(j)) return puesto==="POR"?0:2;
 
-  if (j.invitado) return 0;
+  const pos=posicionesJugador(j);
+  const permitidas=puesto==="DEF"?["CT","LAT"]:[puesto];
 
-  if (esPortero(j)) {
-    return puesto === "POR" ? 0 : 2;
-  }
-
-  const pos = posicionesJugador(j);
-
-  const permitidas = puesto === "DEF"
-    ? ["CT","LAT"]
-    : [puesto];
-
-  if (pos.p.some(x=>permitidas.includes(x)))
-    return 0;
-
-  if (pos.s.some(x=>permitidas.includes(x)))
-    return 1;
-
+  if(pos.p.some(x=>permitidas.includes(x))) return 0;
+  if(pos.s.some(x=>permitidas.includes(x))) return 1;
   return 2;
-
 }
 
-const NOMBRES_POSICIONES = {
+const NOMBRES_POSICIONES={
   POR:"Portero",
   CT:"Defensa central",
   LAT:"Defensa lateral",
@@ -1330,1418 +1414,764 @@ const NOMBRES_POSICIONES = {
   DC:"Delantero"
 };
 
-function nombrePuesto(puesto) {
-  return NOMBRES_POSICIONES[puesto] || puesto;
+function nombrePuesto(p) {
+  return NOMBRES_POSICIONES[p]||p;
 }
-
-
-/* =====================================
-   PREFERENCIAS DE BANDA
-===================================== */
 
 function costeBanda(j,puesto,x) {
+  if(j.invitado || esPortero(j)) return 0;
 
-  if (j.invitado || esPortero(j))
-    return 0;
+  const preferencia=PREFERENCIAS_BANDA[normalizar(j.nombre)];
+  if(!preferencia) return 0;
+  if(puesto!=="LAT" && puesto!=="DEF") return 0;
+  if(nivelTactico(j,puesto)!==0 || x===50) return 0;
 
-  const preferencia =
-    PREFERENCIAS_BANDA[normalizar(j.nombre)];
-
-  if (!preferencia) return 0;
-
-  if (puesto !== "LAT" && puesto !== "DEF")
-    return 0;
-
-  if (nivelTactico(j,puesto) !== 0)
-    return 0;
-
-  if (x === 50) return 0;
-
-  if (preferencia === "DERECHA")
-    return x > 50 ? 0 : 1;
-
-  if (preferencia === "IZQUIERDA")
-    return x < 50 ? 0 : 1;
-
+  if(preferencia==="DERECHA") return x>50?0:1;
+  if(preferencia==="IZQUIERDA") return x<50?0:1;
   return 0;
-
 }
-
-
-/* =====================================
-   ESPECIALIZACIÓN
-===================================== */
 
 function costeEspecializacion(j,puesto) {
+  if(j.invitado || esPortero(j)) return 0;
 
-  if (j.invitado || esPortero(j))
-    return 0;
+  const principales=posicionesJugador(j).p;
+  let coste=0;
+  const defensa=["DEF","CT","LAT"].includes(puesto);
 
-  const principales = posicionesJugador(j).p;
+  if(principales.includes("CT") && !defensa) coste++;
 
-  let coste = 0;
-
-  const defensa =
-    ["DEF","CT","LAT"].includes(puesto);
-
-  if (principales.includes("CT") && !defensa)
-    coste++;
-
-  if (
-    principales.includes("CC") &&
-    puesto !== "CC" &&
-    !principales.includes(puesto)
-  ) {
-    coste++;
-  }
+  if(principales.includes("CC") &&
+     puesto!=="CC" &&
+     !principales.includes(puesto)) coste++;
 
   return coste;
-
-}
-
-
-/* =====================================
-   COMPARACIÓN DE COSTES
-===================================== */
-
-function compararCostes(a,b) {
-
-  const claves = [
-    "incompatibles",
-    "secundarias",
-    "banda",
-    "especializacion"
-  ];
-
-  for (const k of claves) {
-
-    if (a[k] !== b[k])
-      return a[k] - b[k];
-
-  }
-
-  return 0;
-
 }
 
 function costeCero() {
-
   return {
     incompatibles:0,
     secundarias:0,
     banda:0,
     especializacion:0
   };
-
 }
 
 function sumarCoste(a,b) {
-
   return {
-    incompatibles:
-      a.incompatibles + b.incompatibles,
-
-    secundarias:
-      a.secundarias + b.secundarias,
-
-    banda:
-      a.banda + b.banda,
-
-    especializacion:
-      a.especializacion + b.especializacion
+    incompatibles:a.incompatibles+b.incompatibles,
+    secundarias:a.secundarias+b.secundarias,
+    banda:a.banda+b.banda,
+    especializacion:a.especializacion+b.especializacion
   };
+}
 
+function compararCostes(a,b) {
+  for(const k of [
+    "incompatibles","secundarias","banda","especializacion"
+  ]) {
+    if(a[k]!==b[k]) return a[k]-b[k];
+  }
+  return 0;
 }
 
 function costePuesto(j,puesto) {
-
-  const nivel = nivelTactico(j,puesto[2]);
+  const nivel=nivelTactico(j,puesto[2]);
 
   return {
-    incompatibles:nivel === 2 ? 1 : 0,
-    secundarias:nivel === 1 ? 1 : 0,
+    incompatibles:nivel===2?1:0,
+    secundarias:nivel===1?1:0,
     banda:costeBanda(j,puesto[2],puesto[0]),
-    especializacion:
-      costeEspecializacion(j,puesto[2])
+    especializacion:costeEspecializacion(j,puesto[2])
   };
-
 }
 
-
-/* =====================================
-   ASIGNACIÓN ÓPTIMA DE POSICIONES
-===================================== */
-
 function contarBits(n) {
-
-  let c = 0;
-
-  while (n) {
-    n &= n-1;
+  let c=0;
+  while(n) {
+    n&=n-1;
     c++;
   }
-
   return c;
-
 }
 
 function asignarPuestos(lista,esquema) {
+  const n=lista.length;
+  if(esquema.puestos.length!==n) return null;
 
-  const n = lista.length;
+  const total=1<<n;
+  const dp=Array(total).fill(null);
 
-  if (esquema.puestos.length !== n)
-    return null;
-
-  const total = 1 << n;
-
-  const dp = Array(total).fill(null);
-
-  dp[0] = {
+  dp[0]={
     coste:costeCero(),
     anterior:-1,
     jugador:-1
   };
 
-  const costes = esquema.puestos.map(
+  const costes=esquema.puestos.map(
     puesto=>lista.map(j=>costePuesto(j,puesto))
   );
 
-  for (let mascara=0;mascara<total;mascara++) {
+  for(let mascara=0;mascara<total;mascara++) {
+    const estado=dp[mascara];
+    if(!estado) continue;
 
-    const estado = dp[mascara];
+    const puestoIndex=contarBits(mascara);
+    if(puestoIndex>=n) continue;
 
-    if (!estado) continue;
+    for(let i=0;i<n;i++) {
+      if(mascara&(1<<i)) continue;
 
-    const puestoIndex = contarBits(mascara);
-
-    if (puestoIndex >= n) continue;
-
-    for (let i=0;i<n;i++) {
-
-      if (mascara & (1 << i))
-        continue;
-
-      const nuevo = mascara | (1 << i);
-
-      const coste = sumarCoste(
+      const nuevo=mascara|(1<<i);
+      const coste=sumarCoste(
         estado.coste,
         costes[puestoIndex][i]
       );
 
-      if (
-        !dp[nuevo] ||
-        compararCostes(coste,dp[nuevo].coste) < 0
-      ) {
-        dp[nuevo] = {
+      if(!dp[nuevo] ||
+         compararCostes(coste,dp[nuevo].coste)<0) {
+        dp[nuevo]={
           coste,
           anterior:mascara,
           jugador:i
         };
       }
-
     }
-
   }
 
-  const final = dp[total-1];
+  const final=dp[total-1];
+  if(!final) return null;
 
-  if (!final) return null;
+  const asignaciones=Array(n);
+  let mascara=total-1;
 
-  const asignaciones = Array(n);
+  for(let puestoIndex=n-1;puestoIndex>=0;puestoIndex--) {
+    const estado=dp[mascara];
+    const jugador=lista[estado.jugador];
+    const puesto=esquema.puestos[puestoIndex];
 
-  let mascara = total-1;
-
-  for (let puestoIndex=n-1;puestoIndex>=0;puestoIndex--) {
-
-    const estado = dp[mascara];
-
-    const jugador = lista[estado.jugador];
-
-    const puesto = esquema.puestos[puestoIndex];
-
-    asignaciones[puestoIndex] = {
+    asignaciones[puestoIndex]={
       jugador,
       puesto,
       nivel:nivelTactico(jugador,puesto[2])
     };
 
-    mascara = estado.anterior;
-
+    mascara=estado.anterior;
   }
 
-  return {
-    coste:final.coste,
-    asignaciones
-  };
-
+  return {coste:final.coste,asignaciones};
 }
 
-
-/* =====================================
-   MEJOR ALINEACIÓN
-===================================== */
-
 function mejorAlineacion(lista) {
+  const esquemas=ESQUEMAS[lista.length];
 
-  const esquemas = ESQUEMAS[lista.length];
-
-  if (!esquemas) {
+  if(!esquemas) {
     throw Error(
-      "No existe formación para " +
-      lista.length +
+      "No existe formación para "+lista.length+
       " jugadores de campo."
     );
   }
 
-  let mejor = null;
+  let mejor=null;
 
-  for (const esquema of esquemas) {
+  for(const esquema of esquemas) {
+    const resultado=asignarPuestos(lista,esquema);
+    if(!resultado) continue;
 
-    const resultado = asignarPuestos(
-      lista,
-      esquema
-    );
+    const candidato={esquema,...resultado};
 
-    if (!resultado) continue;
-
-    const candidato = {
-      esquema,
-      ...resultado
-    };
-
-    if (
-      !mejor ||
-      compararCostes(
-        candidato.coste,
-        mejor.coste
-      ) < 0
-    ) {
-      mejor = candidato;
+    if(!mejor ||
+       compararCostes(candidato.coste,mejor.coste)<0) {
+      mejor=candidato;
     }
-
   }
 
-  if (!mejor) {
-    throw Error(
-      "No se ha encontrado una alineación válida."
-    );
-  }
-
+  if(!mejor) throw Error("No se encontró una alineación válida.");
   return mejor;
-
 }
 
-
 /* =====================================
-   PUNTUACIONES DE EQUIPO
+   PUNTUACIONES
 ===================================== */
 
-const VALOR_NEUTRAL = 5.5;
-
 function valorCaracteristica(j,campo) {
-
-  if (esPortero(j) || j.invitado)
-    return null;
-
+  if(esPortero(j) || j.invitado) return null;
   return valorReal(j[campo]);
-
 }
 
 function mediaEquipo(equipo,campo) {
+  const lista=equipo.filter(j=>!esPortero(j));
+  if(!lista.length) return null;
 
-  const campoJugadores =
-    equipo.filter(j=>!esPortero(j));
-
-  if (!campoJugadores.length)
-    return null;
-
-  const valores = campoJugadores.map(j=>{
-
-    const v = valorCaracteristica(j,campo);
-
-    return v === null
-      ? VALOR_NEUTRAL
-      : v;
-
+  const valores=lista.map(j=>{
+    const v=valorCaracteristica(j,campo);
+    return v===null?VALOR_NEUTRAL:v;
   });
 
-  return valores.reduce((a,b)=>a+b,0) /
-    valores.length;
-
+  return valores.reduce((a,b)=>a+b,0)/valores.length;
 }
 
 function globalEquipo(equipo) {
+  const lista=equipo.filter(j=>!esPortero(j));
+  if(!lista.length) return null;
 
-  const campoJugadores =
-    equipo.filter(j=>!esPortero(j));
-
-  if (!campoJugadores.length)
-    return null;
-
-  const valores = campoJugadores.map(j=>{
-
-    const v = valorReal(j.puntuacion_global);
-
-    return j.invitado || v === null
-      ? VALOR_NEUTRAL
-      : v;
-
+  const valores=lista.map(j=>{
+    const v=valorReal(j.puntuacion_global);
+    return j.invitado || v===null?VALOR_NEUTRAL:v;
   });
 
-  return valores.reduce((a,b)=>a+b,0) /
-    valores.length;
-
+  return valores.reduce((a,b)=>a+b,0)/valores.length;
 }
 
 function diferenciaEquipos(a,b) {
+  let suma=0;
 
-  let suma = 0;
-
-  for (const [campo] of CARACTERISTICAS) {
-
-    const x = mediaEquipo(a,campo);
-
-    const y = mediaEquipo(b,campo);
-
-    if (x !== null && y !== null)
-      suma += Math.pow(x-y,2);
-
+  for(const [campo] of CARACTERISTICAS) {
+    const x=mediaEquipo(a,campo);
+    const y=mediaEquipo(b,campo);
+    if(x!==null && y!==null) suma+=Math.pow(x-y,2);
   }
 
-  const ga = globalEquipo(a);
+  const ga=globalEquipo(a);
+  const gb=globalEquipo(b);
 
-  const gb = globalEquipo(b);
-
-  if (ga !== null && gb !== null)
-    suma += Math.pow(ga-gb,2);
-
+  if(ga!==null && gb!==null) suma+=Math.pow(ga-gb,2);
   return suma;
-
 }
 
-
 /* =====================================
-   DISTRIBUCIÓN DE PORTEROS
+   DISTRIBUCIONES
 ===================================== */
 
 function distribucionesPorteros(porteros) {
+  if(porteros.length===0) return [{rojo:null,blanco:null}];
 
-  if (porteros.length === 0) {
-    return [{rojo:null,blanco:null}];
-  }
+  if(porteros.length===1) return [
+    {rojo:porteros[0],blanco:null},
+    {rojo:null,blanco:porteros[0]}
+  ];
 
-  if (porteros.length === 1) {
-    return [
-      {rojo:porteros[0],blanco:null},
-      {rojo:null,blanco:porteros[0]}
-    ];
-  }
+  if(porteros.length===2) return [
+    {rojo:porteros[0],blanco:porteros[1]},
+    {rojo:porteros[1],blanco:porteros[0]}
+  ];
 
-  if (porteros.length === 2) {
-    return [
-      {
-        rojo:porteros[0],
-        blanco:porteros[1]
-      },
-      {
-        rojo:porteros[1],
-        blanco:porteros[0]
-      }
-    ];
-  }
-
-  throw Error(
-    "No se permiten más de dos porteros."
-  );
-
+  throw Error("No se permiten más de dos porteros.");
 }
 
-
-/* =====================================
-   DISTRIBUCIÓN DE INVITADOS
-===================================== */
-
 function distribucionesInvitados(cantidad) {
-
   switch(cantidad) {
-
-    case 0:
-      return [[0,0]];
-
-    case 1:
-      return [[1,0],[0,1]];
-
-    case 2:
-      return [[1,1]];
-
-    case 3:
-      return [[2,1],[1,2]];
-
-    case 4:
-      return [[2,2]];
-
-    default:
-      throw Error(
-        "Solo se permiten hasta cuatro invitados."
-      );
-
+    case 0:return [[0,0]];
+    case 1:return [[1,0],[0,1]];
+    case 2:return [[1,1]];
+    case 3:return [[2,1],[1,2]];
+    case 4:return [[2,2]];
+    default:throw Error("Solo se permiten cuatro invitados.");
   }
-
 }
 
 function repartoInvitadosValido(rojo,blanco) {
+  const r=rojo.filter(j=>j.invitado).length;
+  const b=blanco.filter(j=>j.invitado).length;
+  const total=r+b;
 
-  const r = rojo.filter(j=>j.invitado).length;
-
-  const b = blanco.filter(j=>j.invitado).length;
-
-  const total = r+b;
-
-  if (total <= 1)
-    return true;
-
-  if (total === 2)
-    return r === 1 && b === 1;
-
-  if (total === 3)
-    return (
-      (r === 2 && b === 1) ||
-      (r === 1 && b === 2)
-    );
-
-  if (total === 4)
-    return r === 2 && b === 2;
-
+  if(total<=1) return true;
+  if(total===2) return r===1 && b===1;
+  if(total===3) return (r===2 && b===1)||(r===1 && b===2);
+  if(total===4) return r===2 && b===2;
   return false;
-
 }
 
-
-/* =====================================
-   GENERADOR DE COMBINACIONES
-===================================== */
-
 function mezclar(lista) {
+  const a=[...lista];
 
-  const a = [...lista];
-
-  for (let i=a.length-1;i>0;i--) {
-
-    const j = Math.floor(Math.random()*(i+1));
-
-    [a[i],a[j]] = [a[j],a[i]];
-
+  for(let i=a.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
   }
 
   return a;
-
 }
 
 function claveCombinacion(rojo,blanco) {
+  const ids=equipo=>equipo
+    .map(j=>String(j.id)).sort().join("|");
 
-  const ids = equipo=>equipo
-    .map(j=>String(j.id))
-    .sort()
-    .join("|");
-
-  return ids(rojo) + " / " + ids(blanco);
-
-}
-
-function costeConjunto(a,b) {
-
-  return sumarCoste(a.coste,b.coste);
-
+  return ids(rojo)+" / "+ids(blanco);
 }
 
 function compararCandidatos(a,b) {
-
-  const tactico = compararCostes(
-    a.coste,
-    b.coste
-  );
-
-  if (tactico !== 0)
-    return tactico;
-
-  return a.diferencia - b.diferencia;
-
+  const tactico=compararCostes(a.coste,b.coste);
+  return tactico!==0?tactico:a.diferencia-b.diferencia;
 }
-
-
-/* =====================================
-   GENERAR EQUIPOS SIN BLOQUEAR
-===================================== */
 
 function permitirActualizarPantalla() {
-
-  return new Promise(resolve=>{
-    setTimeout(resolve,0);
-  });
-
+  return new Promise(resolve=>setTimeout(resolve,0));
 }
 
+/* =====================================
+   GENERADOR
+===================================== */
+
 async function generarEquipos(lista,versionInicial) {
+  const total=lista.length;
 
-  const total = lista.length;
-
-  if (![14,16,18].includes(total)) {
-    throw Error(
-      "Selecciona exactamente 14, 16 o 18 asistentes."
-    );
+  if(![14,16,18].includes(total)) {
+    throw Error("Selecciona exactamente 14, 16 o 18 asistentes.");
   }
 
-  const porteros = lista.filter(esPortero);
+  const porteros=lista.filter(esPortero);
+  const campo=lista.filter(j=>!esPortero(j));
+  const invitados=campo.filter(j=>j.invitado);
+  const habituales=campo.filter(j=>!j.invitado);
 
-  const campo = lista.filter(j=>!esPortero(j));
+  if(porteros.length>2) throw Error("Demasiados porteros.");
+  if(invitados.length>4) throw Error("Demasiados invitados.");
 
-  const invitados = campo.filter(j=>j.invitado);
+  const mitad=total/2;
+  const distribuciones=distribucionesPorteros(porteros);
+  const opcionesInvitados=distribucionesInvitados(invitados.length);
 
-  const habituales = campo.filter(j=>!j.invitado);
-
-  if (porteros.length > 2) {
-    throw Error(
-      "Solo puedes seleccionar hasta dos porteros."
-    );
-  }
-
-  if (invitados.length > 4) {
-    throw Error(
-      "Solo puedes seleccionar hasta cuatro invitados."
-    );
-  }
-
-  const mitad = total / 2;
-
-  const distribuciones =
-    distribucionesPorteros(porteros);
-
-  const opcionesInvitados =
-    distribucionesInvitados(invitados.length);
-
-  let mejor = null;
-
-  const intentos = 300;
-
-  const bloque = 10;
-
-  const cache = new Map();
+  let mejor=null;
+  const intentos=300;
+  const bloque=10;
+  const cache=new Map();
 
   function alineacionCache(grupo) {
+    const clave=grupo.map(j=>String(j.id)).sort().join("|");
 
-    const clave = grupo
-      .map(j=>String(j.id))
-      .sort()
-      .join("|");
-
-    if (!cache.has(clave)) {
-      cache.set(
-        clave,
-        mejorAlineacion(grupo)
-      );
+    if(!cache.has(clave)) {
+      cache.set(clave,mejorAlineacion(grupo));
     }
 
     return cache.get(clave);
-
   }
 
-  let procesados = 0;
+  let procesados=0;
 
-  const totalIntentos =
-    distribuciones.length *
-    opcionesInvitados.length *
-    intentos;
+  const totalIntentos=
+    distribuciones.length*opcionesInvitados.length*intentos;
 
-  for (const distribucion of distribuciones) {
+  for(const distribucion of distribuciones) {
+    const plazasRojo=mitad-(distribucion.rojo?1:0);
+    const plazasBlanco=mitad-(distribucion.blanco?1:0);
 
-    const plazasRojo =
-      mitad - (distribucion.rojo ? 1 : 0);
+    if(plazasRojo+plazasBlanco!==campo.length) continue;
+    if(!ESQUEMAS[plazasRojo] || !ESQUEMAS[plazasBlanco]) continue;
 
-    const plazasBlanco =
-      mitad - (distribucion.blanco ? 1 : 0);
+    for(const [invitadosRojo,invitadosBlanco] of opcionesInvitados) {
+      const plazasHabitualesRojo=plazasRojo-invitadosRojo;
+      const plazasHabitualesBlanco=plazasBlanco-invitadosBlanco;
 
-    if (
-      plazasRojo + plazasBlanco !== campo.length
-    ) {
-      continue;
-    }
+      if(plazasHabitualesRojo<0 || plazasHabitualesBlanco<0) continue;
 
-    if (
-      !ESQUEMAS[plazasRojo] ||
-      !ESQUEMAS[plazasBlanco]
-    ) {
-      continue;
-    }
+      if(plazasHabitualesRojo+plazasHabitualesBlanco!==
+         habituales.length) continue;
 
-    for (const [
-      invitadosRojo,
-      invitadosBlanco
-    ] of opcionesInvitados) {
-
-      const plazasHabitualesRojo =
-        plazasRojo - invitadosRojo;
-
-      const plazasHabitualesBlanco =
-        plazasBlanco - invitadosBlanco;
-
-      if (
-        plazasHabitualesRojo < 0 ||
-        plazasHabitualesBlanco < 0
-      ) {
-        continue;
-      }
-
-      if (
-        plazasHabitualesRojo +
-        plazasHabitualesBlanco !== habituales.length
-      ) {
-        continue;
-      }
-
-      for (
-        let intento=0;
-        intento<intentos;
-        intento++
-      ) {
-
-        if (versionSeleccion !== versionInicial) {
-          throw Error(
-            "La selección ha cambiado. Genera los equipos de nuevo."
-          );
+      for(let intento=0;intento<intentos;intento++) {
+        if(versionSeleccion!==versionInicial) {
+          throw Error("La selección ha cambiado. Genera de nuevo.");
         }
 
-        const invitadosMezclados =
-          mezclar(invitados);
+        const invitadosMezclados=mezclar(invitados);
+        const grupoInvitadosRojo=
+          invitadosMezclados.slice(0,invitadosRojo);
+        const grupoInvitadosBlanco=
+          invitadosMezclados.slice(invitadosRojo);
 
-        const grupoInvitadosRojo =
-          invitadosMezclados.slice(
-            0,
-            invitadosRojo
-          );
+        const habitualesMezclados=mezclar(habituales);
+        const grupoHabitualesRojo=
+          habitualesMezclados.slice(0,plazasHabitualesRojo);
+        const grupoHabitualesBlanco=
+          habitualesMezclados.slice(plazasHabitualesRojo);
 
-        const grupoInvitadosBlanco =
-          invitadosMezclados.slice(
-            invitadosRojo
-          );
-
-        const habitualesMezclados =
-          mezclar(habituales);
-
-        const grupoHabitualesRojo =
-          habitualesMezclados.slice(
-            0,
-            plazasHabitualesRojo
-          );
-
-        const grupoHabitualesBlanco =
-          habitualesMezclados.slice(
-            plazasHabitualesRojo
-          );
-
-        const campoRojo = [
-          ...grupoHabitualesRojo,
-          ...grupoInvitadosRojo
+        const campoRojo=[
+          ...grupoHabitualesRojo,...grupoInvitadosRojo
+        ];
+        const campoBlanco=[
+          ...grupoHabitualesBlanco,...grupoInvitadosBlanco
         ];
 
-        const campoBlanco = [
-          ...grupoHabitualesBlanco,
-          ...grupoInvitadosBlanco
-        ];
+        const rojo=[...campoRojo];
+        const blanco=[...campoBlanco];
 
-        const rojo = [...campoRojo];
+        if(distribucion.rojo) rojo.push(distribucion.rojo);
+        if(distribucion.blanco) blanco.push(distribucion.blanco);
 
-        const blanco = [...campoBlanco];
+        if(rojo.length!==mitad || blanco.length!==mitad) continue;
+        if(!repartoInvitadosValido(rojo,blanco)) continue;
 
-        if (distribucion.rojo)
-          rojo.push(distribucion.rojo);
+        const clave=claveCombinacion(rojo,blanco);
 
-        if (distribucion.blanco)
-          blanco.push(distribucion.blanco);
+        if(clave!==ultimaCombinacion) {
+          const alineacionRojo=alineacionCache(campoRojo);
+          const alineacionBlanco=alineacionCache(campoBlanco);
 
-        if (
-          rojo.length !== mitad ||
-          blanco.length !== mitad
-        ) {
-          continue;
-        }
-
-        if (
-          !repartoInvitadosValido(
-            rojo,
-            blanco
-          )
-        ) {
-          continue;
-        }
-
-        const clave =
-          claveCombinacion(rojo,blanco);
-
-        if (clave !== ultimaCombinacion) {
-
-          const alineacionRojo =
-            alineacionCache(campoRojo);
-
-          const alineacionBlanco =
-            alineacionCache(campoBlanco);
-
-          const candidato = {
-
+          const candidato={
             rojo,
             blanco,
             alineacionRojo,
             alineacionBlanco,
-
-            coste:costeConjunto(
-              alineacionRojo,
-              alineacionBlanco
+            coste:sumarCoste(
+              alineacionRojo.coste,
+              alineacionBlanco.coste
             ),
-
-            diferencia:diferenciaEquipos(
-              rojo,
-              blanco
-            ),
-
+            diferencia:diferenciaEquipos(rojo,blanco),
             clave
-
           };
 
-          if (
-            !mejor ||
-            compararCandidatos(
-              candidato,
-              mejor
-            ) < 0
-          ) {
-            mejor = candidato;
+          if(!mejor || compararCandidatos(candidato,mejor)<0) {
+            mejor=candidato;
           }
-
         }
 
         procesados++;
 
-        if (procesados % bloque === 0) {
-
+        if(procesados%bloque===0) {
           mensaje(
             "estadoEquipos",
-            "Buscando equipos... " +
-            Math.round(
-              procesados /
-              totalIntentos * 100
-            ) + "%"
+            "Buscando equipos... "+
+            Math.round(procesados/totalIntentos*100)+"%"
           );
-
           await permitirActualizarPantalla();
-
         }
-
       }
-
     }
-
   }
 
-  if (!mejor) {
-    throw Error(
-      "No se ha encontrado una combinación válida."
-    );
+  if(!mejor) {
+    throw Error("No se ha encontrado una combinación válida.");
   }
 
-  if (versionSeleccion !== versionInicial) {
-    throw Error(
-      "La selección ha cambiado. Genera los equipos de nuevo."
-    );
+  if(versionSeleccion!==versionInicial) {
+    throw Error("La selección ha cambiado. Genera de nuevo.");
   }
 
-  if (
-    !repartoInvitadosValido(
-      mejor.rojo,
-      mejor.blanco
-    )
-  ) {
-    throw Error(
-      "El reparto de invitados no es válido."
-    );
+  if(!repartoInvitadosValido(mejor.rojo,mejor.blanco)) {
+    throw Error("El reparto de invitados no es válido.");
   }
 
-  ultimaCombinacion = mejor.clave;
-
+  ultimaCombinacion=mejor.clave;
   return mejor;
-
 }
 
-
 /* =====================================
-   ORDEN DE LOS JUGADORES
+   ORDEN Y ANÁLISIS TÁCTICO
 ===================================== */
 
 function ordenPuesto(puesto) {
-
-  const orden = {
-    POR:0,
-    CT:1,
-    LAT:2,
-    DEF:2,
-    CC:3,
-    EX:4,
-    DC:5
-  };
-
-  return orden[puesto] ?? 6;
-
+  const orden={POR:0,CT:1,LAT:2,DEF:2,CC:3,EX:4,DC:5};
+  return orden[puesto]??6;
 }
 
 function jugadoresOrdenados(equipo,alineacion) {
+  const lista=[];
+  const portero=equipo.find(esPortero);
+  if(portero) lista.push(portero);
 
-  const lista = [];
+  const asignaciones=[...alineacion.asignaciones]
+    .sort((a,b)=>{
+      const x=ordenPuesto(a.puesto[2]);
+      const y=ordenPuesto(b.puesto[2]);
+      return x!==y?x-y:a.puesto[0]-b.puesto[0];
+    });
 
-  const portero = equipo.find(esPortero);
-
-  if (portero)
-    lista.push(portero);
-
-  const asignaciones =
-    [...alineacion.asignaciones]
-      .sort((a,b)=>{
-
-        const x = ordenPuesto(a.puesto[2]);
-
-        const y = ordenPuesto(b.puesto[2]);
-
-        if (x !== y) return x-y;
-
-        return a.puesto[0]-b.puesto[0];
-
-      });
-
-  for (const a of asignaciones)
-    lista.push(a.jugador);
-
+  for(const a of asignaciones) lista.push(a.jugador);
   return lista;
-
 }
-
-
-/* =====================================
-   NOMBRE DE LA FORMACIÓN
-===================================== */
 
 function nombreFormacion(equipo,alineacion) {
-
-  const nombre = alineacion.esquema.nombre;
-
-  return equipo.some(esPortero)
-    ? "1-" + nombre
-    : nombre;
-
+  return (equipo.some(esPortero)?"1-":"")+
+    alineacion.esquema.nombre;
 }
 
-
-/* =====================================
-   ANÁLISIS TÁCTICO
-===================================== */
-
 function analizarAlineacion(alineacion) {
+  const incompatibilidades=[];
+  const secundarias=[];
 
-  const incompatibilidades = [];
+  for(const a of alineacion.asignaciones) {
+    const nivel=nivelTactico(a.jugador,a.puesto[2]);
 
-  const secundarias = [];
-
-  for (const a of alineacion.asignaciones) {
-
-    const nivel = nivelTactico(
-      a.jugador,
-      a.puesto[2]
-    );
-
-    const detalle = {
+    const detalle={
       jugador:a.jugador,
       puesto:a.puesto[2],
       nombrePuesto:nombrePuesto(a.puesto[2]),
       nivel
     };
 
-    if (nivel === 2)
-      incompatibilidades.push(detalle);
-
-    if (nivel === 1)
-      secundarias.push(detalle);
-
+    if(nivel===2) incompatibilidades.push(detalle);
+    if(nivel===1) secundarias.push(detalle);
   }
 
   return {
     incompatibilidades,
     secundarias,
-    numeroIncompatibilidades:
-      incompatibilidades.length,
-    numeroSecundarias:
-      secundarias.length
+    numeroIncompatibilidades:incompatibilidades.length,
+    numeroSecundarias:secundarias.length
   };
-
 }
 
-
 /* =====================================
-   MARCADORES
+   PIZARRAS
 ===================================== */
 
 function crearMarcador(j,x,y) {
+  const div=document.createElement("div");
+  div.className="marcadorJugador";
+  div.style.left=x+"%";
+  div.style.top=y+"%";
 
-  const div = document.createElement("div");
+  const ficha=document.createElement("div");
+  ficha.className="fichaJugador";
 
-  div.className = "marcadorJugador";
-
-  div.style.left = x + "%";
-
-  div.style.top = y + "%";
-
-  const ficha = document.createElement("div");
-
-  ficha.className = "fichaJugador";
-
-  const etiqueta = document.createElement("div");
-
-  etiqueta.className = "etiquetaJugador";
-
-  etiqueta.textContent = j.nombre;
+  const etiqueta=document.createElement("div");
+  etiqueta.className="etiquetaJugador";
+  etiqueta.textContent=j.nombre;
 
   div.append(ficha,etiqueta);
-
   return div;
-
 }
 
-
-/* =====================================
-   RESUMEN TÁCTICO
-===================================== */
-
 function crearResumenTactico(alineacion) {
+  const analisis=analizarAlineacion(alineacion);
+  const caja=document.createElement("div");
+  caja.className="resumenTactico";
 
-  const analisis =
-    analizarAlineacion(alineacion);
-
-  const caja = document.createElement("div");
-
-  caja.className = "resumenTactico";
-
-  const titulo = document.createElement("h4");
-
-  titulo.textContent = "Resumen táctico";
-
+  const titulo=document.createElement("h4");
+  titulo.textContent="Resumen táctico";
   caja.appendChild(titulo);
 
-  const pIncompatibles =
-    document.createElement("p");
+  const p1=document.createElement("p");
+  p1.textContent=
+    "Incompatibilidades: "+analisis.numeroIncompatibilidades;
+  p1.className=analisis.numeroIncompatibilidades
+    ?"estadoAdvertencia":"estadoCorrecto";
+  caja.appendChild(p1);
 
-  pIncompatibles.textContent =
-    "Incompatibilidades: " +
-    analisis.numeroIncompatibilidades;
-
-  pIncompatibles.className =
-    analisis.numeroIncompatibilidades > 0
-      ? "estadoAdvertencia"
-      : "estadoCorrecto";
-
-  caja.appendChild(pIncompatibles);
-
-  const pSecundarias =
-    document.createElement("p");
-
-  pSecundarias.textContent =
-    "Posiciones secundarias utilizadas: " +
+  const p2=document.createElement("p");
+  p2.textContent=
+    "Posiciones secundarias utilizadas: "+
     analisis.numeroSecundarias;
+  caja.appendChild(p2);
 
-  caja.appendChild(pSecundarias);
+  if(analisis.numeroIncompatibilidades) {
+    const aviso=document.createElement("div");
+    aviso.className="avisoIncompatibilidad";
 
-  if (analisis.numeroIncompatibilidades > 0) {
-
-    const aviso = document.createElement("div");
-
-    aviso.className = "avisoIncompatibilidad";
-
-    const encabezado =
-      document.createElement("strong");
-
-    encabezado.textContent =
-      "⚠️ Incompatibilidades detectadas";
-
+    const encabezado=document.createElement("strong");
+    encabezado.textContent="⚠️ Incompatibilidades detectadas";
     aviso.appendChild(encabezado);
 
-    const lista = document.createElement("ul");
+    const lista=document.createElement("ul");
 
-    for (const item of analisis.incompatibilidades) {
-
-      const li = document.createElement("li");
-
-      li.textContent =
-        item.jugador.nombre +
-        " está colocado como " +
-        item.nombrePuesto +
+    for(const item of analisis.incompatibilidades) {
+      const li=document.createElement("li");
+      li.textContent=
+        item.jugador.nombre+" está colocado como "+
+        item.nombrePuesto+
         ", fuera de sus posiciones principales y secundarias.";
-
       lista.appendChild(li);
-
     }
 
     aviso.appendChild(lista);
-
     caja.appendChild(aviso);
-
   } else {
-
-    const correcto = document.createElement("p");
-
-    correcto.className = "estadoCorrecto";
-
-    correcto.textContent =
+    const correcto=document.createElement("p");
+    correcto.className="estadoCorrecto";
+    correcto.textContent=
       "✓ Ningún jugador está colocado en una posición incompatible.";
-
     caja.appendChild(correcto);
-
   }
 
-  if (analisis.numeroSecundarias > 0) {
+  if(analisis.numeroSecundarias) {
+    const aviso=document.createElement("div");
+    aviso.className="avisoSecundaria";
 
-    const aviso = document.createElement("div");
-
-    aviso.className = "avisoSecundaria";
-
-    const encabezado =
-      document.createElement("strong");
-
-    encabezado.textContent =
-      "Posiciones secundarias utilizadas";
-
+    const encabezado=document.createElement("strong");
+    encabezado.textContent="Posiciones secundarias utilizadas";
     aviso.appendChild(encabezado);
 
-    const lista = document.createElement("ul");
+    const lista=document.createElement("ul");
 
-    for (const item of analisis.secundarias) {
-
-      const li = document.createElement("li");
-
-      li.textContent =
-        item.jugador.nombre +
-        " juega como " +
-        item.nombrePuesto +
-        ".";
-
+    for(const item of analisis.secundarias) {
+      const li=document.createElement("li");
+      li.textContent=
+        item.jugador.nombre+" juega como "+item.nombrePuesto+".";
       lista.appendChild(li);
-
     }
 
     aviso.appendChild(lista);
-
     caja.appendChild(aviso);
-
   }
 
   return caja;
-
 }
 
-
-/* =====================================
-   CREAR PIZARRA
-===================================== */
-
 function crearPizarra(equipo,alineacion,nombre,clase) {
+  const caja=document.createElement("div");
+  caja.className="pizarraEquipo "+clase;
 
-  const caja = document.createElement("div");
+  const titulo=document.createElement("h3");
+  titulo.textContent=nombre;
 
-  caja.className = "pizarraEquipo " + clase;
+  const formacion=document.createElement("div");
+  formacion.className="nombreFormacion";
+  formacion.textContent=
+    "Formación "+nombreFormacion(equipo,alineacion);
 
-  const titulo = document.createElement("h3");
+  const campo=document.createElement("div");
+  campo.className="campoFutbol";
 
-  titulo.textContent = nombre;
+  const lineas=document.createElement("div");
+  lineas.className="lineasCampo";
 
-  const formacion = document.createElement("div");
-
-  formacion.className = "nombreFormacion";
-
-  formacion.textContent =
-    "Formación " +
-    nombreFormacion(equipo,alineacion);
-
-  const campo = document.createElement("div");
-
-  campo.className = "campoFutbol";
-
-  const lineas = document.createElement("div");
-
-  lineas.className = "lineasCampo";
-
-  const central = document.createElement("div");
-
-  central.className = "lineaCentral";
-
-  const circulo = document.createElement("div");
-
-  circulo.className = "circuloCentral";
-
-  const superior = document.createElement("div");
-
-  superior.className = "areaSuperior";
-
-  const inferior = document.createElement("div");
-
-  inferior.className = "areaInferior";
-
-  lineas.append(
-    central,
-    circulo,
-    superior,
-    inferior
-  );
+  for(const claseLinea of [
+    "lineaCentral","circuloCentral","areaSuperior","areaInferior"
+  ]) {
+    const elemento=document.createElement("div");
+    elemento.className=claseLinea;
+    lineas.appendChild(elemento);
+  }
 
   campo.appendChild(lineas);
 
-  for (const asignacion of alineacion.asignaciones) {
-
-    const [x,y] = asignacion.puesto;
-
-    campo.appendChild(
-      crearMarcador(
-        asignacion.jugador,
-        x,
-        y
-      )
-    );
-
+  for(const asignacion of alineacion.asignaciones) {
+    const [x,y]=asignacion.puesto;
+    campo.appendChild(crearMarcador(asignacion.jugador,x,y));
   }
 
-  const portero = equipo.find(esPortero);
-
-  if (portero) {
-
-    campo.appendChild(
-      crearMarcador(portero,50,94)
-    );
-
-  }
-
-  const resumen =
-    crearResumenTactico(alineacion);
+  const portero=equipo.find(esPortero);
+  if(portero) campo.appendChild(crearMarcador(portero,50,94));
 
   caja.append(
     titulo,
     formacion,
     campo,
-    resumen
+    crearResumenTactico(alineacion)
   );
 
   return caja;
-
 }
-
 
 /* =====================================
    COMPARATIVA
 ===================================== */
 
 function crearComparativa(resultado) {
-
-  const zona = $("comparativaEquipos");
-
+  const zona=$("comparativaEquipos");
   zona.replaceChildren();
 
-  const titulo = document.createElement("h3");
+  const titulo=document.createElement("h3");
+  titulo.textContent="Comparativa de características";
 
-  titulo.textContent =
-    "Comparativa de características";
+  const nota=document.createElement("p");
+  nota.className="muted";
+  nota.textContent=
+    "Medias de jugadores de campo. Los porteros están excluidos. "+
+    "Los invitados y las notas ausentes se consideran neutrales "+
+    "(5,5) para calcular el equilibrio.";
 
-  const nota = document.createElement("p");
+  const contenedor=document.createElement("div");
+  contenedor.className="tabla";
 
-  nota.className = "muted";
+  const tabla=document.createElement("table");
+  const thead=document.createElement("thead");
+  const tr=document.createElement("tr");
 
-  nota.textContent =
-    "Medias de jugadores de campo. " +
-    "Los porteros están excluidos. " +
-    "Los invitados y las notas ausentes " +
-    "se consideran neutrales (5,5) " +
-    "para calcular el equilibrio.";
-
-  const contenedor =
-    document.createElement("div");
-
-  contenedor.className = "tabla";
-
-  const tabla = document.createElement("table");
-
-  const thead = document.createElement("thead");
-
-  const tr = document.createElement("tr");
-
-  for (const texto of [
-    "Característica",
-    "Equipo Rojo",
-    "Equipo Blanco"
+  for(const texto of [
+    "Característica","Equipo Rojo","Equipo Blanco"
   ]) {
-
-    const th = document.createElement("th");
-
-    th.textContent = texto;
-
+    const th=document.createElement("th");
+    th.textContent=texto;
     tr.appendChild(th);
-
   }
 
-  tr.children[1].className = "cabeceraRojo";
-
-  tr.children[2].className = "cabeceraBlanco";
+  tr.children[1].className="cabeceraRojo";
+  tr.children[2].className="cabeceraBlanco";
 
   thead.appendChild(tr);
-
   tabla.appendChild(thead);
 
-  const tbody = document.createElement("tbody");
+  const tbody=document.createElement("tbody");
 
-  for (const [campo,nombre] of CARACTERISTICAS) {
+  for(const [campo,nombre] of CARACTERISTICAS) {
+    const fila=document.createElement("tr");
 
-    const fila = document.createElement("tr");
-
-    const rojo =
-      mediaEquipo(resultado.rojo,campo);
-
-    const blanco =
-      mediaEquipo(resultado.blanco,campo);
-
-    for (const valor of [
+    for(const valor of [
       nombre,
-      numero(rojo),
-      numero(blanco)
+      numero(mediaEquipo(resultado.rojo,campo)),
+      numero(mediaEquipo(resultado.blanco,campo))
     ]) {
-
-      const td = document.createElement("td");
-
-      td.textContent = valor;
-
+      const td=document.createElement("td");
+      td.textContent=valor;
       fila.appendChild(td);
-
     }
 
     tbody.appendChild(fila);
-
   }
 
-  const filaGlobal = document.createElement("tr");
+  const filaGlobal=document.createElement("tr");
+  filaGlobal.className="filaGlobal";
 
-  filaGlobal.className = "filaGlobal";
-
-  for (const valor of [
+  for(const valor of [
     "Global",
     numero(globalEquipo(resultado.rojo)),
     numero(globalEquipo(resultado.blanco))
   ]) {
-
-    const td = document.createElement("td");
-
-    td.textContent = valor;
-
+    const td=document.createElement("td");
+    td.textContent=valor;
     filaGlobal.appendChild(td);
-
   }
 
   tbody.appendChild(filaGlobal);
-
   tabla.appendChild(tbody);
-
   contenedor.appendChild(tabla);
 
   zona.append(titulo,nota,contenedor);
-
   zona.classList.remove("oculto");
-
 }
-
-
-/* =====================================
-   RESUMEN GENERAL
-===================================== */
 
 function mostrarResumenGeneral(resultado) {
-
-  const zona = $("resumenGeneralTactico");
-
+  const zona=$("resumenGeneralTactico");
   zona.replaceChildren();
 
-  const rojo =
-    analizarAlineacion(resultado.alineacionRojo);
+  const rojo=analizarAlineacion(resultado.alineacionRojo);
+  const blanco=analizarAlineacion(resultado.alineacionBlanco);
 
-  const blanco =
-    analizarAlineacion(resultado.alineacionBlanco);
-
-  const totalIncompatibilidades =
-    rojo.numeroIncompatibilidades +
+  const incompatibles=
+    rojo.numeroIncompatibilidades+
     blanco.numeroIncompatibilidades;
 
-  const totalSecundarias =
-    rojo.numeroSecundarias +
+  const secundarias=
+    rojo.numeroSecundarias+
     blanco.numeroSecundarias;
 
-  const titulo = document.createElement("strong");
+  const titulo=document.createElement("strong");
+  titulo.textContent="Resumen táctico de los dos equipos";
 
-  titulo.textContent =
-    "Resumen táctico de los dos equipos";
+  const p1=document.createElement("p");
+  p1.textContent="Incompatibilidades totales: "+incompatibles;
+  p1.className=incompatibles
+    ?"estadoAdvertencia":"estadoCorrecto";
 
-  zona.appendChild(titulo);
+  const p2=document.createElement("p");
+  p2.textContent=
+    "Posiciones secundarias utilizadas: "+secundarias;
 
-  const p1 = document.createElement("p");
+  const estado=document.createElement("p");
+  estado.className=incompatibles
+    ?"estadoAdvertencia":"estadoCorrecto";
 
-  p1.textContent =
-    "Incompatibilidades totales: " +
-    totalIncompatibilidades;
+  estado.textContent=incompatibles
+    ?"⚠️ Hay jugadores fuera de sus posiciones admitidas. "+
+      "Consulta el detalle debajo de cada pizarra."
+    :"✓ Ambos equipos están libres de incompatibilidades tácticas.";
 
-  p1.className =
-    totalIncompatibilidades > 0
-      ? "estadoAdvertencia"
-      : "estadoCorrecto";
-
-  zona.appendChild(p1);
-
-  const p2 = document.createElement("p");
-
-  p2.textContent =
-    "Posiciones secundarias utilizadas: " +
-    totalSecundarias;
-
-  zona.appendChild(p2);
-
-  const estado = document.createElement("p");
-
-  if (totalIncompatibilidades > 0) {
-
-    estado.className = "estadoAdvertencia";
-
-    estado.textContent =
-      "⚠️ Hay jugadores fuera de sus posiciones admitidas. " +
-      "Consulta el detalle debajo de cada pizarra.";
-
-  } else {
-
-    estado.className = "estadoCorrecto";
-
-    estado.textContent =
-      "✓ Ambos equipos están libres de incompatibilidades tácticas.";
-
-  }
-
-  zona.appendChild(estado);
-
+  zona.append(titulo,p1,p2,estado);
   zona.classList.remove("oculto");
-
 }
 
-
-/* =====================================
-   MOSTRAR EQUIPOS
-===================================== */
-
 function mostrarEquipos(resultado) {
-
-  const zona = $("pizarras");
-
+  const zona=$("pizarras");
   zona.replaceChildren();
 
   zona.appendChild(
@@ -2765,310 +2195,211 @@ function mostrarEquipos(resultado) {
   $("zonaPizarras").classList.remove("oculto");
 
   crearComparativa(resultado);
-
   mostrarResumenGeneral(resultado);
 
-  const n = resultado.rojo.length;
-
-  const porterosRojo =
-    resultado.rojo.filter(esPortero).length;
-
-  const porterosBlanco =
-    resultado.blanco.filter(esPortero).length;
-
-  const invitadosRojo =
-    resultado.rojo.filter(j=>j.invitado).length;
-
-  const invitadosBlanco =
-    resultado.blanco.filter(j=>j.invitado).length;
+  const n=resultado.rojo.length;
 
   mensaje(
     "estadoEquipos",
-    "Equipos generados: " +
-    n + " contra " + n +
-    ". Porteros: Rojo " +
-    porterosRojo +
-    ", Blanco " +
-    porterosBlanco +
-    ". Invitados: Rojo " +
-    invitadosRojo +
-    ", Blanco " +
-    invitadosBlanco + "."
+    "Equipos generados: "+n+" contra "+n+
+    ". Porteros: Rojo "+
+    resultado.rojo.filter(esPortero).length+
+    ", Blanco "+
+    resultado.blanco.filter(esPortero).length+
+    ". Invitados: Rojo "+
+    resultado.rojo.filter(j=>j.invitado).length+
+    ", Blanco "+
+    resultado.blanco.filter(j=>j.invitado).length+"."
   );
 
+  actualizarBotonesPartido();
 }
 
-
-/* =====================================
-   LIMPIAR EQUIPOS
-===================================== */
-
 function limpiarEquipos() {
-
-  equiposActuales = null;
+  equiposActuales=null;
 
   $("pizarras").replaceChildren();
-
   $("zonaPizarras").classList.add("oculto");
 
   $("comparativaEquipos").replaceChildren();
-
   $("comparativaEquipos").classList.add("oculto");
 
   $("resumenGeneralTactico").replaceChildren();
-
   $("resumenGeneralTactico").classList.add("oculto");
 
   mensaje("estadoEquipos","");
-
   mensaje("estadoGeneracionAbajo","");
 
+  actualizarBotonesPartido();
 }
 
-
 /* =====================================
-   GENERACIÓN DESDE LOS DOS BOTONES
+   GENERAR DESDE LOS DOS BOTONES
 ===================================== */
 
 async function ejecutarGeneracion() {
+  if(generacionEnCurso) return;
 
-  if (generacionEnCurso) return;
-
-  const botonArriba = $("generar");
-
-  const botonAbajo = $("generarAbajo");
-
-  generacionEnCurso = true;
-
-  botonArriba.disabled = true;
-
-  botonAbajo.disabled = true;
+  generacionEnCurso=true;
+  $("generar").disabled=true;
+  $("generarAbajo").disabled=true;
 
   try {
+    const lista=seleccionados();
 
-    const lista = seleccionados();
-
-    if (![14,16,18].includes(lista.length)) {
-
+    if(![14,16,18].includes(lista.length)) {
       throw Error(
         "Debes seleccionar exactamente 14, 16 o 18 asistentes."
       );
-
     }
 
-    const porteros = lista.filter(esPortero);
-
-    if (porteros.length > 2) {
-
-      throw Error(
-        "No puedes seleccionar más de dos porteros."
-      );
-
+    if(lista.filter(esPortero).length>2) {
+      throw Error("No puedes seleccionar más de dos porteros.");
     }
 
-    const nombres = lista.map(j=>
-      normalizar(j.nombre)
-    );
+    const nombres=lista.map(j=>normalizar(j.nombre));
 
-    if (new Set(nombres).size !== nombres.length) {
-
-      throw Error(
-        "Hay nombres repetidos entre los seleccionados."
-      );
-
+    if(new Set(nombres).size!==nombres.length) {
+      throw Error("Hay nombres repetidos entre los seleccionados.");
     }
 
-    const versionInicial = versionSeleccion;
+    const versionInicial=versionSeleccion;
 
-    mensaje(
-      "estadoEquipos",
-      "Buscando la mejor combinación..."
-    );
-
-    mensaje(
-      "estadoGeneracionAbajo",
-      "Buscando nuevos equipos..."
-    );
+    mensaje("estadoEquipos","Buscando la mejor combinación...");
+    mensaje("estadoGeneracionAbajo","Buscando nuevos equipos...");
 
     await permitirActualizarPantalla();
 
-    const resultado = await generarEquipos(
-      lista,
-      versionInicial
-    );
+    const resultado=await generarEquipos(lista,versionInicial);
 
-    if (versionInicial !== versionSeleccion) {
-
-      throw Error(
-        "La selección ha cambiado. Genera los equipos de nuevo."
-      );
-
+    if(versionInicial!==versionSeleccion) {
+      throw Error("La selección ha cambiado. Genera de nuevo.");
     }
 
-    equiposActuales = resultado;
-
+    equiposActuales=resultado;
     mostrarEquipos(resultado);
 
     mensaje(
       "estadoGeneracionAbajo",
       "Equipos generados correctamente."
     );
-
   } catch(e) {
-
-    mensaje(
-      "estadoEquipos",
-      e.message,
-      true
-    );
-
-    mensaje(
-      "estadoGeneracionAbajo",
-      e.message,
-      true
-    );
-
+    mensaje("estadoEquipos",e.message,true);
+    mensaje("estadoGeneracionAbajo",e.message,true);
   } finally {
-
-    generacionEnCurso = false;
-
-    botonArriba.disabled = false;
-
-    botonAbajo.disabled = false;
-
+    generacionEnCurso=false;
+    $("generar").disabled=false;
+    $("generarAbajo").disabled=false;
+    actualizarBotonesPartido();
   }
-
 }
 
-
-/* =====================================
-   BOTÓN GENERAR ARRIBA
-===================================== */
-
-$("generar").addEventListener(
-  "click",
-  ejecutarGeneracion
-);
-
-
-/* =====================================
-   NUEVO BOTÓN GENERAR EN ALINEACIONES
-===================================== */
-
-$("generarAbajo").addEventListener(
-  "click",
-  ejecutarGeneracion
-);
-
+$("generar").addEventListener("click",ejecutarGeneracion);
+$("generarAbajo").addEventListener("click",ejecutarGeneracion);
 
 /* =====================================
    COPIAR EQUIPOS
 ===================================== */
 
 function textoEquipo(nombre,equipo,alineacion) {
+  const ordenados=jugadoresOrdenados(equipo,alineacion);
 
-  const ordenados =
-    jugadoresOrdenados(equipo,alineacion);
-
-  const lineas = [
+  const lineas=[
     nombre,
-    "Formación: " +
-      nombreFormacion(equipo,alineacion),
+    "Formación: "+nombreFormacion(equipo,alineacion),
     ""
   ];
 
-  for (const j of ordenados)
-    lineas.push(j.nombre);
-
+  for(const j of ordenados) lineas.push(j.nombre);
   return lineas.join("\n");
-
 }
 
 $("copiar").addEventListener("click",async()=>{
-
-  if (!equiposActuales) {
-
+  if(!equiposActuales) {
     mensaje(
       "estadoEquipos",
       "Primero debes generar los equipos.",
       true
     );
-
     return;
-
   }
 
-  const r = equiposActuales;
+  const r=equiposActuales;
 
-  const texto = [
-
+  const texto=[
     "⚽ EQUIPOS MÍTICOS PACHANGUEROS",
-
     "",
-
     textoEquipo(
-      "🔴 EQUIPO ROJO",
-      r.rojo,
-      r.alineacionRojo
+      "🔴 EQUIPO ROJO",r.rojo,r.alineacionRojo
     ),
-
     "",
-
     textoEquipo(
-      "⚪ EQUIPO BLANCO",
-      r.blanco,
-      r.alineacionBlanco
+      "⚪ EQUIPO BLANCO",r.blanco,r.alineacionBlanco
     )
-
   ].join("\n");
 
   try {
-
     await navigator.clipboard.writeText(texto);
-
-    mensaje(
-      "estadoEquipos",
-      "Equipos copiados correctamente."
-    );
-
-  } catch(e) {
-
-    const area = document.createElement("textarea");
-
-    area.value = texto;
-
-    area.style.position = "absolute";
-
-    area.style.left = "-9999px";
-
+    mensaje("estadoEquipos","Equipos copiados correctamente.");
+  } catch {
+    const area=document.createElement("textarea");
+    area.value=texto;
+    area.style.position="absolute";
+    area.style.left="-9999px";
     document.body.appendChild(area);
-
     area.select();
 
-    const copiado = document.execCommand("copy");
-
+    const copiado=document.execCommand("copy");
     area.remove();
 
     mensaje(
       "estadoEquipos",
       copiado
-        ? "Equipos copiados correctamente."
-        : "No se pudieron copiar los equipos.",
+        ?"Equipos copiados correctamente."
+        :"No se pudieron copiar los equipos.",
       !copiado
     );
-
   }
-
 });
-
 
 /* =====================================
    INICIO AUTOMÁTICO
 ===================================== */
 
+async function iniciar() {
+  $("pantallaCarga").classList.remove("oculto");
+  $("pantallaError").classList.add("oculto");
+  $("panel").classList.add("oculto");
+
+  try {
+    await consultarResultados();
+
+    $("pantallaCarga").classList.add("oculto");
+    $("panel").classList.remove("oculto");
+
+    actualizarInterfazAdmin();
+
+    try {
+      await cargarCalendario();
+    } catch(e) {
+      mensaje(
+        "mensajePartido",
+        "No se pudo cargar el calendario: "+e.message,
+        true
+      );
+    }
+  } catch(error) {
+    $("pantallaCarga").classList.add("oculto");
+    $("mensajeError").textContent=
+      error.message||"Error de conexión";
+    $("pantallaError").classList.remove("oculto");
+  }
+}
+
+$("reintentar").addEventListener("click",iniciar);
+
 iniciar();
 
 </script>
-
 </body>
 </html>
