@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Equipos Míticos Pachangueros - Jugadores</title>
 
 <style>
+
 * {
   box-sizing: border-box;
 }
@@ -48,15 +51,6 @@ main {
   display: none !important;
 }
 
-select {
-  padding: 12px;
-  border: 1px solid #b9d1c3;
-  border-radius: 8px;
-  font-size: 15px;
-  width: 100%;
-  background: white;
-}
-
 button {
   background: #087c56;
   color: white;
@@ -70,15 +64,6 @@ button {
 button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.secundario {
-  background: #45665a;
-}
-
-.botonActivo {
-  background: #08734f;
-  outline: 3px solid #b8dfc8;
 }
 
 .error {
@@ -97,38 +82,9 @@ button:disabled {
   margin-top: 15px;
 }
 
-.ficha {
-  text-align: center;
-}
-
-.nombreJugador {
-  font-size: 30px;
-  margin-bottom: 10px;
-}
-
-.posicionJugador {
-  display: inline-block;
-  background: #e8f4ed;
-  color: #08734f;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-weight: bold;
-}
-
-.resumen {
-  display: flex;
-  justify-content: center;
-  gap: 35px;
-  margin: 25px 0;
-}
-
-.resumen strong {
-  display: block;
-  font-size: 28px;
-  color: #08734f;
-}
-
-/* RESUMEN DE VOTACIONES */
+/* =====================================
+   RESUMEN DE VOTACIONES
+===================================== */
 
 .resumenVotaciones {
   display: grid;
@@ -156,7 +112,9 @@ button:disabled {
   font-size: 14px;
 }
 
-/* RANKING */
+/* =====================================
+   RANKING
+===================================== */
 
 .tablaRanking {
   overflow-x: auto;
@@ -223,7 +181,45 @@ button:disabled {
   font-weight: bold;
 }
 
-/* HEXAGONO Y POSICIONES */
+/* =====================================
+   FICHAS DE JUGADORES
+===================================== */
+
+.ficha {
+  text-align: center;
+}
+
+.nombreJugador {
+  font-size: 30px;
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+.posicionJugador {
+  display: inline-block;
+  background: #e8f4ed;
+  color: #08734f;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: bold;
+}
+
+.resumen {
+  display: flex;
+  justify-content: center;
+  gap: 35px;
+  margin: 25px 0;
+}
+
+.resumen strong {
+  display: block;
+  font-size: 28px;
+  color: #08734f;
+}
+
+/* =====================================
+   HEXAGONO Y POSICIONES
+===================================== */
 
 .zonaJugador {
   display: grid;
@@ -299,7 +295,9 @@ button:disabled {
   background: #c52b38;
 }
 
-/* ESTADISTICAS */
+/* =====================================
+   ESTADISTICAS
+===================================== */
 
 .estadisticas {
   display: grid;
@@ -326,7 +324,9 @@ button:disabled {
   margin-top: 5px;
 }
 
-/* VISTA GENERAL */
+/* =====================================
+   LISTA COMPLETA DE FICHAS
+===================================== */
 
 #listaFichas {
   display: flex;
@@ -350,9 +350,12 @@ button:disabled {
   font-weight: bold;
 }
 
-/* MOVIL */
+/* =====================================
+   MOVIL
+===================================== */
 
 @media(max-width: 700px) {
+
   header h1 {
     font-size: 23px;
   }
@@ -381,10 +384,6 @@ button:disabled {
     gap: 20px;
   }
 
-  .acciones button {
-    flex: 1;
-  }
-
   .datoVotaciones {
     padding: 14px 8px;
   }
@@ -409,26 +408,43 @@ button:disabled {
     width: 95px;
   }
 }
+
 </style>
+
 </head>
 
 <body>
 
 <header>
+
   <h1>⚽ Equipos Míticos Pachangueros</h1>
+
   <p>Fichas y ranking de jugadores</p>
+
 </header>
 
 <main>
 
+<!-- =====================================
+     PANTALLA DE CARGA
+===================================== -->
+
 <section id="pantallaCarga" class="card">
+
   <h2>⚽ Cargando jugadores...</h2>
+
   <p class="muted">
     Consultando las puntuaciones.
   </p>
+
 </section>
 
+<!-- =====================================
+     PANTALLA DE ERROR
+===================================== -->
+
 <section id="pantallaError" class="card oculto">
+
   <h2>No se pudieron cargar los resultados</h2>
 
   <p id="mensajeError" class="error"></p>
@@ -436,33 +452,59 @@ button:disabled {
   <button id="reintentar" type="button">
     Reintentar
   </button>
+
 </section>
+
+<!-- =====================================
+     PANEL PRINCIPAL
+===================================== -->
 
 <div id="panel" class="oculto">
 
 <!-- RESUMEN DE VOTACIONES -->
 
 <section class="card">
+
   <h2>📊 Resumen de votaciones</h2>
 
   <div class="resumenVotaciones">
 
     <div class="datoVotaciones">
+
       <strong id="totalJugadores">0</strong>
+
       <span>Jugadores registrados</span>
+
     </div>
 
     <div class="datoVotaciones">
+
       <strong id="totalValoraciones">0</strong>
+
       <span>Valoraciones realizadas</span>
+
     </div>
 
   </div>
+
+  <div class="acciones">
+
+    <button id="actualizar" type="button">
+      Actualizar resultados
+    </button>
+
+  </div>
+
+  <p id="estadoResultados" role="status"></p>
+
 </section>
 
-<!-- RANKING -->
+<!-- =====================================
+     RANKING
+===================================== -->
 
 <section class="card">
+
   <h2>🏆 Ranking de jugadores</h2>
 
   <p class="muted">
@@ -472,135 +514,58 @@ button:disabled {
   </p>
 
   <div class="tablaRanking">
+
     <table>
+
       <thead>
+
         <tr>
           <th>Ranking</th>
           <th>Jugador</th>
           <th>Nota</th>
           <th>Valoraciones</th>
         </tr>
+
       </thead>
 
       <tbody id="tablaRanking"></tbody>
+
     </table>
+
   </div>
+
 </section>
 
-<!-- FICHAS -->
+<!-- =====================================
+     TODAS LAS FICHAS
+===================================== -->
 
 <section class="card">
+
   <h2>⚽ Fichas de jugadores</h2>
 
-  <div class="acciones">
-    <button
-      id="botonIndividual"
-      class="botonActivo"
-      type="button"
-      aria-pressed="true"
-    >
-      Ficha individual
-    </button>
-
-    <button
-      id="botonTodos"
-      class="secundario"
-      type="button"
-      aria-pressed="false"
-    >
-      Ver todos los jugadores
-    </button>
-  </div>
-
-  <div id="zonaSelector">
-    <p class="muted">Seleccionar jugador:</p>
-    <select id="selectorJugador"></select>
-  </div>
-
-  <div class="acciones">
-    <button id="actualizar" type="button">
-      Actualizar resultados
-    </button>
-  </div>
-
-  <p id="estadoResultados" role="status"></p>
-</section>
-
-<!-- VISTA INDIVIDUAL -->
-
-<div id="vistaIndividual">
-  <section class="card ficha">
-    <h2 id="nombreJugador" class="nombreJugador"></h2>
-
-    <div
-      id="posicionJugador"
-      class="posicionJugador"
-    ></div>
-
-    <div class="resumen">
-      <div>
-        Puntuación global
-        <strong id="globalJugador">-</strong>
-      </div>
-
-      <div>
-        Valoraciones
-        <strong id="votosJugador">0</strong>
-      </div>
-    </div>
-
-    <div class="zonaJugador">
-      <div class="zonaHexagono">
-        <svg
-          id="hexagono"
-          class="grafico"
-          viewBox="0 0 520 490"
-          role="img"
-          aria-label="Gráfico hexagonal de características"
-        ></svg>
-      </div>
-
-      <div class="panelPosiciones">
-        <h3>⚽ Posiciones de juego</h3>
-        <div id="posicionesJugador"></div>
-      </div>
-    </div>
-
-    <div
-      id="estadisticas"
-      class="estadisticas"
-    ></div>
-
-    <p class="muted">
-      Puntuaciones medias obtenidas de las votaciones.
-      <br>
-      Escala de 1 a 10.
-    </p>
-  </section>
-</div>
-
-<!-- VISTA GENERAL -->
-
-<div id="vistaGeneral" class="oculto">
-  <h2 class="tituloVista">
-    ⚽ Todos los jugadores
-  </h2>
+  <p class="muted">
+    Todas las fichas aparecen ordenadas
+    alfabéticamente de la A a la Z.
+  </p>
 
   <p id="contadorFichas" class="contadorFichas"></p>
 
-  <div id="listaFichas"></div>
-</div>
+</section>
+
+<div id="listaFichas"></div>
 
 </div>
 
 </main>
 
 <script>
+
 "use strict";
 
-// ======================================
-// CONFIGURACION SUPABASE
-// ======================================
+/* =====================================
+   CONFIGURACION SUPABASE
+===================================== */
 
 const URL_SUPABASE =
   "https://cjldyqsxplvedvtggwmc.supabase.co";
@@ -608,19 +573,17 @@ const URL_SUPABASE =
 const KEY =
   "sb_publishable_El-pz7EO6sgmzC1myqVldg_NJePT19G";
 
-// NUEVA FUNCIÓN PÚBLICA
-
 const FUNCION =
   URL_SUPABASE + "/functions/v1/resultados-publicos";
 
 const $ = id => document.getElementById(id);
 
 let jugadores = [];
-let vistaActual = "individual";
 
-// ======================================
-// PORTEROS
-// ======================================
+
+/* =====================================
+   PORTEROS
+===================================== */
 
 const NOMBRES_PORTEROS = [
   "HUGO",
@@ -628,14 +591,38 @@ const NOMBRES_PORTEROS = [
   "SERGIO"
 ];
 
+
+/* =====================================
+   NORMALIZAR NOMBRES
+===================================== */
+
+function normalizarNombre(nombre) {
+
+  return String(nombre || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toUpperCase();
+
+}
+
+
+/* =====================================
+   IDENTIFICAR PORTEROS
+===================================== */
+
 function esPortero(jugador) {
+
   const nombre = normalizarNombre(jugador.nombre);
 
-  if (jugador.portero === true)
+  if (jugador.portero === true) {
     return true;
+  }
 
-  if (NOMBRES_PORTEROS.includes(nombre))
+  if (NOMBRES_PORTEROS.includes(nombre)) {
     return true;
+  }
 
   return [
     "PORTERO",
@@ -646,82 +633,144 @@ function esPortero(jugador) {
     "PT",
     "GK"
   ].includes(normalizarNombre(jugador.posicion));
+
 }
 
-// ======================================
-// POSICIONES DE LOS 25 JUGADORES
-// ======================================
+
+/* =====================================
+   POSICIONES DE LOS JUGADORES
+===================================== */
 
 const POSICIONES_JUGADORES = {
+
   "MORALES": ["CT", "CA", "LIB"],
+
   "ANDRES": ["CCD", "CC", "MP", "EX", "SD"],
+
   "ADRI": ["CT", "CCD", "CC", "DC"],
+
   "BORJA": ["DC", "SD"],
+
   "CHARLY": ["CCD", "CC"],
+
   "CHRISTIAN": ["CCD", "CC", "MP", "EX", "SD"],
+
   "CHUS": ["CA"],
+
   "COSTY": ["CT", "CA", "LA", "VOL", "EX"],
+
   "CUCHI": ["DC", "SD", "EX"],
+
   "DIMAS": ["CCD", "CC", "MP"],
+
   "EDU": ["CT", "CCD"],
+
   "FER": ["CT", "CA", "DC"],
+
   "GRIGORAS": ["CT", "CA"],
+
   "HECTOR": ["CC", "MP", "SD"],
+
   "HUGO (MEDIO)": ["CCD", "CC", "MP", "EX", "SD"],
+
   "KILLER": ["DC", "SD"],
+
   "JUANMA": ["CT", "CA"],
+
   "LUISMI": ["EX", "VOL", "LA", "SD", "DC"],
+
   "MIKI": ["DC", "SD"],
+
   "VALEIRO": ["CC", "SD", "EX"],
+
   "VITI": ["CT", "CA"],
+
   "WILL": ["CA", "VOL", "EX"],
+
   "JOSUCU": ["CT", "CA", "VOL", "EX"],
+
   "IVAN": ["CC", "VOL", "EX"],
+
   "JUANJO": ["DC", "SD"]
+
 };
 
+
+/* =====================================
+   GRUPOS DE POSICIONES
+===================================== */
+
 const GRUPOS_POSICIONES = [
+
   {
     clase: "defensa",
     posiciones: ["LIB", "CT", "CA"]
   },
+
   {
     clase: "medio",
     posiciones: ["CCD", "CC", "MP", "VOL", "LA"]
   },
+
   {
     clase: "delantero",
     posiciones: ["EX", "SD", "DC"]
   }
+
 ];
 
-// ======================================
-// SEIS CARACTERISTICAS
-// ======================================
+
+/* =====================================
+   SEIS CARACTERISTICAS
+===================================== */
 
 const CARACTERISTICAS = [
-  { campo: "ataque", sigla: "ATQ", nombre: "Ataque" },
-  { campo: "tecnica", sigla: "TEC", nombre: "Técnica" },
-  { campo: "intensidad", sigla: "INT", nombre: "Intensidad / Empaque" },
-  { campo: "defensa", sigla: "DF", nombre: "Defensa" },
-  { campo: "resistencia", sigla: "RES", nombre: "Resistencia" },
-  { campo: "velocidad", sigla: "VCD", nombre: "Velocidad" }
+
+  {
+    campo: "ataque",
+    sigla: "ATQ",
+    nombre: "Ataque"
+  },
+
+  {
+    campo: "tecnica",
+    sigla: "TEC",
+    nombre: "Técnica"
+  },
+
+  {
+    campo: "intensidad",
+    sigla: "INT",
+    nombre: "Intensidad / Empaque"
+  },
+
+  {
+    campo: "defensa",
+    sigla: "DF",
+    nombre: "Defensa"
+  },
+
+  {
+    campo: "resistencia",
+    sigla: "RES",
+    nombre: "Resistencia"
+  },
+
+  {
+    campo: "velocidad",
+    sigla: "VCD",
+    nombre: "Velocidad"
+  }
+
 ];
 
-// ======================================
-// FUNCIONES GENERALES
-// ======================================
 
-function normalizarNombre(nombre) {
-  return String(nombre || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .replace(/\s+/g, " ")
-    .toUpperCase();
-}
+/* =====================================
+   VALORES NUMERICOS
+===================================== */
 
 function valorReal(valor) {
+
   if (
     valor === null ||
     valor === undefined ||
@@ -737,24 +786,37 @@ function valorReal(valor) {
   }
 
   return n;
+
 }
+
 
 function numero(valor) {
+
   const n = valorReal(valor);
-  return n === null ? "-" : n.toFixed(2);
+
+  return n === null
+    ? "-"
+    : n.toFixed(2);
+
 }
 
+
 function numeroVotos(jugador) {
-  const votos = Number(jugador.numero_valoraciones ?? 0);
+
+  const votos = Number(
+    jugador.numero_valoraciones ?? 0
+  );
 
   return Number.isFinite(votos) && votos >= 0
     ? String(votos)
     : "0";
+
 }
 
-// ======================================
-// RESUMEN DE VOTACIONES
-// ======================================
+
+/* =====================================
+   RESUMEN DE VOTACIONES
+===================================== */
 
 function mostrarResumenVotaciones(datos) {
 
@@ -763,32 +825,41 @@ function mostrarResumenVotaciones(datos) {
 
   $("totalValoraciones").textContent =
     datos.total_valoraciones ?? 0;
+
 }
 
-// ======================================
-// RANKING DE JUGADORES
-// ======================================
+
+/* =====================================
+   RANKING DE JUGADORES
+===================================== */
 
 function mostrarRanking() {
 
   const tabla = $("tablaRanking");
+
   tabla.replaceChildren();
 
   const lista = [...jugadores]
+
     .filter(j => !esPortero(j))
+
     .sort((a,b) => {
 
       const notaA = valorReal(a.puntuacion_global);
+
       const notaB = valorReal(b.puntuacion_global);
 
       if (notaA === null && notaB === null) {
+
         return String(a.nombre || "").localeCompare(
           String(b.nombre || ""),
           "es"
         );
+
       }
 
       if (notaA === null) return 1;
+
       if (notaB === null) return -1;
 
       if (notaB !== notaA) {
@@ -799,6 +870,7 @@ function mostrarRanking() {
         String(b.nombre || ""),
         "es"
       );
+
     });
 
   lista.forEach((jugador,indice) => {
@@ -806,18 +878,28 @@ function mostrarRanking() {
     const fila = document.createElement("tr");
 
     const ranking = document.createElement("td");
+
     ranking.className = "posicionRanking";
+
     ranking.textContent = indice + 1;
 
     const nombre = document.createElement("td");
-    nombre.textContent = jugador.nombre || "Jugador";
+
+    nombre.textContent =
+      jugador.nombre || "Jugador";
 
     const nota = document.createElement("td");
-    nota.className = "notaRanking";
-    nota.textContent = numero(jugador.puntuacion_global);
 
-    const valoraciones = document.createElement("td");
-    valoraciones.textContent = numeroVotos(jugador);
+    nota.className = "notaRanking";
+
+    nota.textContent =
+      numero(jugador.puntuacion_global);
+
+    const valoraciones =
+      document.createElement("td");
+
+    valoraciones.textContent =
+      numeroVotos(jugador);
 
     fila.append(
       ranking,
@@ -827,28 +909,43 @@ function mostrarRanking() {
     );
 
     tabla.appendChild(fila);
+
   });
+
 }
 
-// ======================================
-// CREAR POSICIONES
-// ======================================
+
+/* =====================================
+   CREAR POSICIONES
+===================================== */
 
 function crearPosiciones(jugador, contenedor) {
+
   contenedor.replaceChildren();
 
-  const nombre = normalizarNombre(jugador.nombre);
-  const posiciones = POSICIONES_JUGADORES[nombre] || [];
+  const nombre =
+    normalizarNombre(jugador.nombre);
+
+  const posiciones =
+    POSICIONES_JUGADORES[nombre] || [];
 
   if (posiciones.length === 0) {
+
     const aviso = document.createElement("p");
+
     aviso.className = "muted";
-    aviso.textContent = "Posiciones no configuradas.";
+
+    aviso.textContent =
+      "Posiciones no configuradas.";
+
     contenedor.appendChild(aviso);
+
     return;
+
   }
 
   for (const grupo of GRUPOS_POSICIONES) {
+
     const disponibles = posiciones.filter(
       p => grupo.posiciones.includes(p)
     );
@@ -858,117 +955,208 @@ function crearPosiciones(jugador, contenedor) {
     }
 
     const bloque = document.createElement("div");
+
     bloque.className = "grupoPosiciones";
 
     const lista = document.createElement("div");
+
     lista.className = "listaPosiciones";
 
     for (const posicion of disponibles) {
+
       const logo = document.createElement("span");
-      logo.className = "logoPosicion " + grupo.clase;
+
+      logo.className =
+        "logoPosicion " + grupo.clase;
+
       logo.textContent = posicion;
+
       lista.appendChild(logo);
+
     }
 
     bloque.appendChild(lista);
+
     contenedor.appendChild(bloque);
+
   }
+
 }
 
-// ======================================
-// SVG
-// ======================================
+
+/* =====================================
+   FUNCIONES SVG
+===================================== */
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+
 function crearSVG(tipo, atributos, texto) {
-  const elemento = document.createElementNS(SVG_NS, tipo);
+
+  const elemento =
+    document.createElementNS(SVG_NS, tipo);
 
   for (const [clave, valor] of Object.entries(atributos)) {
-    elemento.setAttribute(clave, String(valor));
+
+    elemento.setAttribute(
+      clave,
+      String(valor)
+    );
+
   }
 
   if (texto !== undefined) {
+
     elemento.textContent = texto;
+
   }
 
   return elemento;
+
 }
+
+
+/* =====================================
+   PUNTOS DEL HEXAGONO
+===================================== */
 
 function puntoHexagono(indice, valor) {
-  const angulo = (-90 + indice * 60) * Math.PI / 180;
+
+  const angulo =
+    (-90 + indice * 60) * Math.PI / 180;
+
   const centroX = 260;
+
   const centroY = 245;
+
   const radio = 175;
-  const distancia = radio * valor / 10;
+
+  const distancia =
+    radio * valor / 10;
 
   return {
+
     x: centroX + Math.cos(angulo) * distancia,
+
     y: centroY + Math.sin(angulo) * distancia
+
   };
+
 }
 
-// ======================================
-// DIBUJAR HEXAGONO
-// ======================================
+
+/* =====================================
+   DIBUJAR HEXAGONO
+===================================== */
 
 function dibujarHexagonoEn(jugador, svg) {
+
   svg.replaceChildren();
 
+  // NIVELES DEL HEXAGONO
+
   for (const nivel of [2, 4, 6, 8, 10]) {
-    const puntos = CARACTERISTICAS.map((_, indice) => {
-      const p = puntoHexagono(indice, nivel);
-      return p.x + "," + p.y;
-    }).join(" ");
+
+    const puntos = CARACTERISTICAS.map(
+      (_, indice) => {
+
+        const p = puntoHexagono(indice, nivel);
+
+        return p.x + "," + p.y;
+
+      }
+    ).join(" ");
 
     svg.appendChild(
+
       crearSVG("polygon", {
+
         points: puntos,
+
         fill: "none",
+
         stroke: "#d2e2d7",
+
         "stroke-width": 1.5
+
       })
+
     );
+
   }
 
+  // LINEAS DESDE EL CENTRO
+
   for (let i = 0; i < 6; i++) {
+
     const p = puntoHexagono(i, 10);
 
     svg.appendChild(
+
       crearSVG("line", {
+
         x1: 260,
+
         y1: 245,
+
         x2: p.x,
+
         y2: p.y,
+
         stroke: "#d2e2d7",
+
         "stroke-width": 1.5
+
       })
+
     );
+
   }
+
+  // VALORES DEL JUGADOR
 
   const valores = CARACTERISTICAS.map(
     c => valorReal(jugador[c.campo])
   );
 
   if (valores.every(v => v !== null)) {
-    const puntos = valores.map((valor, indice) => {
-      const p = puntoHexagono(indice, valor);
-      return p.x + "," + p.y;
-    }).join(" ");
+
+    const puntos = valores.map(
+      (valor, indice) => {
+
+        const p = puntoHexagono(indice, valor);
+
+        return p.x + "," + p.y;
+
+      }
+    ).join(" ");
 
     svg.appendChild(
+
       crearSVG("polygon", {
+
         points: puntos,
+
         fill: "#0b9866",
+
         "fill-opacity": 0.30,
+
         stroke: "#08734f",
+
         "stroke-width": 4,
+
         "stroke-linejoin": "round"
+
       })
+
     );
+
   }
 
+  // PUNTOS DE CARACTERISTICAS
+
   valores.forEach((valor, indice) => {
+
     if (valor === null) {
       return;
     }
@@ -976,372 +1164,384 @@ function dibujarHexagonoEn(jugador, svg) {
     const p = puntoHexagono(indice, valor);
 
     svg.appendChild(
+
       crearSVG("circle", {
+
         cx: p.x,
+
         cy: p.y,
+
         r: 5,
+
         fill: "#08734f"
+
       })
+
     );
+
   });
 
+  // NOMBRES DE CARACTERISTICAS
+
   CARACTERISTICAS.forEach((c, indice) => {
+
     const p = puntoHexagono(indice, 11.6);
 
     svg.appendChild(
+
       crearSVG("text", {
+
         x: p.x,
+
         y: p.y,
+
         "text-anchor": "middle",
+
         "dominant-baseline": "middle",
+
         "font-family": "Arial",
+
         "font-size": 19,
+
         "font-weight": "bold",
+
         fill: "#18382c"
+
       }, c.sigla)
+
     );
+
   });
+
 }
 
-// ======================================
-// CREAR ESTADISTICAS
-// ======================================
+
+/* =====================================
+   CREAR ESTADISTICAS
+===================================== */
 
 function crearEstadisticas(jugador, contenedor) {
+
   contenedor.replaceChildren();
 
   for (const c of CARACTERISTICAS) {
+
     const bloque = document.createElement("div");
+
     bloque.className = "estadistica";
 
     const valor = document.createElement("strong");
-    valor.textContent = numero(jugador[c.campo]);
+
+    valor.textContent =
+      numero(jugador[c.campo]);
 
     const nombre = document.createElement("span");
+
     nombre.textContent = c.nombre;
 
     bloque.append(valor, nombre);
+
     contenedor.appendChild(bloque);
+
   }
+
 }
 
-// ======================================
-// CREAR FICHA COMPLETA
-// ======================================
+
+/* =====================================
+   CREAR FICHA COMPLETA
+===================================== */
 
 function crearFicha(jugador) {
+
   const ficha = document.createElement("section");
+
   ficha.className = "card ficha";
 
+  // NOMBRE
+
   const nombre = document.createElement("h2");
+
   nombre.className = "nombreJugador";
-  nombre.textContent = jugador.nombre || "Jugador";
+
+  nombre.textContent =
+    jugador.nombre || "Jugador";
+
   ficha.appendChild(nombre);
 
-  const posicion = String(jugador.posicion || "").trim();
+  // POSICION
+
+  const posicion =
+    String(jugador.posicion || "").trim();
 
   if (posicion) {
+
     const etiqueta = document.createElement("div");
+
     etiqueta.className = "posicionJugador";
+
     etiqueta.textContent = posicion;
+
     ficha.appendChild(etiqueta);
+
   }
 
+  // RESUMEN DEL JUGADOR
+
   const resumen = document.createElement("div");
+
   resumen.className = "resumen";
 
   const bloqueGlobal = document.createElement("div");
+
   bloqueGlobal.appendChild(
     document.createTextNode("Puntuación global")
   );
 
   const global = document.createElement("strong");
-  global.textContent = numero(jugador.puntuacion_global);
+
+  global.textContent =
+    numero(jugador.puntuacion_global);
+
   bloqueGlobal.appendChild(global);
 
   const bloqueVotos = document.createElement("div");
+
   bloqueVotos.appendChild(
     document.createTextNode("Valoraciones")
   );
 
   const votos = document.createElement("strong");
-  votos.textContent = numeroVotos(jugador);
+
+  votos.textContent =
+    numeroVotos(jugador);
+
   bloqueVotos.appendChild(votos);
 
-  resumen.append(bloqueGlobal, bloqueVotos);
+  resumen.append(
+    bloqueGlobal,
+    bloqueVotos
+  );
+
   ficha.appendChild(resumen);
 
+  // ZONA HEXAGONO Y POSICIONES
+
   const zona = document.createElement("div");
+
   zona.className = "zonaJugador";
 
-  const zonaHexagono = document.createElement("div");
+  const zonaHexagono =
+    document.createElement("div");
+
   zonaHexagono.className = "zonaHexagono";
 
   const svg = crearSVG("svg", {
+
     class: "grafico",
+
     viewBox: "0 0 520 490",
+
     role: "img",
+
     "aria-label": "Gráfico hexagonal de características"
+
   });
 
   dibujarHexagonoEn(jugador, svg);
+
   zonaHexagono.appendChild(svg);
 
-  const panelPosiciones = document.createElement("div");
-  panelPosiciones.className = "panelPosiciones";
+  // PANEL POSICIONES
 
-  const tituloPosiciones = document.createElement("h3");
-  tituloPosiciones.textContent = "⚽ Posiciones de juego";
+  const panelPosiciones =
+    document.createElement("div");
 
-  const posiciones = document.createElement("div");
-  crearPosiciones(jugador, posiciones);
+  panelPosiciones.className =
+    "panelPosiciones";
 
-  panelPosiciones.append(tituloPosiciones, posiciones);
-  zona.append(zonaHexagono, panelPosiciones);
+  const tituloPosiciones =
+    document.createElement("h3");
+
+  tituloPosiciones.textContent =
+    "⚽ Posiciones de juego";
+
+  const posiciones =
+    document.createElement("div");
+
+  crearPosiciones(
+    jugador,
+    posiciones
+  );
+
+  panelPosiciones.append(
+    tituloPosiciones,
+    posiciones
+  );
+
+  zona.append(
+    zonaHexagono,
+    panelPosiciones
+  );
+
   ficha.appendChild(zona);
 
-  const estadisticas = document.createElement("div");
-  estadisticas.className = "estadisticas";
+  // ESTADISTICAS
 
-  crearEstadisticas(jugador, estadisticas);
+  const estadisticas =
+    document.createElement("div");
+
+  estadisticas.className =
+    "estadisticas";
+
+  crearEstadisticas(
+    jugador,
+    estadisticas
+  );
+
   ficha.appendChild(estadisticas);
 
+  // NOTA INFORMATIVA
+
   const nota = document.createElement("p");
+
   nota.className = "muted";
+
   nota.textContent =
     "Puntuaciones medias obtenidas de las votaciones. Escala de 1 a 10.";
 
   ficha.appendChild(nota);
 
   return ficha;
+
 }
 
-// ======================================
-// ORDEN ALFABETICO
-// ======================================
 
-function ordenarJugadores() {
-  jugadores.sort((a, b) =>
-    String(a.nombre || "").localeCompare(
-      String(b.nombre || ""),
-      "es"
-    )
-  );
-}
+/* =====================================
+   MOSTRAR TODAS LAS FICHAS
+   ORDEN ALFABETICO A-Z
+===================================== */
 
-// ======================================
-// MOSTRAR SELECTOR
-// ======================================
+function mostrarTodasLasFichas() {
 
-function mostrarSelector() {
-  const selector = $("selectorJugador");
-  const anterior = selector.value;
-
-  selector.replaceChildren();
-  ordenarJugadores();
-
-  jugadores.forEach((jugador, indice) => {
-    const opcion = document.createElement("option");
-    opcion.value = String(jugador.id ?? indice);
-    opcion.textContent = jugador.nombre;
-    selector.appendChild(opcion);
-  });
-
-  const existe = Array.from(selector.options)
-    .some(opcion => opcion.value === anterior);
-
-  if (existe) {
-    selector.value = anterior;
-  }
-
-  mostrarJugador();
-}
-
-// ======================================
-// MOSTRAR FICHA INDIVIDUAL
-// ======================================
-
-function mostrarJugador() {
-  const selector = $("selectorJugador");
-
-  const jugador = jugadores.find(
-    (j, i) => String(j.id ?? i) === selector.value
-  );
-
-  if (!jugador) {
-    $("nombreJugador").textContent = "";
-    $("posicionJugador").textContent = "";
-    $("globalJugador").textContent = "-";
-    $("votosJugador").textContent = "0";
-    $("hexagono").replaceChildren();
-    $("estadisticas").replaceChildren();
-    $("posicionesJugador").replaceChildren();
-    return;
-  }
-
-  $("nombreJugador").textContent =
-    jugador.nombre || "Jugador";
-
-  const posicion = String(jugador.posicion || "").trim();
-
-  $("posicionJugador").textContent = posicion;
-  $("posicionJugador").classList.toggle(
-    "oculto",
-    !posicion
-  );
-
-  $("globalJugador").textContent =
-    numero(jugador.puntuacion_global);
-
-  $("votosJugador").textContent =
-    numeroVotos(jugador);
-
-  dibujarHexagonoEn(jugador, $("hexagono"));
-
-  crearEstadisticas(jugador, $("estadisticas"));
-
-  crearPosiciones(jugador, $("posicionesJugador"));
-}
-
-// ======================================
-// MOSTRAR TODOS LOS JUGADORES
-// ======================================
-
-function mostrarTodos() {
   const contenedor = $("listaFichas");
+
   contenedor.replaceChildren();
 
-  ordenarJugadores();
+  // ORDENAR ALFABETICAMENTE
+
+  const listaOrdenada = [...jugadores]
+
+    .filter(j => !esPortero(j))
+
+    .sort((a,b) =>
+
+      String(a.nombre || "").localeCompare(
+        String(b.nombre || ""),
+        "es"
+      )
+
+    );
 
   $("contadorFichas").textContent =
-    "Jugadores: " + jugadores.length +
+    "Jugadores: " + listaOrdenada.length +
     " | Orden alfabético A-Z";
 
-  for (const jugador of jugadores) {
-    contenedor.appendChild(crearFicha(jugador));
+  // CREAR TODAS LAS FICHAS
+
+  for (const jugador of listaOrdenada) {
+
+    contenedor.appendChild(
+      crearFicha(jugador)
+    );
+
   }
+
 }
 
-// ======================================
-// CAMBIAR ENTRE VISTAS
-// ======================================
 
-function cambiarVista(vista) {
-  vistaActual = vista;
-
-  const individual = vista === "individual";
-
-  $("vistaIndividual").classList.toggle(
-    "oculto",
-    !individual
-  );
-
-  $("vistaGeneral").classList.toggle(
-    "oculto",
-    individual
-  );
-
-  $("zonaSelector").classList.toggle(
-    "oculto",
-    !individual
-  );
-
-  $("botonIndividual").classList.toggle(
-    "botonActivo",
-    individual
-  );
-
-  $("botonTodos").classList.toggle(
-    "botonActivo",
-    !individual
-  );
-
-  $("botonIndividual").classList.toggle(
-    "secundario",
-    !individual
-  );
-
-  $("botonTodos").classList.toggle(
-    "secundario",
-    individual
-  );
-
-  $("botonIndividual").setAttribute(
-    "aria-pressed",
-    String(individual)
-  );
-
-  $("botonTodos").setAttribute(
-    "aria-pressed",
-    String(!individual)
-  );
-
-  if (individual) {
-    mostrarJugador();
-  } else {
-    mostrarTodos();
-  }
-}
-
-// ======================================
-// CONSULTAR RESULTADOS SIN CONTRASEÑA
-// ======================================
+/* =====================================
+   CONSULTAR RESULTADOS
+===================================== */
 
 async function consultarResultados() {
 
   const respuesta = await fetch(FUNCION, {
+
     method: "POST",
+
     headers: {
+
       "Content-Type": "application/json",
+
       "apikey": KEY
+
     },
+
     body: JSON.stringify({
       accion: "resultados"
     })
+
   });
 
   let datos;
 
   try {
+
     datos = await respuesta.json();
+
   } catch {
+
     throw new Error(
       "La respuesta del servidor no es válida."
     );
+
   }
 
   if (!respuesta.ok || datos.error) {
+
     throw new Error(
       datos.error ||
       "Error al consultar resultados"
     );
+
   }
 
   if (!Array.isArray(datos.jugadores)) {
+
     throw new Error(
       "La respuesta no contiene una lista de jugadores"
     );
+
   }
 
   jugadores = datos.jugadores;
 
-  mostrarResumenVotaciones(datos);
-  mostrarRanking();
-  mostrarSelector();
+  // ACTUALIZAR RESUMEN
 
-  if (vistaActual === "general") {
-    mostrarTodos();
-  }
+  mostrarResumenVotaciones(datos);
+
+  // ACTUALIZAR RANKING
+
+  mostrarRanking();
+
+  // MOSTRAR TODAS LAS FICHAS
+
+  mostrarTodasLasFichas();
+
 }
 
-// ======================================
-// CARGAR PÁGINA AUTOMÁTICAMENTE
-// ======================================
+
+/* =====================================
+   CARGAR PAGINA AUTOMATICAMENTE
+===================================== */
 
 async function iniciar() {
 
   $("pantallaCarga").classList.remove("oculto");
+
   $("pantallaError").classList.add("oculto");
+
   $("panel").classList.add("oculto");
 
   try {
@@ -1349,6 +1549,7 @@ async function iniciar() {
     await consultarResultados();
 
     $("pantallaCarga").classList.add("oculto");
+
     $("panel").classList.remove("oculto");
 
   } catch(error) {
@@ -1359,37 +1560,24 @@ async function iniciar() {
       error.message || "Error de conexión";
 
     $("pantallaError").classList.remove("oculto");
+
   }
+
 }
 
-// ======================================
-// EVENTOS
-// ======================================
 
-$("selectorJugador").addEventListener(
-  "change",
-  mostrarJugador
-);
-
-$("botonIndividual").addEventListener(
-  "click",
-  () => cambiarVista("individual")
-);
-
-$("botonTodos").addEventListener(
-  "click",
-  () => cambiarVista("general")
-);
-
-// ======================================
-// ACTUALIZAR RESULTADOS
-// ======================================
+/* =====================================
+   ACTUALIZAR RESULTADOS
+===================================== */
 
 $("actualizar").addEventListener(
+
   "click",
+
   async function() {
 
     const boton = $("actualizar");
+
     boton.disabled = true;
 
     $("estadoResultados").textContent =
@@ -1414,25 +1602,31 @@ $("actualizar").addEventListener(
     } finally {
 
       boton.disabled = false;
+
     }
+
   }
+
 );
 
-// ======================================
-// REINTENTAR
-// ======================================
+
+/* =====================================
+   REINTENTAR
+===================================== */
 
 $("reintentar").addEventListener(
   "click",
   iniciar
 );
 
-// ======================================
-// INICIO AUTOMÁTICO
-// ======================================
+
+/* =====================================
+   INICIO AUTOMATICO
+===================================== */
 
 iniciar();
 
 </script>
+
 </body>
 </html>
