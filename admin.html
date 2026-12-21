@@ -85,22 +85,6 @@ button:disabled {
   margin: 15px 0;
 }
 
-.tabla { overflow-x: auto; }
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-th, td {
-  padding: 10px;
-  border-bottom: 1px solid #e0e9e2;
-  text-align: left;
-}
-
-th { background: #e8f4ed; }
-
 .filaJugador,
 .filaInvitado {
   display: flex;
@@ -125,7 +109,6 @@ th { background: #e8f4ed; }
 
 .zonaPorteros,
 .zonaInvitados,
-.resumen,
 .comparativa {
   background: #e8f4ed;
   border-radius: 12px;
@@ -137,6 +120,37 @@ th { background: #e8f4ed; }
 .zonaInvitados h3 {
   margin-top: 0;
 }
+
+.tabla { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 10px;
+  border-bottom: 1px solid #e0e9e2;
+  text-align: left;
+}
+
+th { background: #e8f4ed; }
+
+.comparativa th:not(:first-child),
+.comparativa td:not(:first-child) {
+  text-align: center;
+}
+
+.filaGlobal {
+  background: #dcefe3;
+  font-weight: bold;
+}
+
+.cabeceraRojo { color: #dc2626; }
+.cabeceraBlanco { color: #111; }
+
+/* PIZARRAS */
 
 .pizarras {
   display: grid;
@@ -153,21 +167,8 @@ th { background: #e8f4ed; }
   text-align: center;
 }
 
-.pizarraRoja h3,
-.cabeceraRojo { color: #dc2626; }
-
-.pizarraBlanca h3,
-.cabeceraBlanco { color: #111; }
-
-.comparativa th:not(:first-child),
-.comparativa td:not(:first-child) {
-  text-align: center;
-}
-
-.filaGlobal {
-  background: #dcefe3;
-  font-weight: bold;
-}
+.pizarraRoja h3 { color: #dc2626; }
+.pizarraBlanca h3 { color: #111; }
 
 /* CAMPO DE FÚTBOL */
 
@@ -395,48 +396,6 @@ th { background: #e8f4ed; }
 <div id="panel" class="oculto">
 
 <section class="card">
-  <h2>📊 Resumen de votaciones</h2>
-
-  <div class="resumen">
-    <p id="totalJugadores"></p>
-    <p id="totalSesiones"></p>
-  </div>
-
-  <div class="acciones">
-    <button id="actualizar" type="button">
-      Actualizar resultados
-    </button>
-
-    <button id="salir" class="secundario" type="button">
-      Cerrar sesión
-    </button>
-  </div>
-</section>
-
-<section class="card">
-  <h2>📈 Puntuaciones medias</h2>
-
-  <p class="muted">
-    Resultados obtenidos de las votaciones guardadas en Supabase.
-    Los porteros no participan en las puntuaciones.
-  </p>
-
-  <div class="tabla">
-    <table>
-      <thead>
-        <tr>
-          <th>Jugador</th>
-          <th>Posición</th>
-          <th>Global</th>
-          <th>Votos</th>
-        </tr>
-      </thead>
-      <tbody id="tablaResultados"></tbody>
-    </table>
-  </div>
-</section>
-
-<section class="card">
   <h2>✅ Jugadores disponibles</h2>
 
   <p class="muted">
@@ -472,10 +431,9 @@ th { background: #e8f4ed; }
 
     <p class="muted">
       Puedes incluir hasta cuatro invitados sin puntuaciones.
-      El generador los repartirá entre los dos equipos:
-      con dos invitados, uno por equipo;
-      con tres, dos y uno;
-      y con cuatro, dos por equipo.
+      Con dos invitados jugará uno por equipo;
+      con tres, dos en uno y uno en otro;
+      con cuatro, dos por equipo.
     </p>
 
     <div id="listaInvitados"></div>
@@ -488,12 +446,10 @@ th { background: #e8f4ed; }
   <h2>⚽ Generador de equipos</h2>
 
   <p class="muted">
-    El generador respeta primero la distribución
-    equilibrada de invitados.
-    Después busca eliminar incompatibilidades
-    mediante la formación más adecuada,
-    minimiza las posiciones secundarias y equilibra
-    las ocho características de ambos equipos.
+    El generador respeta primero la distribución de invitados.
+    Después busca eliminar incompatibilidades mediante
+    la formación más adecuada, minimiza las posiciones
+    secundarias y equilibra las ocho características.
   </p>
 
   <div class="acciones">
@@ -503,6 +459,14 @@ th { background: #e8f4ed; }
 
     <button id="copiar" class="secundario" type="button">
       Copiar equipos
+    </button>
+
+    <button id="actualizar" class="secundario" type="button">
+      Actualizar resultados
+    </button>
+
+    <button id="salir" class="secundario" type="button">
+      Cerrar sesión
     </button>
   </div>
 
@@ -755,14 +719,6 @@ async function consultarResultados() {
     ? d.jugadores
     : [];
 
-  $("totalJugadores").textContent =
-    "Jugadores registrados: " + jugadores.length;
-
-  $("totalSesiones").textContent =
-    "Sesiones de votación creadas: " +
-    (d.total_sesiones ?? 0);
-
-  mostrarResultados();
   mostrarSeleccion();
   limpiarEquipos();
 }
@@ -795,40 +751,6 @@ $("formLogin").addEventListener("submit",async e=>{
     b.disabled = false;
   }
 });
-
-// ======================================
-// RESULTADOS
-// ======================================
-
-function mostrarResultados() {
-  const t = $("tablaResultados");
-  t.replaceChildren();
-
-  const lista = [...jugadores]
-    .filter(j=>!esPortero(j))
-    .sort((a,b)=>{
-      const x = valorReal(a.puntuacion_global);
-      const y = valorReal(b.puntuacion_global);
-      return (y ?? -1) - (x ?? -1);
-    });
-
-  for (const j of lista) {
-    const tr = document.createElement("tr");
-
-    for (const v of [
-      j.nombre,
-      j.posicion ?? "-",
-      numero(j.puntuacion_global),
-      j.numero_valoraciones ?? 0
-    ]) {
-      const td = document.createElement("td");
-      td.textContent = String(v);
-      tr.appendChild(td);
-    }
-
-    t.appendChild(tr);
-  }
-}
 
 // ======================================
 // SELECCIÓN
@@ -1561,44 +1483,22 @@ function distribucionesPorteros(porteros) {
 }
 
 // ======================================
-// NUEVA DISTRIBUCIÓN DE INVITADOS
+// DISTRIBUCIÓN DE INVITADOS
 // ======================================
 
-// REGLAS:
-//
-// 0 invitados: 0-0
-// 1 invitado:  1-0 o 0-1
-// 2 invitados: 1-1
-// 3 invitados: 2-1 o 1-2
-// 4 invitados: 2-2
-//
-// Los invitados no tienen posiciones
-// ni puntuaciones propias.
-//
-// Se reparten antes de buscar
-// el equilibrio táctico.
-
 function distribucionesInvitados(cantidad) {
-
   switch(cantidad) {
-
     case 0:
       return [[0,0]];
 
     case 1:
-      return [
-        [1,0],
-        [0,1]
-      ];
+      return [[1,0],[0,1]];
 
     case 2:
       return [[1,1]];
 
     case 3:
-      return [
-        [2,1],
-        [1,2]
-      ];
+      return [[2,1],[1,2]];
 
     case 4:
       return [[2,2]];
@@ -1610,12 +1510,7 @@ function distribucionesInvitados(cantidad) {
   }
 }
 
-// ======================================
-// COMPROBAR REPARTO DE INVITADOS
-// ======================================
-
 function repartoInvitadosValido(rojo,blanco) {
-
   const r = rojo.filter(j=>j.invitado).length;
   const b = blanco.filter(j=>j.invitado).length;
 
@@ -1683,21 +1578,6 @@ function compararCandidatos(a,b) {
 // GENERAR EQUIPOS SIN BLOQUEAR
 // ======================================
 
-// El generador:
-//
-// 1. Separa porteros.
-// 2. Separa invitados.
-// 3. Establece cuántos invitados
-//    debe tener cada equipo.
-// 4. Reparte los jugadores habituales.
-// 5. Busca la mejor alineación.
-// 6. Equilibra las características.
-//
-// Se prueban 300 combinaciones
-// por cada distribución válida.
-//
-// La búsqueda es heurística.
-
 function permitirActualizarPantalla() {
   return new Promise(resolve=>{
     setTimeout(resolve,0);
@@ -1715,14 +1595,9 @@ async function generarEquipos(lista,versionInicial) {
   }
 
   const porteros = lista.filter(esPortero);
-
   const campo = lista.filter(j=>!esPortero(j));
-
-  const invitados =
-    campo.filter(j=>j.invitado);
-
-  const habituales =
-    campo.filter(j=>!j.invitado);
+  const invitados = campo.filter(j=>j.invitado);
+  const habituales = campo.filter(j=>!j.invitado);
 
   if (porteros.length > 2) {
     throw Error(
@@ -1751,12 +1626,7 @@ async function generarEquipos(lista,versionInicial) {
 
   const cache = new Map();
 
-  // ====================================
-  // CACHÉ DE ALINEACIONES
-  // ====================================
-
   function alineacionCache(grupo) {
-
     const clave = grupo
       .map(j=>String(j.id))
       .sort()
@@ -1772,20 +1642,12 @@ async function generarEquipos(lista,versionInicial) {
     return cache.get(clave);
   }
 
-  // ====================================
-  // CONTADOR DE INTENTOS
-  // ====================================
-
   let procesados = 0;
 
   const totalIntentos =
     distribuciones.length *
     opcionesInvitados.length *
     intentos;
-
-  // ====================================
-  // PROBAR DISTRIBUCIONES DE PORTEROS
-  // ====================================
 
   for (const distribucion of distribuciones) {
 
@@ -1807,10 +1669,6 @@ async function generarEquipos(lista,versionInicial) {
     ) {
       continue;
     }
-
-    // ==================================
-    // PROBAR DISTRIBUCIONES DE INVITADOS
-    // ==================================
 
     for (const [
       invitadosRojo,
@@ -1837,10 +1695,6 @@ async function generarEquipos(lista,versionInicial) {
         continue;
       }
 
-      // ==================================
-      // BUSCAR COMBINACIONES
-      // ==================================
-
       for (
         let intento=0;
         intento<intentos;
@@ -1852,9 +1706,6 @@ async function generarEquipos(lista,versionInicial) {
             "La selección ha cambiado. Genera los equipos de nuevo."
           );
         }
-
-        // Mezclar invitados para que
-        // no siempre coincidan los mismos.
 
         const invitadosMezclados =
           mezclar(invitados);
@@ -1870,8 +1721,6 @@ async function generarEquipos(lista,versionInicial) {
             invitadosRojo
           );
 
-        // Mezclar jugadores habituales.
-
         const habitualesMezclados =
           mezclar(habituales);
 
@@ -1886,8 +1735,6 @@ async function generarEquipos(lista,versionInicial) {
             plazasHabitualesRojo
           );
 
-        // Formar jugadores de campo.
-
         const campoRojo = [
           ...grupoHabitualesRojo,
           ...grupoInvitadosRojo
@@ -1898,8 +1745,6 @@ async function generarEquipos(lista,versionInicial) {
           ...grupoInvitadosBlanco
         ];
 
-        // Añadir porteros.
-
         const rojo = [...campoRojo];
         const blanco = [...campoBlanco];
 
@@ -1908,10 +1753,6 @@ async function generarEquipos(lista,versionInicial) {
 
         if (distribucion.blanco)
           blanco.push(distribucion.blanco);
-
-        // ==================================
-        // COMPROBACIONES OBLIGATORIAS
-        // ==================================
 
         if (
           rojo.length !== mitad ||
@@ -1931,9 +1772,6 @@ async function generarEquipos(lista,versionInicial) {
 
         const clave =
           claveCombinacion(rojo,blanco);
-
-        // Evitar repetir exactamente
-        // la última combinación generada.
 
         if (clave !== ultimaCombinacion) {
 
@@ -2000,8 +1838,6 @@ async function generarEquipos(lista,versionInicial) {
       "La selección ha cambiado. Genera los equipos de nuevo."
     );
   }
-
-  // Comprobación final de seguridad.
 
   if (
     !repartoInvitadosValido(
@@ -2125,7 +1961,6 @@ function crearMarcador(j,x,y) {
 
   const ficha = document.createElement("div");
   ficha.className = "fichaJugador";
-  ficha.textContent = "";
 
   const etiqueta = document.createElement("div");
   etiqueta.className = "etiquetaJugador";
