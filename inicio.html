@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Equipos Míticos Pachangueros - Inicio</title>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: #f2f7f4;
+  color: #18382c;
+}
+
+/* CABECERA */
+
+header {
+  background: #08734f;
+  color: white;
+  text-align: center;
+  padding: 42px 18px 38px;
+}
+
+header h1 {
+  font-size: clamp(27px, 5vw, 42px);
+  margin: 0 0 10px;
+}
+
+header p {
+  margin: 0;
+  font-size: 18px;
+  opacity: .95;
+}
+
+/* CONTENIDO */
+
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 30px 18px 45px;
+}
+
+.intro {
+  text-align: center;
+  margin: 0 0 26px;
+  color: #45665a;
+  font-size: 17px;
+}
+
+/* TARJETAS */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 13px;
+
+  padding: 30px 22px;
+
+  background: white;
+  border: 1px solid #d6e9dc;
+  border-radius: 16px;
+
+  box-shadow: 0 5px 16px #123d2f0d;
+
+  text-decoration: none;
+  color: inherit;
+
+  transition:
+    transform .18s,
+    box-shadow .18s,
+    border-color .18s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 24px #123d2f1c;
+  border-color: #087c56;
+}
+
+.card:focus-visible {
+  outline: 3px solid #087c56;
+  outline-offset: 4px;
+}
+
+.icono {
+  font-size: 46px;
+  line-height: 1;
+}
+
+.card h2 {
+  font-size: 22px;
+  margin: 0;
+}
+
+.card p {
+  margin: 0;
+  color: #66786d;
+  line-height: 1.5;
+  flex: 1;
+}
+
+/* BOTONES */
+
+.entrar {
+  display: inline-block;
+  background: #087c56;
+  color: white;
+
+  border-radius: 9px;
+  padding: 12px 22px;
+
+  font-weight: bold;
+  margin-top: 6px;
+}
+
+/* PIE */
+
+footer {
+  text-align: center;
+  padding: 8px 18px 30px;
+  color: #66786d;
+  font-size: 13px;
+}
+
+/* MÓVIL */
+
+@media(max-width:650px) {
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 25px 18px;
+  }
+
+  main {
+    padding-top: 24px;
+  }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>⚽ Equipos Míticos Pachangueros</h1>
+
+<p>La web de nuestra pachanga de los miércoles</p>
+
+</header>
+
+<main>
+
+<p class="intro">
+¿Qué quieres hacer hoy? Elige una sección para entrar.
+</p>
+
+<nav class="grid" aria-label="Secciones de la web">
+
+<!-- CREACIÓN DE EQUIPOS -->
+
+<a class="card" href="admin.html">
+
+<span class="icono" aria-hidden="true">⚽</span>
+
+<h2>Creación de equipos</h2>
+
+<p>
+Selecciona asistentes y genera equipos equilibrados.
+La gestión de partidos requiere acceso de administrador.
+</p>
+
+<span class="entrar">Entrar</span>
+
+</a>
+
+
+<!-- VOTACIONES -->
+
+<a class="card" href="index.html">
+
+<span class="icono" aria-hidden="true">🗳️</span>
+
+<h2>Votaciones jugadores</h2>
+
+<p>
+Valora a los jugadores en las ocho características de juego.
+</p>
+
+<span class="entrar">Entrar</span>
+
+</a>
+
+
+<!-- JUGADORES VALORADOS -->
+
+<a class="card" href="jugadores.html">
+
+<span class="icono" aria-hidden="true">👥</span>
+
+<h2>Jugadores valorados</h2>
+
+<p>
+Consulta las fichas, las medias, el ranking
+y el número de valoraciones.
+</p>
+
+<span class="entrar">Entrar</span>
+
+</a>
+
+
+<!-- ESTADÍSTICAS -->
+
+<a class="card" href="estadisticas.html">
+
+<span class="icono" aria-hidden="true">🏆</span>
+
+<h2>Estadísticas</h2>
+
+<p>
+Consulta partidos jugados, victorias, empates,
+derrotas y resultados del Rojo y el Blanco.
+</p>
+
+<span class="entrar">Entrar</span>
+
+</a>
+
+</nav>
+
+</main>
+
+<footer>
+Equipos Míticos Pachangueros · Temporada 2027
+</footer>
+
+</body>
+</html>
