@@ -472,6 +472,10 @@ th { background: #e8f4ed; }
 
     <p class="muted">
       Puedes incluir hasta cuatro invitados sin puntuaciones.
+      El generador los repartirá entre los dos equipos:
+      con dos invitados, uno por equipo;
+      con tres, dos y uno;
+      y con cuatro, dos por equipo.
     </p>
 
     <div id="listaInvitados"></div>
@@ -484,9 +488,11 @@ th { background: #e8f4ed; }
   <h2>⚽ Generador de equipos</h2>
 
   <p class="muted">
-    El generador busca primero eliminar incompatibilidades
-    mediante la formación más adecuada.
-    Después minimiza las posiciones secundarias y equilibra
+    El generador respeta primero la distribución
+    equilibrada de invitados.
+    Después busca eliminar incompatibilidades
+    mediante la formación más adecuada,
+    minimiza las posiciones secundarias y equilibra
     las ocho características de ambos equipos.
   </p>
 
@@ -1027,22 +1033,6 @@ $("salir").addEventListener("click",()=>{
 // FORMACIONES
 // ======================================
 
-// IMPORTANTE:
-//
-// Las formaciones se definen únicamente
-// con los jugadores de campo.
-//
-// Si existe portero, se añade
-// automáticamente el 1 inicial.
-//
-// NUEVA FORMACIÓN:
-// 2-3-2 para siete jugadores de campo.
-// Con portero se muestra 1-2-3-2.
-//
-// Se prueban todas las alternativas
-// disponibles antes de aceptar
-// una incompatibilidad.
-
 const ESQUEMAS = {
 
   6:[
@@ -1265,17 +1255,6 @@ function costeEspecializacion(j,puesto) {
 // COMPARACIÓN DE COSTES
 // ======================================
 
-// Orden de prioridad:
-//
-// 1. Incompatibilidades.
-// 2. Posiciones secundarias.
-// 3. Preferencias de banda.
-// 4. Especialización.
-//
-// La diferencia de puntuaciones
-// se utiliza después, al comparar
-// combinaciones de equipos.
-
 function compararCostes(a,b) {
   const claves = [
     "incompatibles",
@@ -1332,14 +1311,6 @@ function costePuesto(j,puesto) {
 // ======================================
 // ASIGNACIÓN ÓPTIMA DE POSICIONES
 // ======================================
-
-// Programación dinámica.
-//
-// Se utiliza una representación compacta
-// para evitar copiar listas completas
-// durante todos los cálculos.
-//
-// Esto reduce el trabajo del generador.
 
 function contarBits(n) {
   let c = 0;
@@ -1437,20 +1408,6 @@ function asignarPuestos(lista,esquema) {
 // ======================================
 // MEJOR ALINEACIÓN
 // ======================================
-
-// CAMBIO IMPORTANTE:
-//
-// Ya no se obliga a mantener
-// 3-3-1 cuando otra formación
-// elimina incompatibilidades.
-//
-// Se evalúan TODAS las formaciones
-// disponibles para ese número
-// de jugadores de campo.
-//
-// En igualdad de costes se mantiene
-// el orden habitual definido
-// en ESQUEMAS.
 
 function mejorAlineacion(lista) {
   const esquemas = ESQUEMAS[lista.length];
@@ -1604,6 +1561,85 @@ function distribucionesPorteros(porteros) {
 }
 
 // ======================================
+// NUEVA DISTRIBUCIÓN DE INVITADOS
+// ======================================
+
+// REGLAS:
+//
+// 0 invitados: 0-0
+// 1 invitado:  1-0 o 0-1
+// 2 invitados: 1-1
+// 3 invitados: 2-1 o 1-2
+// 4 invitados: 2-2
+//
+// Los invitados no tienen posiciones
+// ni puntuaciones propias.
+//
+// Se reparten antes de buscar
+// el equilibrio táctico.
+
+function distribucionesInvitados(cantidad) {
+
+  switch(cantidad) {
+
+    case 0:
+      return [[0,0]];
+
+    case 1:
+      return [
+        [1,0],
+        [0,1]
+      ];
+
+    case 2:
+      return [[1,1]];
+
+    case 3:
+      return [
+        [2,1],
+        [1,2]
+      ];
+
+    case 4:
+      return [[2,2]];
+
+    default:
+      throw Error(
+        "Solo se permiten hasta cuatro invitados."
+      );
+  }
+}
+
+// ======================================
+// COMPROBAR REPARTO DE INVITADOS
+// ======================================
+
+function repartoInvitadosValido(rojo,blanco) {
+
+  const r = rojo.filter(j=>j.invitado).length;
+  const b = blanco.filter(j=>j.invitado).length;
+
+  const total = r+b;
+
+  if (total <= 1)
+    return true;
+
+  if (total === 2)
+    return r === 1 && b === 1;
+
+  if (total === 3)
+    return (
+      (r === 2 && b === 1) ||
+      (r === 1 && b === 2)
+    );
+
+  if (total === 4)
+    return r === 2 && b === 2;
+
+  return false;
+}
+
+// ======================================
 // GENERADOR DE COMBINACIONES
 // ======================================
 
@@ -1647,24 +1683,20 @@ function compararCandidatos(a,b) {
 // GENERAR EQUIPOS SIN BLOQUEAR
 // ======================================
 
-// CAMBIO IMPORTANTE:
+// El generador:
 //
-// El generador es asíncrono.
+// 1. Separa porteros.
+// 2. Separa invitados.
+// 3. Establece cuántos invitados
+//    debe tener cada equipo.
+// 4. Reparte los jugadores habituales.
+// 5. Busca la mejor alineación.
+// 6. Equilibra las características.
 //
-// Los intentos se reparten en bloques
-// para que el navegador pueda actualizar
-// la pantalla.
+// Se prueban 300 combinaciones
+// por cada distribución válida.
 //
-// Se mantiene una caché de alineaciones
-// para no calcular dos veces
-// el mismo grupo de jugadores.
-//
-// Se utilizan 300 intentos por
-// distribución de porteros.
-//
-// Es una búsqueda heurística:
-// encuentra buenas combinaciones,
-// pero no garantiza el óptimo global.
+// La búsqueda es heurística.
 
 function permitirActualizarPantalla() {
   return new Promise(resolve=>{
@@ -1673,6 +1705,7 @@ function permitirActualizarPantalla() {
 }
 
 async function generarEquipos(lista,versionInicial) {
+
   const total = lista.length;
 
   if (![14,16,18].includes(total)) {
@@ -1682,11 +1715,24 @@ async function generarEquipos(lista,versionInicial) {
   }
 
   const porteros = lista.filter(esPortero);
+
   const campo = lista.filter(j=>!esPortero(j));
+
+  const invitados =
+    campo.filter(j=>j.invitado);
+
+  const habituales =
+    campo.filter(j=>!j.invitado);
 
   if (porteros.length > 2) {
     throw Error(
       "Solo puedes seleccionar hasta dos porteros."
+    );
+  }
+
+  if (invitados.length > 4) {
+    throw Error(
+      "Solo puedes seleccionar hasta cuatro invitados."
     );
   }
 
@@ -1695,6 +1741,9 @@ async function generarEquipos(lista,versionInicial) {
   const distribuciones =
     distribucionesPorteros(porteros);
 
+  const opcionesInvitados =
+    distribucionesInvitados(invitados.length);
+
   let mejor = null;
 
   const intentos = 300;
@@ -1702,7 +1751,12 @@ async function generarEquipos(lista,versionInicial) {
 
   const cache = new Map();
 
+  // ====================================
+  // CACHÉ DE ALINEACIONES
+  // ====================================
+
   function alineacionCache(grupo) {
+
     const clave = grupo
       .map(j=>String(j.id))
       .sort()
@@ -1718,12 +1772,23 @@ async function generarEquipos(lista,versionInicial) {
     return cache.get(clave);
   }
 
+  // ====================================
+  // CONTADOR DE INTENTOS
+  // ====================================
+
   let procesados = 0;
 
   const totalIntentos =
-    distribuciones.length * intentos;
+    distribuciones.length *
+    opcionesInvitados.length *
+    intentos;
+
+  // ====================================
+  // PROBAR DISTRIBUCIONES DE PORTEROS
+  // ====================================
 
   for (const distribucion of distribuciones) {
+
     const plazasRojo =
       mitad - (distribucion.rojo ? 1 : 0);
 
@@ -1743,76 +1808,183 @@ async function generarEquipos(lista,versionInicial) {
       continue;
     }
 
-    for (let intento=0;intento<intentos;intento++) {
-      if (versionSeleccion !== versionInicial) {
-        throw Error(
-          "La selección ha cambiado. Genera los equipos de nuevo."
-        );
+    // ==================================
+    // PROBAR DISTRIBUCIONES DE INVITADOS
+    // ==================================
+
+    for (const [
+      invitadosRojo,
+      invitadosBlanco
+    ] of opcionesInvitados) {
+
+      const plazasHabitualesRojo =
+        plazasRojo - invitadosRojo;
+
+      const plazasHabitualesBlanco =
+        plazasBlanco - invitadosBlanco;
+
+      if (
+        plazasHabitualesRojo < 0 ||
+        plazasHabitualesBlanco < 0
+      ) {
+        continue;
       }
 
-      const mezcla = mezclar(campo);
+      if (
+        plazasHabitualesRojo +
+        plazasHabitualesBlanco !== habituales.length
+      ) {
+        continue;
+      }
 
-      const campoRojo =
-        mezcla.slice(0,plazasRojo);
+      // ==================================
+      // BUSCAR COMBINACIONES
+      // ==================================
 
-      const campoBlanco =
-        mezcla.slice(plazasRojo);
+      for (
+        let intento=0;
+        intento<intentos;
+        intento++
+      ) {
 
-      const rojo = [...campoRojo];
-      const blanco = [...campoBlanco];
+        if (versionSeleccion !== versionInicial) {
+          throw Error(
+            "La selección ha cambiado. Genera los equipos de nuevo."
+          );
+        }
 
-      if (distribucion.rojo)
-        rojo.push(distribucion.rojo);
+        // Mezclar invitados para que
+        // no siempre coincidan los mismos.
 
-      if (distribucion.blanco)
-        blanco.push(distribucion.blanco);
+        const invitadosMezclados =
+          mezclar(invitados);
 
-      const clave =
-        claveCombinacion(rojo,blanco);
+        const grupoInvitadosRojo =
+          invitadosMezclados.slice(
+            0,
+            invitadosRojo
+          );
 
-      if (clave !== ultimaCombinacion) {
-        const alineacionRojo =
-          alineacionCache(campoRojo);
+        const grupoInvitadosBlanco =
+          invitadosMezclados.slice(
+            invitadosRojo
+          );
 
-        const alineacionBlanco =
-          alineacionCache(campoBlanco);
+        // Mezclar jugadores habituales.
 
-        const candidato = {
-          rojo,
-          blanco,
-          alineacionRojo,
-          alineacionBlanco,
-          coste:costeConjunto(
-            alineacionRojo,
-            alineacionBlanco
-          ),
-          diferencia:diferenciaEquipos(
-            rojo,
-            blanco
-          ),
-          clave
-        };
+        const habitualesMezclados =
+          mezclar(habituales);
+
+        const grupoHabitualesRojo =
+          habitualesMezclados.slice(
+            0,
+            plazasHabitualesRojo
+          );
+
+        const grupoHabitualesBlanco =
+          habitualesMezclados.slice(
+            plazasHabitualesRojo
+          );
+
+        // Formar jugadores de campo.
+
+        const campoRojo = [
+          ...grupoHabitualesRojo,
+          ...grupoInvitadosRojo
+        ];
+
+        const campoBlanco = [
+          ...grupoHabitualesBlanco,
+          ...grupoInvitadosBlanco
+        ];
+
+        // Añadir porteros.
+
+        const rojo = [...campoRojo];
+        const blanco = [...campoBlanco];
+
+        if (distribucion.rojo)
+          rojo.push(distribucion.rojo);
+
+        if (distribucion.blanco)
+          blanco.push(distribucion.blanco);
+
+        // ==================================
+        // COMPROBACIONES OBLIGATORIAS
+        // ==================================
 
         if (
-          !mejor ||
-          compararCandidatos(candidato,mejor) < 0
+          rojo.length !== mitad ||
+          blanco.length !== mitad
         ) {
-          mejor = candidato;
+          continue;
         }
-      }
 
-      procesados++;
+        if (
+          !repartoInvitadosValido(
+            rojo,
+            blanco
+          )
+        ) {
+          continue;
+        }
 
-      if (procesados % bloque === 0) {
-        mensaje(
-          "estadoEquipos",
-          "Buscando equipos... " +
-          Math.round(
-            procesados / totalIntentos * 100
-          ) + "%"
-        );
+        const clave =
+          claveCombinacion(rojo,blanco);
 
-        await permitirActualizarPantalla();
+        // Evitar repetir exactamente
+        // la última combinación generada.
+
+        if (clave !== ultimaCombinacion) {
+
+          const alineacionRojo =
+            alineacionCache(campoRojo);
+
+          const alineacionBlanco =
+            alineacionCache(campoBlanco);
+
+          const candidato = {
+            rojo,
+            blanco,
+            alineacionRojo,
+            alineacionBlanco,
+            coste:costeConjunto(
+              alineacionRojo,
+              alineacionBlanco
+            ),
+            diferencia:diferenciaEquipos(
+              rojo,
+              blanco
+            ),
+            clave
+          };
+
+          if (
+            !mejor ||
+            compararCandidatos(
+              candidato,
+              mejor
+            ) < 0
+          ) {
+            mejor = candidato;
+          }
+        }
+
+        procesados++;
+
+        if (procesados % bloque === 0) {
+
+          mensaje(
+            "estadoEquipos",
+            "Buscando equipos... " +
+            Math.round(
+              procesados /
+              totalIntentos * 100
+            ) + "%"
+          );
+
+          await permitirActualizarPantalla();
+        }
       }
     }
   }
@@ -1826,6 +1998,19 @@ async function generarEquipos(lista,versionInicial) {
   if (versionSeleccion !== versionInicial) {
     throw Error(
       "La selección ha cambiado. Genera los equipos de nuevo."
+    );
+  }
+
+  // Comprobación final de seguridad.
+
+  if (
+    !repartoInvitadosValido(
+      mejor.rojo,
+      mejor.blanco
+    )
+  ) {
+    throw Error(
+      "El reparto de invitados no es válido."
     );
   }
 
@@ -2341,6 +2526,12 @@ function mostrarEquipos(resultado) {
   const porterosBlanco =
     resultado.blanco.filter(esPortero).length;
 
+  const invitadosRojo =
+    resultado.rojo.filter(j=>j.invitado).length;
+
+  const invitadosBlanco =
+    resultado.blanco.filter(j=>j.invitado).length;
+
   mensaje(
     "estadoEquipos",
     "Equipos generados: " +
@@ -2348,7 +2539,11 @@ function mostrarEquipos(resultado) {
     ". Porteros: Rojo " +
     porterosRojo +
     ", Blanco " +
-    porterosBlanco + "."
+    porterosBlanco +
+    ". Invitados: Rojo " +
+    invitadosRojo +
+    ", Blanco " +
+    invitadosBlanco + "."
   );
 }
 
