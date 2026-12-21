@@ -81,6 +81,7 @@ th{background:#e8f4ed}
 .equipoHistorial{padding:15px;background:#f4f8f5;border-radius:10px}
 .equipoHistorial h4{margin-top:0}
 .equipoHistorial ul{padding-left:20px;line-height:1.7}
+.separadorAdmin{border:0;border-top:1px solid #d6e9dc;margin:24px 0}
 @media(max-width:750px){
  .pizarras,.listaHistorial{grid-template-columns:1fr}
  .campoFutbol{max-width:480px;margin:auto}
@@ -116,56 +117,110 @@ th{background:#e8f4ed}
 
 <div id="panel" class="oculto">
 
-<!-- PARTIDOS -->
+<!-- =====================================
+     GESTIÓN DE PARTIDOS
+===================================== -->
 
 <section class="card">
-<h2>📅 Partidos de 2027</h2>
+
+<h2>🔐 Gestión de partidos</h2>
+
+<!-- LOGIN -->
+
+<div id="zonaLogin">
+
+<p class="muted">
+El generador de equipos es público.
+Para gestionar los partidos oficiales, inicia sesión como administrador.
+</p>
+
+<form id="formLogin" class="formLogin">
+
+<input
+ id="emailAdmin"
+ type="email"
+ placeholder="Correo de administrador"
+ autocomplete="username"
+ required
+>
+
+<input
+ id="passwordAdmin"
+ type="password"
+ placeholder="Contraseña"
+ autocomplete="current-password"
+ required
+>
+
+<button type="submit">Iniciar sesión</button>
+
+</form>
+
+</div>
+
+<!-- ZONA PRIVADA COMPLETA -->
+
+<div id="zonaAdmin" class="oculto">
+
+<p class="estadoCorrecto">
+✓ Sesión de administrador iniciada
+</p>
+
+<p id="usuarioAdmin" class="muted"></p>
+
+<div class="acciones">
+<button id="cerrarSesionAdmin" class="secundario" type="button">
+Cerrar sesión de administrador
+</button>
+</div>
+
+<hr class="separadorAdmin">
+
+<!-- PARTIDOS 2027 DENTRO DE GESTIÓN -->
+
+<h3>📅 Partidos de 2027</h3>
 
 <div class="panelPartido">
-<label for="selectorPartido"><strong>Seleccionar miércoles</strong></label>
+
+<label for="selectorPartido">
+<strong>Seleccionar miércoles</strong>
+</label>
 
 <select id="selectorPartido">
-<option value="">Cargando calendario...</option>
+<option value="">Inicia sesión para cargar el calendario</option>
 </select>
 
 <p id="estadoPartido" role="status"></p>
 
 <div class="acciones">
-<button id="consultarPartido" type="button">Consultar partido</button>
-</div>
+
+<button id="consultarPartido" type="button">
+Consultar partido
+</button>
+
 </div>
 
+</div>
+
+<!-- ALINEACIONES GUARDADAS -->
+
 <div id="historialPartido" class="oculto">
+
 <h3>Alineaciones oficiales guardadas</h3>
+
 <div id="equiposGuardados" class="listaHistorial"></div>
+
 <div id="resultadoGuardado" class="resultadoGuardado"></div>
+
 </div>
 
 <p id="mensajePartido" role="status"></p>
-</section>
 
-<!-- ADMINISTRADOR -->
+<hr class="separadorAdmin">
 
-<section class="card">
-<h2>🔐 Gestión de partidos</h2>
+<!-- GUARDAR Y BORRAR EQUIPOS -->
 
-<div id="zonaLogin">
-<p class="muted">
-El generador es público. Para guardar equipos y resultados,
-inicia sesión con tu cuenta de administrador.
-</p>
-
-<form id="formLogin" class="formLogin">
-<input id="emailAdmin" type="email" placeholder="Correo de administrador" autocomplete="username" required>
-<input id="passwordAdmin" type="password" placeholder="Contraseña" autocomplete="current-password" required>
-<button type="submit">Iniciar sesión</button>
-</form>
-</div>
-
-<div id="zonaAdmin" class="oculto">
-
-<p class="estadoCorrecto">✓ Sesión de administrador iniciada</p>
-<p id="usuarioAdmin" class="muted"></p>
+<h3>👥 Alineaciones oficiales</h3>
 
 <div class="acciones">
 
@@ -173,43 +228,56 @@ inicia sesión con tu cuenta de administrador.
 💾 Guardar equipos oficiales
 </button>
 
-<button id="borrarEquiposGuardados" class="peligro" type="button">
+<button
+ id="borrarEquiposGuardados"
+ class="peligro"
+ type="button">
 🗑️ Borrar equipos guardados
-</button>
-
-<button id="cerrarSesionAdmin" class="secundario" type="button">
-Cerrar sesión de administrador
 </button>
 
 </div>
 
+<hr class="separadorAdmin">
+
+<!-- RESULTADOS -->
+
 <h3>🏆 Registrar o corregir resultado</h3>
 
 <select id="selectorResultado">
+
 <option value="">Selecciona el resultado</option>
 <option value="rojo">Ganó el Equipo Rojo</option>
 <option value="blanco">Ganó el Equipo Blanco</option>
 <option value="empate">Empate</option>
 <option value="cancelado">Partido cancelado</option>
+
 </select>
 
 <div class="acciones">
-<button id="guardarResultado" type="button">Guardar resultado</button>
+
+<button id="guardarResultado" type="button">
+Guardar resultado
+</button>
+
 </div>
 
 <p class="muted">
 Las alineaciones pueden modificarse mientras el partido esté pendiente.
-Los resultados registrados pueden corregirse.
+Los resultados registrados pueden corregirse posteriormente.
 </p>
 
 </div>
 
 <p id="mensajeAdmin" role="status"></p>
+
 </section>
 
-<!-- JUGADORES -->
+<!-- =====================================
+     JUGADORES DISPONIBLES
+===================================== -->
 
 <section class="card">
+
 <h2>✅ Jugadores disponibles</h2>
 
 <p class="muted">
@@ -218,29 +286,49 @@ contando jugadores de campo, invitados y porteros.
 </p>
 
 <div class="acciones">
-<button id="todos" type="button">Seleccionar todos</button>
-<button id="ninguno" class="secundario" type="button">Deseleccionar todos</button>
+
+<button id="todos" type="button">
+Seleccionar todos
+</button>
+
+<button id="ninguno" class="secundario" type="button">
+Deseleccionar todos
+</button>
+
 </div>
 
 <div id="listaJugadores"></div>
 
 <div class="zonaPorteros">
+
 <h3>🧤 Porteros disponibles</h3>
-<p class="muted">Selecciona ninguno, uno o dos porteros.</p>
+
+<p class="muted">
+Selecciona ninguno, uno o dos porteros.
+</p>
+
 <div id="listaPorteros"></div>
+
 </div>
 
 <div class="zonaInvitados">
+
 <h3>Jugadores invitados</h3>
+
 <div id="listaInvitados"></div>
+
 </div>
 
 <h3 id="contador"></h3>
+
 </section>
 
-<!-- GENERADOR -->
+<!-- =====================================
+     GENERADOR
+===================================== -->
 
 <section class="card">
+
 <h2>⚽ Generador de equipos</h2>
 
 <p class="muted">
@@ -251,32 +339,55 @@ las ocho características.
 </p>
 
 <div class="acciones">
-<button id="generar" type="button">Generar equipos</button>
-<button id="copiar" class="secundario" type="button">Copiar equipos</button>
-<button id="borrarSeleccion" class="secundario" type="button">Borrar selección</button>
+
+<button id="generar" type="button">
+Generar equipos
+</button>
+
+<button id="copiar" class="secundario" type="button">
+Copiar equipos
+</button>
+
+<button id="borrarSeleccion" class="secundario" type="button">
+Borrar selección
+</button>
+
 </div>
 
 <p id="estadoEquipos" role="status"></p>
 
-<div id="resumenGeneralTactico" class="resumenGeneralTactico oculto"></div>
-<div id="comparativaEquipos" class="comparativa oculto"></div>
+<div id="resumenGeneralTactico"
+ class="resumenGeneralTactico oculto"></div>
+
+<div id="comparativaEquipos"
+ class="comparativa oculto"></div>
+
 </section>
 
-<!-- ALINEACIONES -->
+<!-- =====================================
+     ALINEACIONES
+===================================== -->
 
 <section id="zonaPizarras" class="card oculto">
 
 <div class="cabeceraAlineaciones">
+
 <h2>⚽ Alineaciones</h2>
-<button id="generarAbajo" type="button">Generar equipos</button>
+
+<button id="generarAbajo" type="button">
+Generar equipos
+</button>
+
 </div>
 
 <p id="estadoGeneracionAbajo" role="status"></p>
+
 <div id="pizarras" class="pizarras"></div>
 
 </section>
 
 </div>
+
 </main>
 
 <script>
@@ -478,6 +589,7 @@ limpiarEquipos();
 ===================================== */
 
 async function loginAdmin(email,password){
+
 const datos=await peticion(
 AUTH+"/token?grant_type=password",
 {
@@ -492,8 +604,15 @@ throw Error("No se recibió una sesión válida.");
 }
 
 sesionAdmin=datos;
+
 await comprobarAdministrador();
+
 actualizarInterfazAdmin();
+
+/* El calendario solo se carga después del login */
+
+await cargarCalendario();
+
 }
 
 async function comprobarAdministrador(){
@@ -584,15 +703,36 @@ $("passwordAdmin").value
 $("passwordAdmin").value="";
 mensaje("mensajeAdmin","Acceso de administrador correcto.");
 }catch(error){
-sesionAdmin=null;
+if(!sesionAdmin){
 actualizarInterfazAdmin();
+}
 mensaje("mensajeAdmin",error.message,true);
 }
 });
 
 $("cerrarSesionAdmin").addEventListener("click",async()=>{
+
 const token=sesionAdmin?.access_token;
+
 sesionAdmin=null;
+partidos=[];
+partidoActual=null;
+participacionesActuales=[];
+
+$("selectorPartido").replaceChildren();
+
+const opcion=document.createElement("option");
+opcion.value="";
+opcion.textContent="Inicia sesión para cargar el calendario";
+$("selectorPartido").appendChild(opcion);
+
+$("historialPartido").classList.add("oculto");
+$("equiposGuardados").replaceChildren();
+$("resultadoGuardado").replaceChildren();
+
+mensaje("estadoPartido","");
+mensaje("mensajePartido","");
+
 actualizarInterfazAdmin();
 
 if(token){
@@ -637,6 +777,11 @@ return "Pendiente";
 }
 
 async function cargarCalendario(){
+
+if(!sesionAdmin){
+throw Error("Debes iniciar sesión para consultar los partidos.");
+}
+
 partidos=await peticion(
 REST+"/partidos?select=id,fecha,estado,resultado"+
 "&fecha=gte.2027-01-13&fecha=lte.2027-12-31"+
@@ -670,6 +815,11 @@ await consultarPartido();
 }
 
 async function consultarPartido(){
+
+if(!sesionAdmin){
+throw Error("Debes iniciar sesión para consultar los partidos.");
+}
+
 const id=Number($("selectorPartido").value);
 
 partidoActual=partidos.find(p=>p.id===id)||null;
@@ -2138,11 +2288,13 @@ copiado?"Equipos copiados correctamente.":"No se pudieron copiar los equipos.",
 ===================================== */
 
 async function iniciar(){
+
 $("pantallaCarga").classList.remove("oculto");
 $("pantallaError").classList.add("oculto");
 $("panel").classList.add("oculto");
 
 try{
+
 await consultarResultados();
 
 $("pantallaCarga").classList.add("oculto");
@@ -2150,21 +2302,23 @@ $("panel").classList.remove("oculto");
 
 actualizarInterfazAdmin();
 
-try{
-await cargarCalendario();
-}catch(e){
-mensaje(
-"mensajePartido",
-"No se pudo cargar el calendario: "+e.message,
-true
-);
-}
+/*
+  IMPORTANTE:
+  No cargamos el calendario aquí.
+  Solo se cargará después de iniciar sesión.
+*/
 
 }catch(error){
+
 $("pantallaCarga").classList.add("oculto");
-$("mensajeError").textContent=error.message||"Error de conexión";
+
+$("mensajeError").textContent=
+error.message||"Error de conexión";
+
 $("pantallaError").classList.remove("oculto");
+
 }
+
 }
 
 $("reintentar").addEventListener("click",iniciar);
@@ -2172,5 +2326,6 @@ $("reintentar").addEventListener("click",iniciar);
 iniciar();
 
 </script>
+
 </body>
 </html>
