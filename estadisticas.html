@@ -64,14 +64,6 @@ h2 {
   color: #b42318;
 }
 
-.oculto {
-  display: none !important;
-}
-
-/* =====================================
-   TABLAS
-===================================== */
-
 .tabla {
   overflow-x: auto;
 }
@@ -102,10 +94,6 @@ tbody tr:nth-child(even) {
   background: #f8fbf9;
 }
 
-/* =====================================
-   RESULTADOS DE EQUIPOS
-===================================== */
-
 .resumen {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -132,10 +120,6 @@ tbody tr:nth-child(even) {
 .blanco {
   color: #333;
 }
-
-/* =====================================
-   BOTONES Y BUSCADOR
-===================================== */
 
 button {
   background: #087c56;
@@ -168,9 +152,12 @@ input[type=search] {
   max-width: 100%;
 }
 
-/* =====================================
-   MÓVIL
-===================================== */
+.etiquetaInvitado {
+  color: #08734f;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
 
 @media(max-width:600px) {
 
@@ -243,7 +230,7 @@ Los pendientes y cancelados no se contabilizan.
 
 <span>⚪ Victorias Blanco</span>
 
-<strong id="blanco" class="blanco">0</strong>
+<strong id="blanco">0</strong>
 
 </div>
 
@@ -285,7 +272,11 @@ Estadísticas por jugador
 <p class="muted">
 PJ: jugados · PG: ganados · PE: empatados ·
 PP: perdidos · % victorias: PG / PJ.
-Los jugadores sin partidos registrados aparecen con cero.
+</p>
+
+<p class="muted">
+Incluye jugadores habituales, porteros e invitados
+que hayan disputado partidos oficiales.
 </p>
 
 <div class="tabla">
@@ -342,6 +333,17 @@ const KEY =
 const $ = id => document.getElementById(id);
 
 let registros = [];
+
+
+/* =====================================
+   PORTEROS HABITUALES
+===================================== */
+
+const PORTEROS = [
+  "HUGO",
+  "SORIN",
+  "SERGIO"
+];
 
 
 /* =====================================
@@ -449,13 +451,35 @@ function render() {
 
     const tr = document.createElement("tr");
 
+    /* NOMBRE DEL JUGADOR */
+
+    const tdNombre = document.createElement("td");
+
+    tdNombre.textContent = j.nombre;
+
+    if (j.invitado) {
+
+      const etiqueta = document.createElement("span");
+
+      etiqueta.className = "etiquetaInvitado";
+
+      etiqueta.textContent = " (Invitado)";
+
+      tdNombre.appendChild(etiqueta);
+
+    }
+
+    tr.appendChild(tdNombre);
+
+
+    /* ESTADÍSTICAS */
+
     const porcentaje = j.pj
       ? (100 * j.pg / j.pj).toFixed(2) + " %"
       : "0,00 %";
 
     const valores = [
 
-      j.nombre,
       j.pj,
       j.pg,
       j.pe,
@@ -470,7 +494,7 @@ function render() {
 
       td.textContent = valor;
 
-      tr.append(td);
+      tr.appendChild(td);
 
     }
 
@@ -492,13 +516,18 @@ async function cargar() {
   $("estado").textContent =
     "Consultando estadísticas...";
 
+  $("estado").className = "muted";
+
   try {
 
     const [
       estadisticas,
       partidos,
-      publicos
+      publicos,
+      participaciones
     ] = await Promise.all([
+
+      /* ESTADÍSTICAS DE JUGADORES */
 
       obtener(
         URL_SUPABASE +
@@ -511,6 +540,9 @@ async function cargar() {
         "porcentaje_victorias"
       ),
 
+
+      /* RESULTADOS DE PARTIDOS */
+
       obtener(
         URL_SUPABASE +
         "/rest/v1/partidos" +
@@ -519,6 +551,9 @@ async function cargar() {
         "&fecha=gte.2027-01-13" +
         "&fecha=lte.2027-12-31"
       ),
+
+
+      /* JUGADORES HABITUALES */
 
       obtener(
         URL_SUPABASE +
@@ -535,16 +570,30 @@ async function cargar() {
             accion: "resultados"
           })
         }
+      ),
+
+
+      /* PARTICIPACIONES DE INVITADOS */
+
+      obtener(
+        URL_SUPABASE +
+        "/rest/v1/participaciones" +
+        "?select=nombre_jugador,partido_id,tipo" +
+        "&tipo=eq.invitado"
       )
 
     ]);
 
-    /* COMPROBAR RESPUESTAS */
+
+    /* =====================================
+       COMPROBAR RESPUESTAS
+    ===================================== */
 
     if (
       !Array.isArray(estadisticas) ||
       !Array.isArray(partidos) ||
-      !Array.isArray(publicos?.jugadores)
+      !Array.isArray(publicos?.jugadores) ||
+      !Array.isArray(participaciones)
     ) {
 
       throw Error(
@@ -554,15 +603,26 @@ async function cargar() {
     }
 
 
-    /* CREAR LISTADO DE JUGADORES */
+    /* =====================================
+       CREAR LISTADO DE JUGADORES
+    ===================================== */
 
     const mapa = new Map();
+
+    const nombresHabituales = new Set();
+
+
+    /* JUGADORES HABITUALES */
 
     for (const j of publicos.jugadores) {
 
       const nombre = normalizar(j.nombre);
 
-      if (nombre && !mapa.has(nombre)) {
+      if (!nombre) continue;
+
+      nombresHabituales.add(nombre);
+
+      if (!mapa.has(nombre)) {
 
         mapa.set(nombre, {
 
@@ -570,7 +630,8 @@ async function cargar() {
           pj: 0,
           pg: 0,
           pe: 0,
-          pp: 0
+          pp: 0,
+          invitado: false
 
         });
 
@@ -579,7 +640,58 @@ async function cargar() {
     }
 
 
-    /* INCORPORAR ESTADÍSTICAS */
+    /* =====================================
+       AÑADIR PORTEROS
+    ===================================== */
+
+    for (const nombrePortero of PORTEROS) {
+
+      const nombre = normalizar(nombrePortero);
+
+      nombresHabituales.add(nombre);
+
+      if (!mapa.has(nombre)) {
+
+        mapa.set(nombre, {
+
+          nombre,
+          pj: 0,
+          pg: 0,
+          pe: 0,
+          pp: 0,
+          invitado: false
+
+        });
+
+      }
+
+    }
+
+
+    /* =====================================
+       IDENTIFICAR INVITADOS
+    ===================================== */
+
+    const nombresInvitados = new Set();
+
+    for (const p of participaciones) {
+
+      const nombre = normalizar(
+        p.nombre_jugador
+      );
+
+      if (nombre) {
+
+        nombresInvitados.add(nombre);
+
+      }
+
+    }
+
+
+    /* =====================================
+       INCORPORAR ESTADÍSTICAS REALES
+    ===================================== */
 
     for (const e of estadisticas) {
 
@@ -588,6 +700,10 @@ async function cargar() {
       );
 
       if (!nombre) continue;
+
+      const esInvitado =
+        nombresInvitados.has(nombre) &&
+        !nombresHabituales.has(nombre);
 
       mapa.set(nombre, {
 
@@ -599,14 +715,18 @@ async function cargar() {
 
         pe: Number(e.partidos_empatados) || 0,
 
-        pp: Number(e.partidos_perdidos) || 0
+        pp: Number(e.partidos_perdidos) || 0,
+
+        invitado: esInvitado
 
       });
 
     }
 
 
-    /* ORDENAR ALFABÉTICAMENTE */
+    /* =====================================
+       ORDENAR ALFABÉTICAMENTE
+    ===================================== */
 
     registros = [...mapa.values()].sort(
       (a, b) => a.nombre.localeCompare(
@@ -616,35 +736,45 @@ async function cargar() {
     );
 
 
-    /* VICTORIAS DEL EQUIPO ROJO */
+    /* =====================================
+       VICTORIAS DEL EQUIPO ROJO
+    ===================================== */
 
     $("rojo").textContent = partidos.filter(
       p => p.resultado === "rojo"
     ).length;
 
 
-    /* VICTORIAS DEL EQUIPO BLANCO */
+    /* =====================================
+       VICTORIAS DEL EQUIPO BLANCO
+    ===================================== */
 
     $("blanco").textContent = partidos.filter(
       p => p.resultado === "blanco"
     ).length;
 
 
-    /* EMPATES */
+    /* =====================================
+       EMPATES
+    ===================================== */
 
     $("empates").textContent = partidos.filter(
       p => p.resultado === "empate"
     ).length;
 
 
-    /* TOTAL DE PARTIDOS */
+    /* =====================================
+       TOTAL DE PARTIDOS
+    ===================================== */
 
     $("total").textContent =
       "Partidos disputados registrados: " +
       partidos.length;
 
 
-    /* MOSTRAR TABLA */
+    /* =====================================
+       MOSTRAR TABLA
+    ===================================== */
 
     $("estado").textContent =
       "Datos actualizados correctamente.";
